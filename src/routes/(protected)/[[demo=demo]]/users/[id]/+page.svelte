@@ -76,13 +76,12 @@
 
 <div class="w-full space-y-6 text-left">
 	<!-- Back to Users link -->
-	<Button variant="link" class="px-0">
-		<a
-			href={resolve('/(protected)/[[demo=demo]]/users', { demo: data.demo })}
-			class="text-sm text-muted-foreground hover:underline"
-		>
-			&larr; Back to Users
-		</a>
+	<Button
+		variant="link"
+		class="px-0 text-sm text-muted-foreground hover:underline"
+		onclick={() => history.back()}
+	>
+		&larr; Back to Users
 	</Button>
 
 	<div class="grid grid-cols-1 gap-3 md:grid-cols-5">
@@ -344,9 +343,9 @@
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
-			<AlertDialog.Action variant="outline" type="button" onclick={submitEdits}
-				>Confirm changes</AlertDialog.Action
-			>
+			<AlertDialog.Action variant="outline" type="button" onclick={submitEdits}>
+				Confirm changes
+			</AlertDialog.Action>
 		</AlertDialog.Footer>
 	</AlertDialog.Content>
 </AlertDialog.Root>

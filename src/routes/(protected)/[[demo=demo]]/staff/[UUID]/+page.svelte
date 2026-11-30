@@ -4,7 +4,6 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
 	import * as Tooltip from '$lib/components/ui/tooltip/index.js';
-	import { resolve } from '$app/paths';
 	import { wordsToTitleCase } from '#lib/utils.ts';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
@@ -23,13 +22,12 @@
 
 <div class="w-full space-y-6 text-left">
 	<!-- Back to staff page link -->
-	<Button variant="link">
-		<a
-			href={resolve('/(protected)/[[demo=demo]]/staff', { demo: data.demo })}
-			class="text-sm text-muted-foreground hover:underline"
-		>
-			&larr; Back to Staff
-		</a>
+	<Button
+		variant="link"
+		class="px-0 text-sm text-muted-foreground hover:underline"
+		onclick={() => history.back()}
+	>
+		&larr; Back to Staff
 	</Button>
 
 	<div class="container mx-auto space-y-6 p-6">
@@ -88,7 +86,8 @@
 							<Tooltip.Root disableHoverableContent>
 								<Tooltip.Trigger
 									class="cursor-default text-sm font-medium text-foreground underline decoration-dotted underline-offset-4"
-									>{showableStaffUUID}
+								>
+									{showableStaffUUID}
 								</Tooltip.Trigger>
 								<Tooltip.Content class="pointer-events-none">
 									<p>{staff.id}</p>

@@ -43,13 +43,12 @@
 </svelte:head>
 
 <div class="container mx-auto space-y-6 p-6">
-	<Button variant="link">
-		<a
-			href={resolve('/(protected)/[[demo=demo]]/products', { demo: data.demo })}
-			class="text-sm text-muted-foreground hover:underline"
-		>
-			&larr; Back to products
-		</a>
+	<Button
+		variant="link"
+		class="px-2 text-sm text-muted-foreground hover:underline"
+		onclick={() => history.back()}
+	>
+		&larr; Back to products
 	</Button>
 
 	<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
