@@ -12,7 +12,7 @@ import {
 } from 'drizzle-orm/pg-core';
 
 export const subscriptionType = pgEnum('subscription_type', ['home', 'home+', 'pro', 'pro+']);
-export const productStatus = pgEnum('product_status', ['inactive', 'active', 'deactivated']);
+export const productStatus = pgEnum('product_status', ['inactive', 'active', 'archived']);
 
 export const user = pgTable(
 	'user',
@@ -45,7 +45,7 @@ export const subscription = pgTable(
 );
 
 export const product = pgTable('product', {
-	serialNumber: serial('serial_number').primaryKey(),
+	serialNumber: integer('serial_number').primaryKey(),
 	status: productStatus('status').notNull().default('inactive'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
@@ -64,6 +64,11 @@ export const activity = pgTable(
 
 export const group = pgTable('group', {
 	name: text('name').primaryKey()
+});
+
+export const productType = pgTable('product_type', {
+	id: integer('id').primaryKey(),
+	type: text('type').notNull()
 });
 
 export const subscriptionToProduct = pgTable(
@@ -105,10 +110,5 @@ export const subscriptionToProductRelations = relations(subscriptionToProduct, (
 	subscription: one(subscription),
 	product: one(product)
 }));
-
-export const productType = pgTable('product_type', {
-	id: integer('id').primaryKey().notNull(),
-	type: text('type').notNull()
-});
 
 export * from './auth.schema';
