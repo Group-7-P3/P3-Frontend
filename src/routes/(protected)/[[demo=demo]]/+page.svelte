@@ -450,7 +450,7 @@
 						activityChartType = 'time';
 					}}
 				>
-					Seconds
+					Time
 				</Button>
 				<Button
 					variant={activityChartType === 'uses' ? 'default' : 'outline'}

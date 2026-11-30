@@ -22,6 +22,14 @@ export default defineConfig({
 			$lib: path.resolve('./src/lib')
 		}
 	},
+	css: {
+		lightningcss: {
+			exclude: 1 << 20 // Disabling Features.LightDark
+		}
+	},
+	build: {
+		cssTarget: ['chrome111', 'edge111', 'firefox120', 'safari17.5']
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
