@@ -146,7 +146,6 @@ export const actions = {
 		const password = stringCheck(data.get('newStaffPassword'));
 		const repeatPassword = stringCheck(data.get('repeatPassword'));
 		let role: Role = 'supporter';
-		console.log(group);
 
 		// Name checks
 		if (name === null) {

@@ -231,214 +231,198 @@
 		<DialogHeader>
 			<DialogTitle class="text-center text-2xl">Create a new staff member</DialogTitle>
 		</DialogHeader>
-		<Field.Group>
-			<Field.Set>
-				<Field.Legend></Field.Legend>
-				<Field.Group class="gap-4">
-					<Field.Field>
-						<!-- Form begins here-->
-						<form method="POST" action="?/createStaff" onsubmit={handle}>
-							<Field.Set>
-								<div class="flex gap-6">
-									<Field.Group class="basis-2/3">
-										<!-- Confirm closure pop up box -->
-										<AlertDialog.Root bind:open={dialogOpen}>
-											<AlertDialog.Content
-												// Remove default auto focus and make it focus the cancel button, if it exists.
-												onOpenAutoFocus={(e) => {
-													e.preventDefault();
-													cancelButton?.focus();
-												}}
-											>
-												<AlertDialog.Header>
-													<AlertDialog.Title>Proceed?</AlertDialog.Title>
-													<AlertDialog.Description>
-														Are you sure you want to close the form? <br /> All unsaved changes will be
-														lost.
-													</AlertDialog.Description>
-												</AlertDialog.Header>
-												<AlertDialog.Footer>
-													<AlertDialog.Cancel type="button" bind:ref={cancelButton}
-														>Cancel</AlertDialog.Cancel
-													>
-													<AlertDialog.Action
-														class={buttonVariants({ variant: 'destructive' })}
-														type="button"
-														onclick={() => {
-															dialogOpen = false;
-															open = false;
-														}}
-													>
-														Continue
-													</AlertDialog.Action>
-												</AlertDialog.Footer>
-											</AlertDialog.Content>
-										</AlertDialog.Root>
+		<Field.Group class="gap-4">
+			<!-- Form begins here-->
+			<form method="POST" action="?/createStaff" onsubmit={handle}>
+				<div class="flex gap-6">
+					<Field.Group class="basis-2/3">
+						<!-- Confirm closure pop up box -->
+						<AlertDialog.Root bind:open={dialogOpen}>
+							<AlertDialog.Content
+								// Remove default auto focus and make it focus the cancel button, if it exists.
+								onOpenAutoFocus={(e) => {
+									e.preventDefault();
+									cancelButton?.focus();
+								}}
+							>
+								<AlertDialog.Header>
+									<AlertDialog.Title>Proceed?</AlertDialog.Title>
+									<AlertDialog.Description>
+										Are you sure you want to close the form? <br /> All unsaved changes will be lost.
+									</AlertDialog.Description>
+								</AlertDialog.Header>
+								<AlertDialog.Footer>
+									<AlertDialog.Cancel type="button" bind:ref={cancelButton}
+										>Cancel</AlertDialog.Cancel
+									>
+									<AlertDialog.Action
+										class={buttonVariants({ variant: 'destructive' })}
+										type="button"
+										onclick={() => {
+											dialogOpen = false;
+											open = false;
+										}}
+									>
+										Continue
+									</AlertDialog.Action>
+								</AlertDialog.Footer>
+							</AlertDialog.Content>
+						</AlertDialog.Root>
 
-										<!-- Name field -->
-										<Field.Field class="gap-1">
-											<Field.Label for="newStaffName">Name</Field.Label>
-											<Input
-												id="newStaffName"
-												name="newStaffName"
-												bind:value={newStaffName}
-												type="text"
-												autocomplete="off"
-												oninput={() => (newStaffNameTouched = true)}
-												placeholder="e.g. John Smith"
-											/>
-											<!-- Error line below, fills in with error object from server, if any errors are present-->
-											{#if errors.name}
-												<Field.Error>{errors.name}</Field.Error>
-											{/if}
-										</Field.Field>
-										<!--Repeat of previous structure-->
-										<Field.Field class="gap-1">
-											<Field.Label for="newStaffEmail">Email</Field.Label>
-											<Input
-												id="newStaffEmail"
-												name="newStaffEmail"
-												bind:value={newStaffEmail}
-												type="email"
-												oninput={() => (newStaffEmailTouched = true)}
-												autocomplete="off"
-												placeholder="example@mail.xyz"
-											/>
-											{#if errors.email}
-												<Field.Error>{errors.email}</Field.Error>
-											{/if}
-										</Field.Field>
-										<!-- Password structure, rewritten from settings-->
-										<Field.Field class="gap-1">
-											<Field.Label for="newStaffPassword">Password</Field.Label>
-											<Input
-												id="newStaffPassword"
-												name="newStaffPassword"
-												bind:value={newStaffPassword}
-												type="password"
-												autocomplete="off"
-												oninput={() => (newStaffPasswordTouched = true)}
-												// Set newStaffPasswordTouched to true when the user types in the field.
-												aria-invalid={newStaffPasswordError}
-												placeholder="New password"
-											/>
-											<!-- Shows password errors, if any local show those, else show send from server -->
-											{#if newStaffPasswordError}
-												<Field.Error>The password must fulfill all requirements</Field.Error>
-											{:else if errors.password}
-												<Field.Error>{errors.password}</Field.Error>
-											{/if}
-										</Field.Field>
-										<!-- Repeat of previous structure-->
-										<Field.Field class="gap-1">
-											<Field.Label for="newRepeatStaffPassword">Repeat password</Field.Label>
-											<Input
-												id="newRepeatStaffPassword"
-												name="repeatPassword"
-												bind:value={newRepeatStaffPassword}
-												type="password"
-												autocomplete="off"
-												placeholder="Match new password"
-												oninput={() => (newRepeatStaffPasswordTouched = true)}
-												// Set newRepeatStaffPasswordTouched to true when the user types in the field.
-												aria-invalid={repeatStaffPasswordError}
-											/>
-											{#if repeatStaffPasswordError}
-												<Field.Error>Passwords must match</Field.Error>
-											{:else if errors.password}
-												<Field.Error>{errors.password}</Field.Error>
-											{/if}
-										</Field.Field>
-										<!-- INNOVAID only, input group for new staff -->
-										{#if group === 'INNOVAID'}
-											<Field.Field class="gap-1">
-												<Field.Label>Choose Distributor group</Field.Label>
-												<GroupCombobox {data} bind:value={newStaffDistributor} />
-												<input
-													type="hidden"
-													name="newStaffDistributor"
-													value={newStaffDistributor}
-												/>
-												<!-- Reports any errors back to the user -->
-												{#if errors.group}
-													<Field.Error>{errors.group}</Field.Error>
-												{/if}
-											</Field.Field>
-										{/if}
+						<!-- Name field -->
+						<Field.Field class="gap-1">
+							<Field.Label for="newStaffName">Name</Field.Label>
+							<Input
+								id="newStaffName"
+								name="newStaffName"
+								bind:value={newStaffName}
+								type="text"
+								autocomplete="off"
+								oninput={() => (newStaffNameTouched = true)}
+								placeholder="e.g. John Smith"
+							/>
+							<!-- Error line below, fills in with error object from server, if any errors are present-->
+							{#if errors.name}
+								<Field.Error>{errors.name}</Field.Error>
+							{/if}
+						</Field.Field>
+						<!--Repeat of previous structure-->
+						<Field.Field class="gap-1">
+							<Field.Label for="newStaffEmail">Email</Field.Label>
+							<Input
+								id="newStaffEmail"
+								name="newStaffEmail"
+								bind:value={newStaffEmail}
+								type="email"
+								oninput={() => (newStaffEmailTouched = true)}
+								autocomplete="off"
+								placeholder="example@mail.xyz"
+							/>
+							{#if errors.email}
+								<Field.Error>{errors.email}</Field.Error>
+							{/if}
+						</Field.Field>
+						<!-- Password structure, rewritten from settings-->
+						<Field.Field class="gap-1">
+							<Field.Label for="newStaffPassword">Password</Field.Label>
+							<Input
+								id="newStaffPassword"
+								name="newStaffPassword"
+								bind:value={newStaffPassword}
+								type="password"
+								autocomplete="off"
+								oninput={() => (newStaffPasswordTouched = true)}
+								// Set newStaffPasswordTouched to true when the user types in the field.
+								aria-invalid={newStaffPasswordError}
+								placeholder="New password"
+							/>
+							<!-- Shows password errors, if any local show those, else show send from server -->
+							{#if newStaffPasswordError}
+								<Field.Error>The password must fulfill all requirements</Field.Error>
+							{:else if errors.password}
+								<Field.Error>{errors.password}</Field.Error>
+							{/if}
+						</Field.Field>
+						<!-- Repeat of previous structure-->
+						<Field.Field class="gap-1">
+							<Field.Label for="newRepeatStaffPassword">Repeat password</Field.Label>
+							<Input
+								id="newRepeatStaffPassword"
+								name="repeatPassword"
+								bind:value={newRepeatStaffPassword}
+								type="password"
+								autocomplete="off"
+								placeholder="Match new password"
+								oninput={() => (newRepeatStaffPasswordTouched = true)}
+								// Set newRepeatStaffPasswordTouched to true when the user types in the field.
+								aria-invalid={repeatStaffPasswordError}
+							/>
+							{#if repeatStaffPasswordError}
+								<Field.Error>Passwords must match</Field.Error>
+							{:else if errors.password}
+								<Field.Error>{errors.password}</Field.Error>
+							{/if}
+						</Field.Field>
+						<!-- INNOVAID only, input group for new staff -->
+						{#if group === 'INNOVAID'}
+							<Field.Field class="gap-1">
+								<Field.Label>Choose Distributor group</Field.Label>
+								<GroupCombobox {data} bind:value={newStaffDistributor} />
+								<input type="hidden" name="newStaffDistributor" value={newStaffDistributor} />
+								<!-- Reports any errors back to the user -->
+								{#if errors.group}
+									<Field.Error>{errors.group}</Field.Error>
+								{/if}
+							</Field.Field>
+						{/if}
 
-										<!-- Owner only field, gives admin role to staff -->
-										{#if role === 'owner'}
-											<Field.Set class="w-full max-w-xs">
-												<Field.Legend variant="label">Role</Field.Legend>
-												<RadioGroup.Root
-													bind:value={newStaffRole}
-													name="newStaffRole"
-													class="flex flex-col gap-2"
-												>
-													<Field.Field orientation="horizontal">
-														<RadioGroup.Item value="supporter" id="newStaffRoleSupporter" />
-														<Field.Label for="newStaffRoleSupporter" class="font-normal"
-															>Supporter</Field.Label
-														>
-													</Field.Field>
-													<Field.Field orientation="horizontal">
-														<RadioGroup.Item value="admin" id="newStaffRoleAdmin" />
-														<Field.Label for="newStaffRoleAdmin" class="font-normal"
-															>Admin</Field.Label
-														>
-													</Field.Field>
-												</RadioGroup.Root>
-											</Field.Set>
-										{/if}
-										<!-- Reports general errors at bottom, i.e. if something goes wrong in actually creating the user -->
-										{#if errors.general}
-											<Field.Error class="text-center">{errors.general}</Field.Error>
-										{/if}
-										<!-- Reports a successfull creation back to the user -->
-										{#if successMessage}
-											<p class="text-center text-green-500">{successMessage}</p>
-										{/if}
-										<Button type="submit" class="w-full">Create staff account</Button>
-									</Field.Group>
-									<!-- Password rules -->
-									<Field.Group class="basis-1/3">
-										<div>
-											<h3 class="mb-2 font-semibold">Password requirements</h3>
-											<ul class="space-y-2 text-muted-foreground">
-												<li class={['flex items-center gap-2', ruleClass(lengthOk, false)]}>
-													{@render bullet(lengthOk)}
-													<!-- Dynamic bullet depending on whether the requirement has been met -->
-													At least 8 characters long
-												</li>
-												<li class={ruleClass(groupOk, false)}>
-													<div class="flex items-center gap-2">
-														{@render bullet(groupOk)}
-														<!-- Dynamic bullet depending on whether the requirement has been met -->
-														At least 3 of the following:
-													</div>
-													<ul class="mt-1.5 space-y-1 pl-6">
-														{#each groupRules as rule (rule.id)}
-															<!-- Creates a list item for each subrequirement -->
-															{@const passed = rule.test(newStaffPassword)}
-															<!-- Checks whether the current subrequirement has been met -->
-															<li class={['flex items-center gap-2', ruleClass(passed, true)]}>
-																<!-- Gets the color from ruleClass() -->
-																{@render bullet(passed)}
-																<!-- Dynamic bullet depending on whether the requirement has been met -->
-																{rule.label}
-															</li>
-														{/each}
-													</ul>
-												</li>
-											</ul>
-										</div>
-									</Field.Group>
-								</div>
+						<!-- Owner only field, gives admin role to staff -->
+						{#if role === 'owner'}
+							<Field.Set class="w-full max-w-xs">
+								<Field.Legend variant="label">Role</Field.Legend>
+								<RadioGroup.Root
+									bind:value={newStaffRole}
+									name="newStaffRole"
+									class="flex flex-col gap-2"
+								>
+									<Field.Field orientation="horizontal">
+										<RadioGroup.Item value="supporter" id="newStaffRoleSupporter" />
+										<Field.Label for="newStaffRoleSupporter" class="font-normal"
+											>Supporter</Field.Label
+										>
+									</Field.Field>
+									<Field.Field orientation="horizontal">
+										<RadioGroup.Item value="admin" id="newStaffRoleAdmin" />
+										<Field.Label for="newStaffRoleAdmin" class="font-normal">Admin</Field.Label>
+									</Field.Field>
+								</RadioGroup.Root>
 							</Field.Set>
-						</form>
-					</Field.Field>
-				</Field.Group>
-			</Field.Set>
+						{/if}
+						<!-- Reports general errors at bottom, i.e. if something goes wrong in actually creating the user -->
+						{#if errors.general}
+							<Field.Error class="text-center">{errors.general}</Field.Error>
+						{/if}
+						<!-- Reports a successfull creation back to the user -->
+						{#if successMessage}
+							<p class="text-center text-green-500">{successMessage}</p>
+						{/if}
+						<Button type="submit" class="w-full">Create staff account</Button>
+					</Field.Group>
+					<!-- Password rules -->
+					<Field.Group class="basis-1/3">
+						<div>
+							<h3 class="mb-2 font-semibold">Password requirements</h3>
+							<ul class="space-y-2 text-muted-foreground">
+								<li class={['flex items-center gap-2', ruleClass(lengthOk, false)]}>
+									{@render bullet(lengthOk)}
+									<!-- Dynamic bullet depending on whether the requirement has been met -->
+									At least 8 characters long
+								</li>
+								<li class={ruleClass(groupOk, false)}>
+									<div class="flex items-center gap-2">
+										{@render bullet(groupOk)}
+										<!-- Dynamic bullet depending on whether the requirement has been met -->
+										At least 3 of the following:
+									</div>
+									<ul class="mt-1.5 space-y-1 pl-6">
+										{#each groupRules as rule (rule.id)}
+											<!-- Creates a list item for each subrequirement -->
+											{@const passed = rule.test(newStaffPassword)}
+											<!-- Checks whether the current subrequirement has been met -->
+											<li class={['flex items-center gap-2', ruleClass(passed, true)]}>
+												<!-- Gets the color from ruleClass() -->
+												{@render bullet(passed)}
+												<!-- Dynamic bullet depending on whether the requirement has been met -->
+												{rule.label}
+											</li>
+										{/each}
+									</ul>
+								</li>
+							</ul>
+						</div>
+					</Field.Group>
+				</div>
+			</form>
 		</Field.Group>
 	</DialogContent>
 </Dialog>

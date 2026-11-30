@@ -16,6 +16,10 @@
 
 	async function handleLogin(e: SubmitEvent) {
 		e.preventDefault();
+
+		//Clunky but potentail fix for macos stuck on secure input
+		//document.getElementById('email')?.focus();
+
 		loading = true;
 		errorMessage = '';
 
@@ -78,7 +82,9 @@
 
 				<!-- Forgot password -->
 				<Field.Field orientation="horizontal">
-					<Field.Label class="text-sm font-normal text-muted-foreground">Please contact your manager if you have forgotten your password.</Field.Label>
+					<Field.Label class="text-sm font-normal text-muted-foreground"
+						>Please contact your manager if you have forgotten your password.</Field.Label
+					>
 				</Field.Field>
 			</Field.Group>
 		</Card.Content>
