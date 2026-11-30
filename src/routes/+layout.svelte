@@ -1,8 +1,39 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { LayoutProps } from './$types';
+	import { beforeNavigate, afterNavigate } from '$app/navigation';
+	import { navHistory } from '$lib/history.svelte';
 
 	let { children }: LayoutProps = $props();
+	let outgoingTitle = '';
+
+	beforeNavigate(() => {
+		outgoingTitle = document.title;
+	});
+
+	afterNavigate((navigation) => {
+		const { from, to } = navigation;
+
+		if (navHistory.isGoingBack) {
+			navHistory.isGoingBack = false;
+			if (from && to && from.url.pathname !== to.url.pathname) {
+				navHistory.pop();
+			}
+			return;
+		}
+
+		if (!from || !to || from.url.pathname === to.url.pathname) return;
+
+		if (navigation.type === 'popstate' && navigation.delta && navigation.delta < 0) {
+			navHistory.stack.splice(navigation.delta);
+			return;
+		}
+
+		navHistory.push({
+			title: outgoingTitle.trim() || from.url.pathname,
+			url: from.url.pathname + from.url.search
+		});
+	});
 
 	onMount(() => {
 		const handleDragStart = (e: DragEvent) => {

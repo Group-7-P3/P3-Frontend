@@ -4,11 +4,11 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
 	import * as Tooltip from '$lib/components/ui/tooltip/index.js';
-	import { resolve } from '$app/paths';
 	import { wordsToTitleCase } from '#lib/utils.ts';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Copy } from '@lucide/svelte';
+	import { navHistory } from '#lib/history.svelte.ts';
 
 	let { data }: { data: PageData } = $props();
 
@@ -23,14 +23,15 @@
 
 <div class="w-full space-y-6 text-left">
 	<!-- Back to staff page link -->
-	<Button variant="link">
-		<a
-			href={resolve('/(protected)/[[demo=demo]]/staff', { demo: data.demo })}
-			class="text-sm text-muted-foreground hover:underline"
+	{#if navHistory.previous}
+		<Button
+			variant="link"
+			class="px-2 text-sm text-muted-foreground hover:underline"
+			onclick={() => navHistory.goBack()}
 		>
-			&larr; Back to Staff
-		</a>
-	</Button>
+			&larr; Back to {navHistory.previous.title}
+		</Button>
+	{/if}
 
 	<div class="container mx-auto space-y-6 p-6">
 		<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
@@ -88,7 +89,8 @@
 							<Tooltip.Root disableHoverableContent>
 								<Tooltip.Trigger
 									class="cursor-default text-sm font-medium text-foreground underline decoration-dotted underline-offset-4"
-									>{showableStaffUUID}
+								>
+									{showableStaffUUID}
 								</Tooltip.Trigger>
 								<Tooltip.Content class="pointer-events-none">
 									<p>{staff.id}</p>

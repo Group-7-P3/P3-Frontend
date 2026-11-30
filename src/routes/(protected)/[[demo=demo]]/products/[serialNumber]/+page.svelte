@@ -15,6 +15,7 @@
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
 	import { toast } from 'svelte-sonner';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
+	import { navHistory } from '#lib/history.svelte.ts';
 
 	let { data }: { data: PageData } = $props();
 	let product = $derived(data.product);
@@ -42,15 +43,16 @@
 	<title>Product ({product.serialNumber})</title>
 </svelte:head>
 
-<div class="container mx-auto space-y-6 p-6">
-	<Button variant="link">
-		<a
-			href={resolve('/(protected)/[[demo=demo]]/products', { demo: data.demo })}
-			class="text-sm text-muted-foreground hover:underline"
+<div class="container mx-auto space-y-6">
+	{#if navHistory.previous}
+		<Button
+			variant="link"
+			class="px-2 text-sm text-muted-foreground hover:underline"
+			onclick={() => navHistory.goBack()}
 		>
-			&larr; Back to products
-		</a>
-	</Button>
+			&larr; Back to {navHistory.previous.title}
+		</Button>
+	{/if}
 
 	<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 		<!------------------------------ Product Statistics ------------------------------>
@@ -97,7 +99,7 @@
 							</Badge>
 						{:else}
 							<Badge class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">
-								Deactivated
+								Archived
 							</Badge>
 						{/if}
 					</dd>
@@ -273,6 +275,44 @@
 													resolve('/(protected)/[[demo=demo]]/subscriptions/[licenseKey]', {
 														demo: data.demo,
 														licenseKey: String(sub.licenseKey)
+													})
+												);
+											}}
+										>
+											<ExternalLink />
+										</Button>
+									</dd>
+								</div>
+
+								<!-- User ID -->
+								<div class="flex items-center justify-between border-b py-2 last:border-0">
+									<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+									<dd class="group flex items-center gap-1 text-sm font-medium text-foreground">
+										<Button
+											variant="ghost"
+											size="icon-xs"
+											class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+											onclick={async (e) => {
+												e.stopPropagation();
+												try {
+													await navigator.clipboard.writeText(String(sub.licenseKey));
+													toast.success('Successfully copied to clipboard.');
+												} catch {
+													toast.error('Failed to copy to clipboard! Check browser permissions.');
+												}
+											}}
+										>
+											<Copy class="h-3 w-3" />
+										</Button>
+										{sub.userId}
+										<Button
+											variant="outline"
+											size="icon-xs"
+											onclick={() => {
+												goto(
+													resolve('/(protected)/[[demo=demo]]/users/[id]', {
+														demo: data.demo,
+														id: String(sub.userId)
 													})
 												);
 											}}
