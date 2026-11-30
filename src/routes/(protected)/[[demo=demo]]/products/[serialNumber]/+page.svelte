@@ -282,6 +282,44 @@
 									</dd>
 								</div>
 
+								<!-- User ID -->
+								<div class="flex items-center justify-between border-b py-2 last:border-0">
+									<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+									<dd class="group flex items-center gap-1 text-sm font-medium text-foreground">
+										<Button
+											variant="ghost"
+											size="icon-xs"
+											class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+											onclick={async (e) => {
+												e.stopPropagation();
+												try {
+													await navigator.clipboard.writeText(String(sub.licenseKey));
+													toast.success('Successfully copied to clipboard.');
+												} catch {
+													toast.error('Failed to copy to clipboard! Check browser permissions.');
+												}
+											}}
+										>
+											<Copy class="h-3 w-3" />
+										</Button>
+										{sub.userId}
+										<Button
+											variant="outline"
+											size="icon-xs"
+											onclick={() => {
+												goto(
+													resolve('/(protected)/[[demo=demo]]/users/[id]', {
+														demo: data.demo,
+														id: String(sub.userId)
+													})
+												);
+											}}
+										>
+											<ExternalLink />
+										</Button>
+									</dd>
+								</div>
+
 								<!-- Type -->
 								<div class="flex items-center justify-between border-b py-2 last:border-0">
 									<dt class="text-sm font-normal text-muted-foreground">Subscription Type</dt>
