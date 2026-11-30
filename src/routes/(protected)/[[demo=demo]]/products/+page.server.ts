@@ -49,6 +49,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		);
 	}
 
+	// Find product types
+	const productTypes = await locals.db.select().from(schema.productType);
+
 	// Static filters
 	const status = schema.product.status.enumValues.find((s) => s === params.get('status'));
 	if (status) conditions.push(eq(schema.product.status, status));
@@ -125,6 +128,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		filter,
 		sort,
 		direction,
-		groups
+		groups,
+		productTypes
 	};
 };

@@ -106,4 +106,9 @@ export const subscriptionToProductRelations = relations(subscriptionToProduct, (
 	product: one(product)
 }));
 
+export const productType = pgTable('product_type', {
+	id: integer('id').primaryKey().notNull(),
+	type: text('type').notNull()
+});
+
 export * from './auth.schema';

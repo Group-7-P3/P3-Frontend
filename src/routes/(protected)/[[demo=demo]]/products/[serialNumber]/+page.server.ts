@@ -25,7 +25,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		throw error(404, 'The product was not found');
 	}
 
-	return { product, subscriptions };
+	return { product, subscriptions, productTypes };
 };
 
 export const actions: Actions = {
