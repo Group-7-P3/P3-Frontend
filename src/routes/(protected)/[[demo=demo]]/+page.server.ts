@@ -176,5 +176,5 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 		products: productStats
 	};
 
-	return { activities, subscriptions, users, products, stats, timeZone };
+	return { activities, subscriptions, users, products, stats, timeZone, staffGroup: staff.group };
 };
