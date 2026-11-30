@@ -12,7 +12,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const subscriptions = await locals.db
 		.select({
 			licenseKey: schema.subscription.licenseKey,
-			type: schema.subscription.type
+			type: schema.subscription.type,
+			userId: schema.subscription.userId
 		})
 		.from(schema.subscription)
 		.innerJoin(
@@ -25,7 +26,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		throw error(404, 'The product was not found');
 	}
 
-	return { product, subscriptions, productTypes };
+
+
+	return { product, subscriptions };
 };
 
 export const actions: Actions = {

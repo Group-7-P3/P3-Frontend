@@ -12,7 +12,7 @@
 	import { Download } from '@lucide/svelte';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
-  import { resolve } from '$app/paths';
+  	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
 	import { DEFAULT_TIME_ZONE } from '#lib/utils/timezones.ts';
 
@@ -1004,7 +1004,7 @@ ORDER BY s.expires_at ASC;`;
 
 		if (DATE_COLUMNS.has(key) && value != null) {
 			return new Intl.DateTimeFormat('en-CA', {
-				timeZone: DEFAULT_TIME_ZONE,
+				timeZone: 'UTC',
 				year: 'numeric',
 				month: '2-digit',
 				day: '2-digit',
