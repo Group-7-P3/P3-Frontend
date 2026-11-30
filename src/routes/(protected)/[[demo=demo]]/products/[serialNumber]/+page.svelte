@@ -15,6 +15,7 @@
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
 	import { toast } from 'svelte-sonner';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
+	import { navHistory } from '#lib/history.svelte.ts';
 
 	let { data }: { data: PageData } = $props();
 	let product = $derived(data.product);
@@ -42,14 +43,16 @@
 	<title>Product ({product.serialNumber})</title>
 </svelte:head>
 
-<div class="container mx-auto space-y-6 p-6">
-	<Button
-		variant="link"
-		class="px-2 text-sm text-muted-foreground hover:underline"
-		onclick={() => history.back()}
-	>
-		&larr; Back to products
-	</Button>
+<div class="container mx-auto space-y-6">
+	{#if navHistory.previous}
+		<Button
+			variant="link"
+			class="px-2 text-sm text-muted-foreground hover:underline"
+			onclick={() => navHistory.goBack()}
+		>
+			&larr; Back to {navHistory.previous.title}
+		</Button>
+	{/if}
 
 	<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
 		<!------------------------------ Product Statistics ------------------------------>

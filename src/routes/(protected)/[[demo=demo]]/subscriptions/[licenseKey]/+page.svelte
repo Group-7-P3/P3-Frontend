@@ -15,6 +15,7 @@
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import Badge from '#lib/components/ui/badge/badge.svelte';
 	import { toast } from 'svelte-sonner';
+	import { navHistory } from '#lib/history.svelte.ts';
 
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
@@ -72,13 +73,15 @@
 
 <div class="w-full space-y-6 text-left">
 	<!-- Back to Subscriptions link -->
-	<Button
-		variant="link"
-		class="px-0 text-sm text-muted-foreground hover:underline"
-		onclick={() => history.back()}
-	>
-		&larr; Back to Subscriptions
-	</Button>
+	{#if navHistory.previous}
+		<Button
+			variant="link"
+			class="px-2 text-sm text-muted-foreground hover:underline"
+			onclick={() => navHistory.goBack()}
+		>
+			&larr; Back to {navHistory.previous.title}
+		</Button>
+	{/if}
 
 	<div class="grid grid-cols-1 gap-3 md:grid-cols-5">
 		<!-- Left Box: View Details -->

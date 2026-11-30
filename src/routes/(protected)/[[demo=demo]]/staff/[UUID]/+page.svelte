@@ -8,6 +8,7 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Copy } from '@lucide/svelte';
+	import { navHistory } from '#lib/history.svelte.ts';
 
 	let { data }: { data: PageData } = $props();
 
@@ -22,13 +23,15 @@
 
 <div class="w-full space-y-6 text-left">
 	<!-- Back to staff page link -->
-	<Button
-		variant="link"
-		class="px-0 text-sm text-muted-foreground hover:underline"
-		onclick={() => history.back()}
-	>
-		&larr; Back to Staff
-	</Button>
+	{#if navHistory.previous}
+		<Button
+			variant="link"
+			class="px-2 text-sm text-muted-foreground hover:underline"
+			onclick={() => navHistory.goBack()}
+		>
+			&larr; Back to {navHistory.previous.title}
+		</Button>
+	{/if}
 
 	<div class="container mx-auto space-y-6 p-6">
 		<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
