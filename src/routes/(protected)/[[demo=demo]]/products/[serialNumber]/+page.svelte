@@ -97,7 +97,7 @@
 							</Badge>
 						{:else}
 							<Badge class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">
-								Deactivated
+								Archived
 							</Badge>
 						{/if}
 					</dd>
