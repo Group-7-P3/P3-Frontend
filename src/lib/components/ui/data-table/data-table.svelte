@@ -221,7 +221,7 @@
 		<div class="flex items-center gap-2">
 			<Input
 				bind:ref={filterInput}
-				placeholder="Filter columns..."
+				placeholder="Type to search"
 				value={filter}
 				oninput={(e) => {
 					updateFilter(e.currentTarget.value);
