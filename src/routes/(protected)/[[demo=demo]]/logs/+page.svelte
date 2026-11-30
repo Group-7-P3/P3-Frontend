@@ -5,7 +5,7 @@
 	import { logTypes, severities } from '#lib/types.ts';
 
 	let { data }: { data: PageData } = $props();
-	const columns = ['id', 'by', 'group', 'severity', 'type', 'createdAt'];
+	const columns = ['id', 'by', 'group', 'severity', 'type', 'createdAt', 'message'];
 
 	const formattedLogs = $derived(
 		data.logs.map((log) => ({

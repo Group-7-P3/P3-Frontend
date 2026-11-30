@@ -92,6 +92,7 @@ export const log = pgTable('log', {
 	group: text('group').notNull(),
 	severity: severityType('severity').default('minor').notNull(),
 	type: logType('type').notNull(),
+	message: text('message'),
 	createdAt: timestamp('createdAt', { withTimezone: true }).defaultNow().notNull()
 });
 

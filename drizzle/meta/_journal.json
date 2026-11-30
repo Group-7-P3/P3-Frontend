@@ -22,6 +22,13 @@
       "when": 1795781129984,
       "tag": "0002_logs",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796042022457,
+      "tag": "0003_blushing_thunderball",
+      "breakpoints": true
     }
   ]
 }
