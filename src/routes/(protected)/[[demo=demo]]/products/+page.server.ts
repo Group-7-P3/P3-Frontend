@@ -31,7 +31,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const conditions = [];
 
 	const groups = await locals.db.select().from(schema.group);
-	const productTypes = await locals.db.select().from(schema.productType);
 
 	// Group scoping applies to real staff only; the public demo shows everything
 	if (!locals.isDemo && staff && staff.group !== 'INNOVAID')
