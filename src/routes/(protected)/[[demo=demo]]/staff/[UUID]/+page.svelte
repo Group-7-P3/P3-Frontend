@@ -255,8 +255,8 @@
 <AlertDialog.Root bind:open={confirmDialogOpen}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Confirm user changes?</AlertDialog.Title>
-			<AlertDialog.Description>This action will update the user.</AlertDialog.Description>
+			<AlertDialog.Title>Confirm staff changes?</AlertDialog.Title>
+			<AlertDialog.Description>This action will update this staff.</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
