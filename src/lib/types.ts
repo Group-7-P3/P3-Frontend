@@ -13,6 +13,7 @@ export type LogType =
 	| 'ran_query'
 	| 'changed_password'
 	| 'changed_email';
+export const roles = ['owner', 'admin', 'supporter'] as const;
 export const severities = ['minor', 'medium', 'major', 'critical'] as const;
 export const logTypes = [
 	'create_user',
