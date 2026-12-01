@@ -9,6 +9,7 @@
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
+	import { toast } from 'svelte-sonner';
 
 	let { data, open = $bindable(false) }: { data: PageData; open: boolean } = $props();
 
@@ -49,7 +50,27 @@
 		onEscapeKeydown={handleCloseDialogEscape}
 		showCloseButton={false}
 	>
-		<form method="POST" action="?/createProductGroup" use:enhance class="flex flex-col gap-4">
+		<form
+			method="POST"
+			action="/products?/createProductGroup"
+			class="flex flex-col gap-4"
+			use:enhance={() => {
+				return async ({ result, update }) => {
+					if (result.type === 'success') {
+						toast.success('Product group has been created');
+
+						open = false;
+
+						newProductType = '';
+						newProductID = '';
+
+						await update();
+					} else if (result.type === 'failure') {
+						toast.error((result.data?.message as string) ?? 'Failed to create product group.');
+					}
+				};
+			}}
+		>
 			<!-- Closure X in corner -->
 			<Button
 				type="button"
@@ -122,11 +143,12 @@
 						<Field.Label for="productID">Product ID</Field.Label>
 						<Input
 							type="number"
-							name="ID"
+							name="id"
 							id="productID"
 							placeholder="Write a new product ID"
 							bind:value={newProductID}
 						/>
+						<input type="hidden" name="id" value={newProductID} />
 					</Field.Field>
 
 					<!------ Sumbit ------>
