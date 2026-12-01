@@ -9,12 +9,66 @@
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Copy } from '@lucide/svelte';
 	import { navHistory } from '#lib/history.svelte.ts';
+	import { toast } from 'svelte-sonner';
+	import * as Select from '$lib/components/ui/select/index.js';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+	import Separator from '#lib/components/ui/separator/separator.svelte';
+	import GroupCombobox from './../group-combobox.svelte';
+	import { snakeToTitleCase } from '#lib/utils.ts';
 
-	let { data }: { data: PageData } = $props();
+	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
+		$props();
 
-	let test = 'What to show here?';
+	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
+	let editName = $state(data.staff.name ?? '');
+	let editRole = $state(data.staff.role ?? '');
+	let editGroup = $state(data.staff.group ?? '');
+
+	let clientError = $state<string | null>(null);
+	let staffNameError = $derived(clientError ?? form?.error ?? null);
+
+	let formElement = $state<HTMLFormElement | null>(null);
+	let confirmDialogOpen = $state(false);
+
+	function validateStaffName(): boolean {
+		const trimmed = editName.trim();
+
+		if (!trimmed) {
+			clientError = 'Please enter a name';
+			return false;
+		}
+
+		if (/\d/.test(trimmed)) {
+			clientError = 'Names cannot contain numbers';
+			return false;
+		}
+
+		if (!/^[A-Za-zÀ-ÖØ-öø-ÿ '-]+$/.test(trimmed)) {
+			clientError = 'Names cannot contain special characters';
+			return false;
+		}
+
+		clientError = null;
+		return true;
+	}
+
+	function openConfirmDialog() {
+		if (!validateStaffName()) return;
+		confirmDialogOpen = true;
+	}
+
+	function submitEdits() {
+		confirmDialogOpen = false;
+		formElement?.requestSubmit();
+		editName = '';
+		editRole = data.staff.role ?? '';
+		editGroup = data.staff.group ?? '';
+	}
+
 	let staff = $derived(data.staff);
 	let showableStaffUUID = $derived(staff.id.slice(0, 8) + '. . .');
+
+	// ----------------------------------------------------------------------------------------------
 </script>
 
 <svelte:head>
@@ -34,17 +88,33 @@
 	{/if}
 
 	<div class="container mx-auto space-y-6 p-6">
-		<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+		<div class="grid grid-cols-1 gap-3 md:grid-cols-5">
 			<!-- Staff information -->
-			<Card.Root class="md:col-span-1">
+			<Card.Root class="md:col-span-2">
 				<Card.Header>
-					<Card.Title>Information for: {wordsToTitleCase(staff.name)}</Card.Title>
+					<Card.Title>Information for: {staff.name}</Card.Title>
 				</Card.Header>
 				<Card.Content class="space-y-0">
 					<!-- Email -->
 					<div class="flex items-center justify-between border-b py-2 last:border-0">
 						<dt class="text-sm font-normal text-muted-foreground">Email</dt>
-						<dd class="text-sm font-medium text-foreground">
+						<dd class="group text-sm font-medium text-foreground">
+							<Button
+								variant="ghost"
+								size="icon-xs"
+								class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+								onclick={async (e) => {
+									e.stopPropagation();
+									try {
+										await navigator.clipboard.writeText(staff.email);
+										toast.success('Successfully copied to clipboard.');
+									} catch {
+										toast.error('Failed to copy to clipboard! Check browser permissions.');
+									}
+								}}
+							>
+								<Copy class="h-3 w-3" />
+							</Button>
 							{staff.email}
 						</dd>
 					</div>
@@ -52,7 +122,7 @@
 					<div class="flex items-center justify-between border-b py-2 last:border-0">
 						<dt class="text-sm font-normal text-muted-foreground">Role</dt>
 						<dd class="text-sm font-medium text-foreground">
-							{staff.role}
+							{snakeToTitleCase(staff.role)}
 						</dd>
 					</div>
 
@@ -74,14 +144,19 @@
 					<!-- UserID -->
 					<div class="flex items-center justify-between border-b py-2 last:border-0">
 						<dt class="text-sm font-normal text-muted-foreground">Staff id</dt>
-						<div class="flex items-center gap-1">
+						<div class="group flex items-center gap-1">
 							<Button
 								variant="ghost"
 								size="icon-xs"
-								class="h-6 w-6 shrink-0 opacity-100"
-								onclick={(e) => {
+								class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+								onclick={async (e) => {
 									e.stopPropagation();
-									navigator.clipboard.writeText(String(staff.id));
+									try {
+										await navigator.clipboard.writeText(staff.id);
+										toast.success('Successfully copied to clipboard.');
+									} catch {
+										toast.error('Failed to copy to clipboard! Check browser permissions.');
+									}
 								}}
 							>
 								<Copy class="h-3 w-3" />
@@ -101,48 +176,93 @@
 				</Card.Content>
 			</Card.Root>
 
-			<!-- Edit Staff Placeholder -->
-			<Card.Root class="md:col-span-2">
-				<Card.Header>
-					<Card.Title>Edit Information</Card.Title>
-					<Card.Content class="space-y-2">
-						<!-- User ID -->
-						<div class="flex items-center justify-between border-b py-2 last:border-0">
-							<dt class="text-sm font-normal text-muted-foreground">Change name</dt>
-							<dd class="text-sm font-medium text-foreground">
-								<Field.Field>
-									<Input id="user-Id" type="userID" placeholder="Enter new User ID" />
-								</Field.Field>
-							</dd>
-						</div>
-						<!-- User ID -->
-						<div class="flex items-center justify-between border-b py-2 last:border-0">
-							<dt class="text-sm font-normal text-muted-foreground">Change Email</dt>
-							<dd class="text-sm font-medium text-foreground">
-								<Field.Field>
-									<Input id="user-Id" type="userID" placeholder="Enter new User ID" />
-								</Field.Field>
-							</dd>
-						</div>
-						<!-- User ID -->
-						<div class="flex items-center justify-between border-b py-2 last:border-0">
-							<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
-							<dd class="text-sm font-medium text-foreground">
-								<Field.Field>
-									<Input id="user-Id" type="userID" placeholder="Enter new User ID" />
-								</Field.Field>
-							</dd>
-						</div>
-					</Card.Content>
-				</Card.Header>
-			</Card.Root>
-
-			<!-- Product Placeholder -->
+			<!-- Edit Staff -->
 			<Card.Root class="md:col-span-3">
 				<Card.Header>
-					<Card.Title>{wordsToTitleCase(test)}</Card.Title>
+					<Card.Title>Edit Staff</Card.Title>
 				</Card.Header>
+				<Card.Content>
+					<form bind:this={formElement} method="POST">
+						<dl class="grid gap-4">
+							<!-- Staff name -->
+							<div class="flex items-center justify-between gap-4">
+								<dt class="text-sm font-normal text-muted-foreground">Name</dt>
+								<dd class="w-56">
+									<Field.Field>
+										<Input
+											id="name"
+											name="name"
+											type="text"
+											bind:value={editName}
+											oninput={() => {
+												validateStaffName();
+											}}
+										/>
+										{#if staffNameError}
+											<Field.Error>{staffNameError}</Field.Error>
+										{/if}
+									</Field.Field>
+								</dd>
+							</div>
+
+							{#if data.staff.role !== 'owner'}
+								<Separator />
+
+								<!-- Role -->
+								<div class="flex items-center justify-between gap-4">
+									<dt class="text-sm font-normal text-muted-foreground">Role</dt>
+									<dd class="w-56">
+										<Select.Root type="single" name="role" bind:value={editRole}>
+											<Select.Trigger class="w-full">
+												{snakeToTitleCase(editRole)}
+											</Select.Trigger>
+											<Select.Content>
+												<Select.Item value="supporter" label="Supporter">Supporter</Select.Item>
+												<Select.Item value="admin" label="Admin">Admin</Select.Item>
+											</Select.Content>
+										</Select.Root>
+									</dd>
+								</div>
+							{:else}
+								<input type="hidden" name="role" value="owner" />
+							{/if}
+
+							<Separator />
+
+							<!-- Group -->
+							<div class="flex items-center justify-between gap-4">
+								<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
+
+								<dd class="w-56">
+									<Field.Field class="gap-1">
+										<GroupCombobox groups={data.groups} bind:value={editGroup} />
+										<input type="hidden" name="group" value={editGroup} />
+									</Field.Field>
+								</dd>
+							</div>
+						</dl>
+					</form>
+				</Card.Content>
+				<Card.Footer class="flex items-center gap-2">
+					<Button type="button" variant="outline" onclick={openConfirmDialog}>Confirm Edits</Button>
+				</Card.Footer>
 			</Card.Root>
 		</div>
 	</div>
 </div>
+
+<!-- Confirm Edits Dialog -->
+<AlertDialog.Root bind:open={confirmDialogOpen}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Confirm user changes?</AlertDialog.Title>
+			<AlertDialog.Description>This action will update the user.</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action variant="outline" type="button" onclick={submitEdits}>
+				Confirm changes
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

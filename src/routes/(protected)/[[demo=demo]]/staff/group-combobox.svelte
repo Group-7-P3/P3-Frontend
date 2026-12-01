@@ -1,28 +1,32 @@
 <script lang="ts">
-	import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
-	import { tick } from 'svelte';
-	import * as Command from '$lib/components/ui/command/index.js';
-	import * as Popover from '$lib/components/ui/popover/index.js';
-	import { Button } from '$lib/components/ui/button/index.js';
-	import type { PageData } from './$types';
+    import ChevronDownIcon from '@lucide/svelte/icons/chevron-down';
+    import { tick } from 'svelte';
+    import * as Command from '$lib/components/ui/command/index.js';
+    import * as Popover from '$lib/components/ui/popover/index.js';
+    import { Button } from '$lib/components/ui/button/index.js';
 
-	let { data, value = $bindable('') }: { data: PageData; value: string } = $props();
+    let {
+        groups,
+        value = $bindable('')
+    }: {
+        groups: { name: string }[];
+        value: string;
+    } = $props();
 
-	const groups: { name: string }[] = $derived(data.groups);
-	const groupNames: string[] = $derived(groups.map((group) => group.name));
+    const groupNames = $derived(groups.map((group) => group.name));
 
-	let open = $state(false);
-	let triggerRef = $state<HTMLButtonElement>(null!);
+    let open = $state(false);
+    let triggerRef = $state<HTMLButtonElement>(null!);
 
 	// We want to refocus the trigger button when the user selects
 	// an item from the list so users can continue navigating the
 	// rest of the form with the keyboard.
-	function closeAndFocusTrigger() {
-		open = false;
-		tick().then(() => {
-			triggerRef.focus();
-		});
-	}
+    function closeAndFocusTrigger() {
+        open = false;
+        tick().then(() => {
+            triggerRef.focus();
+        });
+    }
 </script>
 
 <Popover.Root bind:open>
