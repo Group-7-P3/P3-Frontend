@@ -37,9 +37,10 @@
 	it redirects to a specific staff's subpage*/
 	onRowClick={handleRowClick}
 	/* Add new staff member button, conditional to if user has auth to do so, check for auth */
-	onAddClick={() => {
+	onAddClickOwner={() => {
 		open = !open;
 	}}
+	onAddClickOwnerLabel="Create staff"
 	title="Staff"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
