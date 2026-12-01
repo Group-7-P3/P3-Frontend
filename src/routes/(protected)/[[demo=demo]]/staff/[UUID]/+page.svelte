@@ -4,7 +4,6 @@
 	import { Button } from '$lib/components/ui/button/index.js';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
 	import * as Tooltip from '$lib/components/ui/tooltip/index.js';
-	import { wordsToTitleCase } from '#lib/utils.ts';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Copy } from '@lucide/svelte';
@@ -67,8 +66,6 @@
 
 	let staff = $derived(data.staff);
 	let showableStaffUUID = $derived(staff.id.slice(0, 8) + '. . .');
-
-	// ----------------------------------------------------------------------------------------------
 </script>
 
 <svelte:head>
@@ -76,7 +73,7 @@
 </svelte:head>
 
 <div class="w-full space-y-6 text-left">
-	<!-- Back to staff page link -->
+	<!-- Back to [something] link -->
 	{#if navHistory.previous}
 		<Button
 			variant="link"

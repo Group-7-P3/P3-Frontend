@@ -89,11 +89,11 @@ export const actions: Actions = {
 				.update(staffTable)
 				.set({
 					name,
-					role,
+					role: role as 'owner' | 'admin' | 'supporter',
 					group
 				})
 				.where(eq(staffTable.id, staffId));
 		});
-		return { succes: true };
+		return { success: true };
 	}
 };
