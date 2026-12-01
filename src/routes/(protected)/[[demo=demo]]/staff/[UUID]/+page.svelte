@@ -18,6 +18,8 @@
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
 
+	const currentUser = data.staffUser;
+
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
 	let editName = $state(data.staff.name ?? '');
 	let editRole = $state(data.staff.role ?? '');
@@ -202,7 +204,7 @@
 								</dd>
 							</div>
 
-							{#if data.staff.role !== 'owner'}
+							{#if currentUser.role === 'owner' && data.staff.role !== 'owner'}
 								<Separator />
 
 								<!-- Role -->
@@ -220,23 +222,24 @@
 										</Select.Root>
 									</dd>
 								</div>
+
+								<Separator />
+
+								<!-- Group -->
+								<div class="flex items-center justify-between gap-4">
+									<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
+
+									<dd class="w-56">
+										<Field.Field class="gap-1">
+											<GroupCombobox groups={data.groups} bind:value={editGroup} />
+											<input type="hidden" name="group" value={editGroup} />
+										</Field.Field>
+									</dd>
+								</div>
 							{:else}
-								<input type="hidden" name="role" value="owner" />
+								<input type="hidden" name="role" value={data.staff.role} />
+								<input type="hidden" name="group" value={data.staff.group} />
 							{/if}
-
-							<Separator />
-
-							<!-- Group -->
-							<div class="flex items-center justify-between gap-4">
-								<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
-
-								<dd class="w-56">
-									<Field.Field class="gap-1">
-										<GroupCombobox groups={data.groups} bind:value={editGroup} />
-										<input type="hidden" name="group" value={editGroup} />
-									</Field.Field>
-								</dd>
-							</div>
 						</dl>
 					</form>
 				</Card.Content>

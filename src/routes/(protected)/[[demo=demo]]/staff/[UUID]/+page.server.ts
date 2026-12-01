@@ -49,7 +49,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	return {
 		staff: staffRows[0],
-		groups
+		groups,
+		staffUser
 	};
 };
 
