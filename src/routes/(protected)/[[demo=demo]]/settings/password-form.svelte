@@ -10,9 +10,13 @@
 
 	import { authClient } from '$lib/client.ts';
 
+	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+
 	// Rules for new passwords, uses regex to determine if strings include for example a number.
 	import { groupRules } from '#lib/utils.ts';
 
+	let confirmDialogOpen = $state(false);
+	
 	// Keeps track of whether the form has been submitted and if the password has changed.
 	let passwordSubmitted = $state(false);
 	let passwordChanged = $state(false);
@@ -86,15 +90,25 @@
 		passwordTouched = false;
 	}
 
+
+	// Opens the confirm popup if the password form is valid
+	function openConfirmDialog() {
+		if (!passwordFormOk) return;
+		confirmDialogOpen = true;
+	}
+
+	
+
+
+
+
 	/**
 	 * Validates the password form, and if valid, changes the user's password.
 	 * Other sessions are signed out upon password change.
 	 * A wrong current password or any other error cancels the change,
 	 * and displays an appropriate error message below the input field.
-	 * @param e The form's submit event.
 	 */
-	async function handlePasswordSubmit(e: SubmitEvent) {
-		e.preventDefault();
+	async function changePassword() {
 		passwordSubmitted = true;
 		if (!passwordFormOk) return;
 
@@ -102,24 +116,35 @@
 		passwordFormError = '';
 
 		const { error } = await authClient.changePassword({
-			newPassword: newPassword,
+			newPassword,
 			currentPassword: password,
 			revokeOtherSessions: true
 		});
 
-		// If an error occurs, mark the password as rejected or save the error message, then return.
+		// If an error occurs, mark the password as rejected or save the error message, then return
 		if (error) {
 			if (error.code === 'INVALID_PASSWORD') {
 				passwordRejected = true;
 			} else {
 				passwordFormError = error.message ?? '';
 			}
+			confirmDialogOpen = false;
 			return;
 		}
 
-		// If all succeeds, mark the password as changed and reset the form.
+		// Upon succes, mark the password as changed and reset the form
 		passwordChanged = true;
 		resetPasswordForm();
+		confirmDialogOpen = false;
+	}
+
+	/**
+	 * Handles the submission of the password form
+	 * @param e The form's submit event
+	*/
+	function handlePasswordSubmit(e: SubmitEvent) {
+		e.preventDefault();
+		changePassword();
 	}
 </script>
 
@@ -199,7 +224,7 @@
 					{#if passwordFormError}
 						<Field.Error>{passwordFormError}</Field.Error>
 					{/if}
-					<Button type="submit" class="w-full">Apply new password</Button>
+					<Button type="button" class="w-full" onclick={openConfirmDialog}>Apply new password</Button>
 				</Field.Group>
 				<Field.Group class="basis-1/3">
 					<div>
@@ -237,3 +262,19 @@
 		</Field.Set>
 	</form>
 </Card.Root>
+
+<!-- Confirm Edits Dialog -->
+<AlertDialog.Root bind:open={confirmDialogOpen}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Confirm password change?</AlertDialog.Title>
+			<AlertDialog.Description>This action will change your password.</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>
+			<AlertDialog.Action variant="outline" type="button" onclick={changePassword}>
+				Confirm password change
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
