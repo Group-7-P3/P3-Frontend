@@ -64,6 +64,7 @@
 		direction: 'asc' | 'desc';
 		route: PaginatedBase;
 		filters?: DataTableFilters;
+		addLabel?: string;
 	};
 
 	let {
@@ -80,7 +81,8 @@
 		sort,
 		direction,
 		route,
-		filters
+		filters,
+		addLabel = 'Add new'
 	}: DataTableProps<TData> = $props();
 
 	let isMounted = $derived(true);
@@ -311,7 +313,7 @@
 				</Dialog.Root>
 			{/if}
 			{#if onAddClick}
-				<Button onclick={onAddClick}><Plus /> Create Staff</Button>
+				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
 			{/if}
 		</div>
 		<div class="flex items-center gap-2">
