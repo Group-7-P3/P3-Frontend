@@ -66,6 +66,7 @@
 		direction: 'asc' | 'desc';
 		route: PaginatedBase;
 		filters?: DataTableFilters;
+		addLabel?: string;
 	};
 
 	let {
@@ -85,7 +86,8 @@
 		sort,
 		direction,
 		route,
-		filters
+		filters,
+		addLabel = 'Add new'
 	}: DataTableProps<TData> = $props();
 	const session = authClient.useSession();
 	let isMounted = $derived(true);

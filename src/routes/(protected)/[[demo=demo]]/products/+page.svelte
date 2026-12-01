@@ -1,13 +1,20 @@
 <script lang="ts">
+	import NewProductGroupFormDialog from './newProductGroup-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 	import type { PageData } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { authClient } from '$lib/client.ts';
 
+	// A toggle for the dialog box
+	let open = $state(false);
 	let { data }: { data: PageData } = $props();
-	const columns = ['serialNumber', 'type', 'status', 'createdAt', 'updatedAt', 'managedBy'];
 
+	// Find the session, and get the users role
+	const session = authClient.useSession();
+	const role = $derived($session.data?.user?.role as 'owner' | 'admin' | 'supporter' | 'undefined');
+	const columns = ['serialNumber', 'status', 'createdAt', 'updatedAt', 'managedBy'];
 	type ProductRow = Omit<(typeof data.products)[number], 'status' | 'type'> & {
 		status: string;
 		type: string | null;
@@ -50,6 +57,8 @@
 	route="/(protected)/[[demo=demo]]/products"
 	onRowClick={handleRowClick}
 	title="Products"
+	onAddClick={role === 'owner' ? () => (open = !open) : undefined}
+	addLabel="Create product type"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
@@ -77,3 +86,5 @@
 		}
 	]}
 />
+
+<NewProductGroupFormDialog {data} bind:open />
