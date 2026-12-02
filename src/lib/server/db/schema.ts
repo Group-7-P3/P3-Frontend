@@ -8,7 +8,8 @@ import {
 	date,
 	timestamp,
 	primaryKey,
-	index
+	index,
+	boolean
 } from 'drizzle-orm/pg-core';
 
 export const subscriptionType = pgEnum('subscription_type', ['home', 'home+', 'pro', 'pro+']);
@@ -54,7 +55,8 @@ export const subscription = pgTable(
 		type: subscriptionType('type').notNull().default('home'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-		expiresAt: date('expires_at').notNull()
+		expiresAt: date('expires_at').notNull(),
+		autoRenew: boolean('auto-renew').notNull().default(false)
 	},
 	(table) => [index('subscription_user_id_idx').on(table.customerId)]
 );
