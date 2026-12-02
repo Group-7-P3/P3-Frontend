@@ -14,7 +14,7 @@
 	 */
 	async function handleRowClick(user: UserRecord) {
 		await goto(
-			resolve('/(protected)/[[demo=demo]]/users/[id]', { demo: 'demo', id: String(user.id) })
+			resolve('/(protected)/[[demo=demo]]/users/[id]', { demo: data.demo, id: String(user.id) })
 		);
 	}
 </script>
