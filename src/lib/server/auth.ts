@@ -8,6 +8,8 @@ import { sendMail } from './email/sender.ts';
 import { createAuthMiddleware, APIError } from 'better-auth/api';
 import { and, eq } from 'drizzle-orm';
 import { staff } from '#lib/server/db/auth.schema.ts';
+import { admin as adminPlugin } from 'better-auth/plugins';
+import { ac, owner, admin, supporter } from '#lib/permissions.ts';
 
 export const auth = betterAuth({
 	baseURL: ORIGIN,
@@ -17,6 +19,11 @@ export const auth = betterAuth({
 	}),
 	emailAndPassword: { enabled: true },
 	plugins: [
+		adminPlugin({
+			ac,
+			roles: { owner, admin, supporter },
+			defaultRole: 'supporter'
+		}),
 		sveltekitCookies(getRequestEvent) // make sure this is the last plugin in the array
 	],
 	user: {
@@ -26,13 +33,6 @@ export const auth = betterAuth({
 			updateEmailWithoutVerification: false
 		},
 		additionalFields: {
-			role: {
-				type: ['owner', 'admin', 'supporter'],
-				required: true,
-				defaultValue: 'supporter',
-				input: false,
-				returned: true
-			},
 			group: {
 				type: 'string',
 				input: true,
