@@ -10,7 +10,6 @@
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
-	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 	import * as Select from '$lib/components/ui/select/index.js';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 
@@ -26,7 +25,6 @@
 	let newUserId = $state('');
 	let newType = $state('Choose a type');
 	let newSubscriptionRenewal = $state('Select subscription renewal');
-	let newManagedBy = $state(role !== 'owner' && user?.group ? user?.group : 'Choose a group');
 
 	function formTouched() {
 		return (
@@ -34,7 +32,6 @@
 			newUserId.trim() !== '' ||
 			newSubscriptionRenewal.trim() !== 'Select subscription renewal' ||
 			newType.trim() !== 'Choose a type' ||
-			newManagedBy.trim() !== 'Choose a group'
 		);
 	}
 
@@ -77,8 +74,7 @@
 						newCustomerId = '';
 						newUserId = '';
 						newType = 'Choose a type';
-						newSubscriptionRenewal = '';
-						newManagedBy = 'Choose a group';
+						newSubscriptionRenewal = 'Select subscription renewal';
 
 						await update();
 					} else if (result.type === 'failure') {
@@ -173,7 +169,7 @@
 								bind:value={newSubscriptionRenewal}
 							>
 								<Select.Trigger class="w-full">
-									{snakeToTitleCase(newSubscriptionRenewal)}
+									{newSubscriptionRenewal}
 								</Select.Trigger>
 								<Select.Content>
 									<Select.Item value="monthly" label="Monthly">Monthly (every 30 days)</Select.Item>
@@ -182,29 +178,6 @@
 							</Select.Root>
 						</dd>
 					</div>
-
-					<!------ Field 5: Group ------>
-					{#if role === 'owner'}
-						<div class="flex items-center justify-between gap-4">
-							<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
-
-							<dd class="w-56">
-								<Field.Field class="gap-1">
-									<GroupCombobox groups={data.groups} bind:value={newManagedBy} />
-									<input type="hidden" name="newManagedBy" value={newManagedBy} />
-								</Field.Field>
-							</dd>
-						</div>
-					{:else}
-						<div class="flex items-center justify-between gap-4">
-							<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
-
-							<dd class="w-56">
-								{user?.group}
-								<input type="hidden" name="newManagedBy" value={user?.group} />
-							</dd>
-						</div>
-					{/if}
 
 					<!------ Submit ------>
 					{#if role === 'owner' || role === 'admin'}

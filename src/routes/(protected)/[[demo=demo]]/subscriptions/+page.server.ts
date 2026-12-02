@@ -134,10 +134,18 @@ export const actions: Actions = {
 		const customerId = formData.get('newCustomerId') ?? '';
 		const type = formData.get('newType') ?? '';
 		const subscriptionRenewal = formData.get('newSubscriptionRenewal') ?? '';
-		const group = formData.get('newManagedBy') ?? '';
 
 		if (!userId || isNaN(Number(userId)) || Number(userId) <= 0) {
 			return fail(400, { message: 'Please enter a valid numeric user ID.' });
+		}
+
+		const existingUsers = await locals.db
+			.select()
+			.from(schema.user)
+			.where(eq(schema.user.id, Number(userId)));
+
+		if (existingUsers.length == 0) {
+			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
 		}
 
 		if (!customerId || isNaN(Number(customerId)) || Number(customerId) <= 0) {
@@ -152,27 +160,8 @@ export const actions: Actions = {
 			return fail(400, { error: 'Please select a valid subscription type.' });
 		}
 
-		if (!group || group === 'Choose a group') {
-			return fail(400, { message: 'Please select a group name.' });
-		}
-
-		const groups = await locals.db.select().from(schema.group);
-		const validGroup = groups.find((g) => g.name === group);
-		if (!validGroup) {
-			return fail(400, { error: 'Please select a valid group name.' });
-		}
-
 		if (!subscriptionRenewal || !['monthly', 'yearly'].includes(String(subscriptionRenewal))) {
 			return fail(400, { message: 'Please select a subscription renewal.' });
-		}
-
-		const existingUsers = await locals.db
-			.select()
-			.from(schema.user)
-			.where(eq(schema.user.id, Number(userId)));
-
-		if (existingUsers.length == 0) {
-			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
 		}
 
 		const userIdNumber = Number(userId);
@@ -193,7 +182,6 @@ export const actions: Actions = {
 			userId: userIdNumber,
 			customerId: customerIdNumber,
 			type: type as 'home' | 'home+' | 'pro' | 'pro+',
-			group,
 			subscriptionRenewal,
 			createdAt,
 			expiresAt,
@@ -213,8 +201,8 @@ export const actions: Actions = {
 
 			return { success: true };
 		} catch (err) {
-			console.error('Failed to create product type:', err);
-			return fail(500, { message: 'Could not create product group (ID might exist already).' });
+			console.error('Failed to create subscription:', err);
+			return fail(500, { message: 'Could not create subscription.' });
 		}
 	}
 };
