@@ -1,3 +1,4 @@
+import { fail, type Actions } from '@sveltejs/kit';
 import * as schema from '#lib/server/db/schema.ts';
 import { error } from '@sveltejs/kit';
 import {
@@ -31,7 +32,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const conditions = [];
 
 	const groups = await locals.db.select().from(schema.group);
-	const productTypes = await locals.db.select().from(schema.productType);
 
 	// Group scoping applies to real staff only; the public demo shows everything
 	if (!locals.isDemo && staff && staff.group !== 'INNOVAID')
@@ -50,6 +50,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			)
 		);
 	}
+
+	// Find product types
+	const productTypes = await locals.db.select().from(schema.productType);
 
 	// Static filters
 	const status = schema.product.status.enumValues.find((s) => s === params.get('status'));
@@ -142,4 +145,58 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		groups,
 		productTypes
 	};
+};
+
+export const actions: Actions = {
+	createProductGroup: async ({ request, locals }) => {
+		if (!locals.session || locals.user?.role !== 'owner') {
+			return fail(403, { message: 'Unauthorized' });
+		}
+
+		const formData = await request.formData();
+
+		const rawId =
+			formData.get('id') ??
+			formData.get('productID') ??
+			formData.get('newProductID') ??
+			formData.get('ID');
+		const rawType = formData.get('type')?.toString().trim();
+
+		console.log('Recived:', { rawId, rawType });
+
+		if (!rawId || isNaN(Number(rawId)) || Number(rawId) <= 0) {
+			return fail(400, { message: 'Please enter a valid numeric ID.' });
+		}
+
+		if (!rawType) {
+			return fail(400, { message: 'Please enter a group name.' });
+		}
+
+		const id = Number(rawId);
+		const type = rawType?.toString().trim();
+
+		if (!type) {
+			return fail(400, { message: 'Please enter a group name.' });
+		}
+
+		const existing = await locals.db
+			.select()
+			.from(schema.productType)
+			.where(eq(schema.productType.id, id));
+
+		if (existing.length > 0) {
+			return fail(400, { message: `Product Type with ID ${id} already exists` });
+		}
+
+		try {
+			await locals.db.insert(schema.productType).values({
+				id,
+				type
+			});
+			return { success: true };
+		} catch (err) {
+			console.error('Failed to create product type:', err);
+			return fail(500, { message: 'Could not create product group (ID might exist already).' });
+		}
+	}
 };

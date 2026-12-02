@@ -12,9 +12,8 @@
 	import { Download } from '@lucide/svelte';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
-  	import { resolve } from '$app/paths';
+	import { resolve } from '$app/paths';
 	import type { PageData } from './$types';
-	import { DEFAULT_TIME_ZONE } from '#lib/utils/timezones.ts';
 
 	let { data }: { data: PageData } = $props();
 
@@ -1008,12 +1007,13 @@ ORDER BY s.expires_at ASC;`;
 				year: 'numeric',
 				month: '2-digit',
 				day: '2-digit',
-				...(key !== 'expires_at' && {hour: '2-digit',
-				minute: '2-digit',
-				second: '2-digit',
-				hour12: false,
-				timeZoneName: 'short',
-			}),
+				...(key !== 'expires_at' && {
+					hour: '2-digit',
+					minute: '2-digit',
+					second: '2-digit',
+					hour12: false,
+					timeZoneName: 'short'
+				})
 			}).format(new Date(String(value)));
 		}
 
@@ -1026,7 +1026,7 @@ ORDER BY s.expires_at ASC;`;
 	 */
 	function downloadExcel(data: QueryRow[]) {
 		console.log('download clicked');
-    	console.log(data);
+		console.log(data);
 
 		const rows = data.map((row) =>
 			Object.fromEntries(
@@ -1259,11 +1259,7 @@ ORDER BY s.expires_at ASC;`;
 								Completed
 							</span>
 							{#if queryRows.length !== 0}
-								<Button
-									variant="outline"
-									size="icon-xs"
-									onclick={() => downloadExcel(queryRows)}
-								>
+								<Button variant="outline" size="icon-xs" onclick={() => downloadExcel(queryRows)}>
 									<Download />
 								</Button>
 							{/if}

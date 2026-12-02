@@ -15,6 +15,27 @@
       "when": 1795774124461,
       "tag": "0001_staff-group-fk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795781129984,
+      "tag": "0002_logs",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796042022457,
+      "tag": "0003_blushing_thunderball",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796206505339,
+      "tag": "0004_tidy_komodo",
+      "breakpoints": true
     }
   ]
 }
