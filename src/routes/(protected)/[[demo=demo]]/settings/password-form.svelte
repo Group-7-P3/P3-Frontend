@@ -106,6 +106,7 @@
 	 * and displays an appropriate error message below the input field.
 	 */
 	async function changePassword() {
+		if (!$session.data) return;
 		passwordSubmitted = true;
 		if (!passwordFormOk) return;
 
