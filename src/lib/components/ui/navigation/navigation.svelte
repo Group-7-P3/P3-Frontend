@@ -9,7 +9,8 @@
 		ShieldUser,
 		CreditCard,
 		Database,
-		ScrollText
+		ScrollText,
+		Banknote
 	} from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -161,6 +162,29 @@
 							</Tooltip.Trigger>
 							<Tooltip.Content side="right" hidden={sidebar.state !== 'collapsed'}>
 								<p>Logs</p>
+							</Tooltip.Content>
+						</Tooltip.Root>
+					</Sidebar.MenuItem>
+
+					<!-- Invoicing Page Link -->
+					<Sidebar.MenuItem>
+						<Tooltip.Root>
+							<Tooltip.Trigger>
+								{#snippet child({ props: tooltipProps })}
+									<div {...tooltipProps}>
+										<Sidebar.MenuButton isActive={page.url.pathname === '/invoicing'}>
+											{#snippet child({ props })}
+												<a href={resolve(`${base}/invoicing`)} {...props}>
+													<Banknote />
+													<span>Invoicing</span>
+												</a>
+											{/snippet}
+										</Sidebar.MenuButton>
+									</div>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content side="right" hidden={sidebar.state !== 'collapsed'}>
+								<p>Invoicing</p>
 							</Tooltip.Content>
 						</Tooltip.Root>
 					</Sidebar.MenuItem>
