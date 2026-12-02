@@ -4,6 +4,7 @@
 	import NewStaffFormDialog from './newStaff-form.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
+	import { snakeToTitleCase } from '#lib/utils.ts';
 
 	// Toggle for Dialog box
 	let open = $state(false);
@@ -11,6 +12,16 @@
 	// Staff Table, i think
 	let { data }: { data: PageData } = $props();
 	const columns = ['id', 'name', 'email', 'createdAt', 'updatedAt', 'role', 'group'];
+
+	/*
+	 * formattedStaffs changes data.subs to uppercase
+	 */
+	const formattedStaffs = $derived(
+		data.staff.map((staff) => ({
+			...staff,
+			role: snakeToTitleCase(staff.role)
+		}))
+	);
 
 	function handleRowClick(row: (typeof data.staff)[number]) {
 		goto(
@@ -24,7 +35,7 @@
 </svelte:head>
 
 <DataTable
-	data={data.staff}
+	data={formattedStaffs}
 	{columns}
 	totalRows={data.total}
 	page={data.page}

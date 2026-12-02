@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto';
 import { staff, account } from '$lib/server/db/auth.schema.ts';
 import { groupRules } from '#lib/utils.ts';
 import { and, asc, count, desc, eq, ilike, inArray, ne, or, gte, lte } from 'drizzle-orm';
-import type { Role } from '#lib/types.ts';
+import { roles, type Role } from '#lib/types.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staffUser = locals.user;
@@ -60,7 +60,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	}
 
 	// Static filters
-	const role = schema.staff.role.enumValues.find((s) => s === params.get('role'));
+	const role = roles.find((r) => r === params.get('role'));
 	if (role) conditions.push(eq(schema.staff.role, role));
 
 	const groupFilter = groups.find((g) => g.name === params.get('group'));
