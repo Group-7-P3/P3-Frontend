@@ -90,17 +90,11 @@
 		passwordTouched = false;
 	}
 
-
 	// Opens the confirm popup if the password form is valid
 	function openConfirmDialog() {
 		if (!passwordFormOk) return;
 		confirmDialogOpen = true;
 	}
-
-	
-
-
-
 
 	/**
 	 * Validates the password form, and if valid, changes the user's password.
