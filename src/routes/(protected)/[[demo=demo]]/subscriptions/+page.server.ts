@@ -124,56 +124,97 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	createSubscription: async ({ request, locals }) => {
-		if (!locals.session || locals.user?.role !== 'owner') {
+		if (!locals.session || locals.user?.role === 'supporter') {
 			return fail(403, { message: 'Unauthorized' });
 		}
 
-		
 		const formData = await request.formData();
-		/*
-		const rawId =
-			formData.get('id') ??
-			formData.get('productID') ??
-			formData.get('newProductID') ??
-			formData.get('ID');
-		const rawType = formData.get('type')?.toString().trim();
 
-		console.log('Recived:', { rawId, rawType });
+		const userId = formData.get('newUserId') ?? '';
+		const customerId = formData.get('newCustomerId') ?? '';
+		const type = formData.get('newType') ?? '';
+		const subscriptionRenewal = formData.get('newSubscriptionRenewal') ?? '';
+		const group = formData.get('newManagedBy') ?? '';
 
-		if (!rawId || isNaN(Number(rawId)) || Number(rawId) <= 0) {
-			return fail(400, { message: 'Please enter a valid numeric ID.' });
+		if (!userId || isNaN(Number(userId)) || Number(userId) <= 0) {
+			return fail(400, { message: 'Please enter a valid numeric user ID.' });
 		}
 
-		if (!rawType) {
-			return fail(400, { message: 'Please enter a group name.' });
+		if (!customerId || isNaN(Number(customerId)) || Number(customerId) <= 0) {
+			return fail(400, { message: 'Please enter a valid numeric customer ID.' });
 		}
 
-		const id = Number(rawId);
-		const type = rawType?.toString().trim();
-
-		if (!type) {
-			return fail(400, { message: 'Please enter a group name.' });
+		if (!type || type === 'Choose a type') {
+			return fail(400, { message: 'Please select a subscription type.' });
 		}
 
-		const existing = await locals.db
+		if (!['home', 'home+', 'pro', 'pro+'].includes(String(type))) {
+			return fail(400, { error: 'Please select a valid subscription type.' });
+		}
+
+		if (!group || group === 'Choose a group') {
+			return fail(400, { message: 'Please select a group name.' });
+		}
+
+		const groups = await locals.db.select().from(schema.group);
+		const validGroup = groups.find((g) => g.name === group);
+		if (!validGroup) {
+			return fail(400, { error: 'Please select a valid group name.' });
+		}
+
+		if (!subscriptionRenewal || !['monthly', 'yearly'].includes(String(subscriptionRenewal))) {
+			return fail(400, { message: 'Please select a subscription renewal.' });
+		}
+
+		const existingUsers = await locals.db
 			.select()
-			.from(schema.productType)
-			.where(eq(schema.productType.id, id));
+			.from(schema.user)
+			.where(eq(schema.user.id, Number(userId)));
 
-		if (existing.length > 0) {
-			return fail(400, { message: `Product Type with ID ${id} already exists` });
+		if (existingUsers.length == 0) {
+			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
 		}
+
+		const userIdNumber = Number(userId);
+		const customerIdNumber = Number(customerId);
+
+		const createdAt = new Date();
+		const durationDays =
+			subscriptionRenewal === 'monthly' ? 30 : subscriptionRenewal === 'yearly' ? 365 : null;
+		if (durationDays === null)
+			return fail(400, { message: 'Please select a valid subscription renewal.' });
+		const expiresAt = new Date(createdAt);
+		expiresAt.setDate(expiresAt.getDate() + durationDays);
+
+		const expiresAtString = expiresAt.toISOString().split('T')[0];
+
+		//--------------------------------------------------------------------------------------------
+		const newSubscription = {
+			userId: userIdNumber,
+			customerId: customerIdNumber,
+			type: type as 'home' | 'home+' | 'pro' | 'pro+',
+			group,
+			subscriptionRenewal,
+			createdAt,
+			expiresAt,
+			expiresAtString
+		};
+
+		console.log('Creating subscription:', newSubscription);
+		//--------------------------------------------------------------------------------------------
 
 		try {
-			await locals.db.insert(schema.productType).values({
-				id,
-				type
+			await locals.db.insert(schema.subscription).values({
+				userId: userIdNumber,
+				customerId: customerIdNumber,
+				type: type as 'home' | 'home+' | 'pro' | 'pro+',
+				expiresAt: expiresAtString
 			});
+
 			return { success: true };
 		} catch (err) {
 			console.error('Failed to create product type:', err);
 			return fail(500, { message: 'Could not create product group (ID might exist already).' });
 		}
-		*/
 	}
 };

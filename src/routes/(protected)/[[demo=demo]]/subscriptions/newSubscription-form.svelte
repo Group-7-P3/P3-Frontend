@@ -22,17 +22,17 @@
 
 	let dialogOpen = $state(false);
 
-	let newLicenseKey = $state('');
 	let newCustomerId = $state('');
 	let newUserId = $state('');
 	let newType = $state('Choose a type');
+	let newSubscriptionRenewal = $state('Select subscription renewal');
 	let newManagedBy = $state(role !== 'owner' && user?.group ? user?.group : 'Choose a group');
 
 	function formTouched() {
 		return (
-			newLicenseKey.trim() !== '' ||
 			newCustomerId.trim() !== '' ||
 			newUserId.trim() !== '' ||
+			newSubscriptionRenewal.trim() !== 'Select subscription renewal' ||
 			newType.trim() !== 'Choose a type' ||
 			newManagedBy.trim() !== 'Choose a group'
 		);
@@ -74,10 +74,10 @@
 
 						open = false;
 
-						newLicenseKey = '';
 						newCustomerId = '';
 						newUserId = '';
 						newType = 'Choose a type';
+						newSubscriptionRenewal = '';
 						newManagedBy = 'Choose a group';
 
 						await update();
@@ -133,25 +133,19 @@
 
 			<Field.Set>
 				<Field.Group class="gap-4">
-					<!------ Field 1: License key ------>
-					<Field.Field class="gap-1">
-						<Field.Label for="newLicenseKey">License Key</Field.Label>
-						<Input type="text" id="newLicenseKey" name="newLicenseKey" bind:value={newLicenseKey} />
-					</Field.Field>
-
-					<!------ Field 2: User ID ------>
+					<!------ Field 1: User ID ------>
 					<Field.Field class="gap-1">
 						<Field.Label for="newUserId">User ID</Field.Label>
 						<Input type="text" id="newUserId" name="newUserId" bind:value={newUserId} />
 					</Field.Field>
 
-					<!------ Field 3: Customer ID ------>
+					<!------ Field 2: Customer ID ------>
 					<Field.Field class="gap-1">
 						<Field.Label for="newCustomerId">Customer ID</Field.Label>
 						<Input type="text" id="newCustomerId" name="newCustomerId" bind:value={newCustomerId} />
 					</Field.Field>
 
-					<!------ Field 4: Type ------>
+					<!------ Field 3: Type ------>
 					<div class="flex items-center justify-between gap-4">
 						<dt class="text-sm font-normal text-muted-foreground">Subscription Type</dt>
 						<dd class="w-56">
@@ -169,7 +163,27 @@
 						</dd>
 					</div>
 
-					<!------ Field 5: For group ------>
+					<!------ Field 4: Subscription Renewal ------>
+					<div class="flex items-center justify-between gap-4">
+						<dt class="text-sm font-normal text-muted-foreground">Subscription Renewal</dt>
+						<dd class="w-56">
+							<Select.Root
+								type="single"
+								name="newSubscriptionRenewal"
+								bind:value={newSubscriptionRenewal}
+							>
+								<Select.Trigger class="w-full">
+									{snakeToTitleCase(newSubscriptionRenewal)}
+								</Select.Trigger>
+								<Select.Content>
+									<Select.Item value="monthly" label="Monthly">Monthly (every 30 days)</Select.Item>
+									<Select.Item value="yearly" label="Yearly">Yearly (every 365 days)</Select.Item>
+								</Select.Content>
+							</Select.Root>
+						</dd>
+					</div>
+
+					<!------ Field 5: Group ------>
 					{#if role === 'owner'}
 						<div class="flex items-center justify-between gap-4">
 							<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
@@ -177,16 +191,23 @@
 							<dd class="w-56">
 								<Field.Field class="gap-1">
 									<GroupCombobox groups={data.groups} bind:value={newManagedBy} />
-									<input type="hidden" name="group" value={newManagedBy} />
+									<input type="hidden" name="newManagedBy" value={newManagedBy} />
 								</Field.Field>
 							</dd>
 						</div>
 					{:else}
-						<input type="hidden" name="group" value={user?.group} />
+						<div class="flex items-center justify-between gap-4">
+							<dt class="text-sm font-normal text-muted-foreground">Distributor group</dt>
+
+							<dd class="w-56">
+								{user?.group}
+								<input type="hidden" name="newManagedBy" value={user?.group} />
+							</dd>
+						</div>
 					{/if}
 
 					<!------ Submit ------>
-					{#if role === 'owner'}
+					{#if role === 'owner' || role === 'admin'}
 						<Button type="submit">Create subscription</Button>
 					{/if}
 				</Field.Group>

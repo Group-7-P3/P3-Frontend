@@ -63,7 +63,7 @@
 	route="/(protected)/[[demo=demo]]/subscriptions"
 	onRowClick={handleRowClick}
 	title="Subscriptions"
-	onAddClick={role === 'owner' ? () => (open = !open) : undefined}
+	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
 	addLabel="Create subscription"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
