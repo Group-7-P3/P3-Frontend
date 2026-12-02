@@ -14,6 +14,7 @@
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import GroupCombobox from './../group-combobox.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
+	import Role from '#lib/types.ts';
 
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
