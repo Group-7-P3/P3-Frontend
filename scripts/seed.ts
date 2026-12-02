@@ -126,10 +126,11 @@ async function main() {
 				userId: user.id,
 				customerId: faker.number.int({ min: 1000, max: 9999 }),
 				type: faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const),
-				expiresAt: finalExpiresAt.toISOString(),
 				licenseKey: faker.number.int({ min: 100000, max: 999999 }),
 				createdAt: createdAt,
-				updatedAt: createdAt
+				updatedAt: createdAt,
+				expiresAt: finalExpiresAt.toISOString(),
+				autoRenew: faker.datatype.boolean(0.8)
 			};
 		});
 	});

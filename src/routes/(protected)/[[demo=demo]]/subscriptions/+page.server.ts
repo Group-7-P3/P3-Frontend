@@ -42,6 +42,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const type = schema.subscription.type.enumValues.find((s) => s === params.get('type'));
 	if (type) conditions.push(eq(schema.subscription.type, type));
 
+	const rawAutoRenew = params.get('autoRenew');
+	const autoRenew = rawAutoRenew === 'true' ? true : rawAutoRenew === 'false' ? false : undefined;
+	if (autoRenew !== undefined) conditions.push(eq(schema.subscription.autoRenew, autoRenew));
+
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
 

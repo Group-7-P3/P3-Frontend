@@ -14,6 +14,7 @@
 		'createdAt',
 		'updatedAt',
 		'expiresAt',
+		'autoRenew',
 		'devices',
 		'managedBy'
 	];
@@ -24,11 +25,14 @@
 	const formattedSubs = $derived(
 		data.subscriptions.map((sub) => ({
 			...sub,
-			type: wordsToTitleCase(sub.type)
+			type: wordsToTitleCase(sub.type),
+			autoRenew: wordsToTitleCase(sub.autoRenew.toString())
 		}))
 	);
 
-	function handleRowClick(row: (typeof data.subscriptions)[number]) {
+	type FormattedSub = (typeof formattedSubs)[number];
+
+	function handleRowClick(row: FormattedSub) {
 		goto(
 			resolve('/(protected)/[[demo=demo]]/subscriptions/[licenseKey]', {
 				demo: data.demo,
@@ -67,6 +71,15 @@
 				{ value: 'home+', label: 'Home+' },
 				{ value: 'pro', label: 'Pro' },
 				{ value: 'pro+', label: 'Pro+' }
+			]
+		},
+		{
+			key: 'autoRenew',
+			label: 'Auto Renew',
+			type: 'select',
+			options: [
+				{ value: 'true', label: 'True' },
+				{ value: 'false', label: 'False' }
 			]
 		},
 		{
