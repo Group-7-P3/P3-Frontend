@@ -29,17 +29,20 @@
 	import { page as thisPage } from '$app/state';
 	import PopoverRangeCalendar from '../popover-range-calendar.svelte';
 	import { parseDate } from '@internationalized/date';
+	import { authClient } from '#lib/client.ts';
 
 	type PaginatedBase =
 		| '/(protected)/[[demo=demo]]/users'
 		| '/(protected)/[[demo=demo]]/products'
 		| '/(protected)/[[demo=demo]]/subscriptions'
-		| '/(protected)/[[demo=demo]]/staff';
+		| '/(protected)/[[demo=demo]]/staff'
+		| '/(protected)/[[demo=demo]]/logs';
 	type PaginatedRoute =
 		| `/(protected)/[[demo=demo]]/users?${string}`
 		| `/(protected)/[[demo=demo]]/products?${string}`
 		| `/(protected)/[[demo=demo]]/subscriptions?${string}`
-		| `/(protected)/[[demo=demo]]/staff?${string}`;
+		| `/(protected)/[[demo=demo]]/staff?${string}`
+		| `/(protected)/[[demo=demo]]/logs?${string}`;
 	type DataTableFilters = {
 		key: string;
 		label: string;
@@ -54,6 +57,9 @@
 		data: TData[];
 		onRowClick?: (row: TData) => void;
 		onAddClick?: () => void;
+		onAddClickLabel?: string;
+		onAddClickOwner?: () => void;
+		onAddClickOwnerLabel?: string;
 		totalRows: number;
 		page: number;
 		pageSize: number;
@@ -72,6 +78,9 @@
 		class: className,
 		onRowClick,
 		onAddClick,
+		onAddClickLabel,
+		onAddClickOwner,
+		onAddClickOwnerLabel,
 		totalRows,
 		page,
 		pageSize,
@@ -82,7 +91,7 @@
 		filters,
 		addLabel = 'Add new'
 	}: DataTableProps<TData> = $props();
-
+	const session = authClient.useSession();
 	let isMounted = $derived(true);
 	let filtersOpen = $state(false);
 	let draft = $state<Record<string, string>>({});
@@ -142,22 +151,27 @@
 
 	const columnHelper = createColumnHelper<DataTableFeatures, TData>();
 	const cols = columnHelper.columns([
-		columnHelper.display({
-			id: 'open',
-			meta: {
-				class: 'mr-4 pr-4',
-				className: 'mr-4 pr-4'
-			},
-			cell: ({ row }) =>
-				renderComponent(DataTableOpenButton, {
-					// eslint-disable-next-line @typescript-eslint/no-explicit-any
-					row: row as any,
-					onClick: onRowClick as (row: RowData) => void,
-					'aria-label': 'Select row'
-				}),
-			enableSorting: false,
-			enableHiding: false
-		}),
+		// svelte-ignore state_referenced_locally
+		...(onRowClick
+			? [
+					columnHelper.display({
+						id: 'open',
+						meta: {
+							class: 'mr-4 pr-4',
+							className: 'mr-4 pr-4'
+						},
+						cell: ({ row }) =>
+							renderComponent(DataTableOpenButton, {
+								// eslint-disable-next-line @typescript-eslint/no-explicit-any
+								row: row as any,
+								onClick: onRowClick as (row: RowData) => void,
+								'aria-label': 'Select row'
+							}),
+						enableSorting: false,
+						enableHiding: false
+					})
+				]
+			: []),
 		// svelte-ignore state_referenced_locally
 		...columns.map((col, i) => {
 			const label = camelToTitleCase(col);
@@ -218,8 +232,8 @@
 	}
 </script>
 
-<div class={cn('w-fit max-w-full', className)}>
-	<div class="flex items-center justify-between gap-2 py-4">
+<div class={cn('grid w-fit max-w-full gap-2', className)}>
+	<div class="flex items-center justify-between gap-2">
 		<div class="flex items-center gap-2">
 			<Input
 				bind:ref={filterInput}
@@ -305,8 +319,11 @@
 					</Dialog.Content>
 				</Dialog.Root>
 			{/if}
+			{#if $session.data?.user?.role === 'owner' && onAddClickOwner}
+				<Button onclick={onAddClickOwner}><Plus /> {onAddClickOwnerLabel}</Button>
+			{/if}
 			{#if onAddClick}
-				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
+				<Button onclick={onAddClick}><Plus /> {onAddClickLabel}</Button>
 			{/if}
 		</div>
 		<div class="flex items-center gap-2">
@@ -429,7 +446,7 @@
 			</Table.Body>
 		</Table.Root>
 	</div>
-	<div class="flex items-center justify-center space-x-2 py-4">
+	<div class="flex items-center justify-center space-x-2">
 		<div class="flex items-center gap-1">
 			<Button
 				variant="outline"
