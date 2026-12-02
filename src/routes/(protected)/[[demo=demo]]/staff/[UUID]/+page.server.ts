@@ -1,9 +1,10 @@
+import * as schema from '$lib/server/db/schema';
 import { db } from '$lib/server/db';
 import type { PageServerLoad } from './$types';
 import { staff as staffTable } from '$lib/server/db/auth.schema';
-import { error } from '@sveltejs/kit';
 import { eq } from 'drizzle-orm';
 import { isString } from '#lib/utils.ts';
+import { error, fail, type Actions } from '@sveltejs/kit';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const staffUser = locals.user;
@@ -27,7 +28,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	// Check if staff exists
 	if (staffRows.length === 0) {
-		error(404, 'Staff not found');
+		throw error(404, 'Staff not found');
 	}
 
 	// Ensure the user accessing the data, has valid permissions to view this users data.
@@ -44,7 +45,56 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		throw error(404, 'Staff not found');
 	}
 
+	const groups = await locals.db.select().from(schema.group);
+
 	return {
-		staff: staffRows[0]
+		staff: staffRows[0],
+		groups,
+		staffUser
 	};
+};
+
+export const actions: Actions = {
+	default: async ({ request, params, locals }) => {
+		const staffId = String(params.UUID);
+		const formData = await request.formData();
+
+		const name = String(formData.get('name') ?? '').trim();
+		const role = String(formData.get('role') ?? '').trim();
+		const group = String(formData.get('group') ?? '').trim();
+
+		const staffRows = await locals.db
+			.select()
+			.from(staffTable)
+			.where(eq(staffTable.id, staffId))
+			.limit(1);
+
+		if (staffRows.length === 0) {
+			throw error(404, 'Staff not found');
+		}
+
+		if (!(name.trim() && /^[A-Za-zÀ-ÖØ-öø-ÿ '-]+$/.test(name))) {
+			return fail(400, { error: 'Please enter a valid name' });
+		}
+
+		if (!role || !['owner', 'admin', 'supporter'].includes(role)) {
+			return fail(400, { error: 'Please enter a valid role' });
+		}
+
+		if (!group) {
+			return fail(400, { error: 'Please enter a valid group' });
+		}
+
+		await locals.db.transaction(async (tx) => {
+			await tx
+				.update(staffTable)
+				.set({
+					name,
+					role: role as 'owner' | 'admin' | 'supporter',
+					group
+				})
+				.where(eq(staffTable.id, staffId));
+		});
+		return { success: true };
+	}
 };
