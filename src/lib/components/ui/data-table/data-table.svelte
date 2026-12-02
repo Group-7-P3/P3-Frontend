@@ -36,13 +36,15 @@
 		| '/(protected)/[[demo=demo]]/products'
 		| '/(protected)/[[demo=demo]]/subscriptions'
 		| '/(protected)/[[demo=demo]]/staff'
-		| '/(protected)/[[demo=demo]]/logs';
+		| '/(protected)/[[demo=demo]]/logs'
+		| '/(protected)/[[demo=demo]]/invoicing';
 	type PaginatedRoute =
 		| `/(protected)/[[demo=demo]]/users?${string}`
 		| `/(protected)/[[demo=demo]]/products?${string}`
 		| `/(protected)/[[demo=demo]]/subscriptions?${string}`
 		| `/(protected)/[[demo=demo]]/staff?${string}`
-		| `/(protected)/[[demo=demo]]/logs?${string}`;
+		| `/(protected)/[[demo=demo]]/logs?${string}`
+		| `/(protected)/[[demo=demo]]/invoicing?${string}`;
 	type DataTableFilters = {
 		key: string;
 		label: string;

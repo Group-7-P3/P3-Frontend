@@ -13,7 +13,6 @@
 		'type',
 		'expiresAt',
 		'managedBy',
-		'Actions'
 	];
 
 	/*
@@ -49,7 +48,7 @@
 	filter={data.filter}
 	sort={data.sort}
 	direction={data.direction}
-	route="/(protected)/[[demo=demo]]/subscriptions"
+	route="/(protected)/[[demo=demo]]/invoicing"
 	onRowClick={handleRowClick}
 	title="Subscriptions"
 	filters={[

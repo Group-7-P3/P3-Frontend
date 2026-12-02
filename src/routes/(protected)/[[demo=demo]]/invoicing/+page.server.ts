@@ -19,7 +19,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const conditions = [];
 	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
 
-	//conditions.push(eq(schema.subscription.autoRenew, false));
+	conditions.push(eq(schema.subscription.autoRenew, false));
 
 	const groups = await locals.db.select().from(schema.group);
 
