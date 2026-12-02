@@ -31,7 +31,7 @@
 
 <Popover.Root bind:open>
 	<Popover.Trigger bind:ref={triggerRef}>
-		{#snippet child({ props })}
+		{#snippet child({ props }: { props: Record<string, unknown> })}
 			<Button
 				{...props}
 				variant="outline"

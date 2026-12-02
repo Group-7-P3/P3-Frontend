@@ -13,7 +13,7 @@
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
 	import { toast } from 'svelte-sonner';
-	import GroupCombobox from './group-combobox.svelte';
+	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 	import type { PageData } from './$types';
 	import type { Role } from '#lib/types.ts';
 
