@@ -7,13 +7,12 @@
 	import XIcon from '@lucide/svelte/icons/x';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
-	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 	import * as Select from '$lib/components/ui/select/index.js';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 
-	let { data, open = $bindable(false) }: { data: PageData; open: boolean } = $props();
+	let {open = $bindable(false) }: { open: boolean } = $props();
 
 	const session = authClient.useSession();
 	const user = $derived($session.data?.user);
