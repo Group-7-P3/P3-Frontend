@@ -2,6 +2,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
+	import { page } from '$app/state';
 
 	import * as Field from '$lib/components/ui/field/index.js';
 
@@ -11,7 +12,9 @@
 	import { authClient } from '$lib/client.ts';
 
 	// Rules for new passwords, uses regex to determine if strings include for example a number.
-	import { groupRules } from '#lib/utils.ts';
+	import { createClientLog, groupRules } from '#lib/utils.ts';
+
+	const session = authClient.useSession();
 
 	// Keeps track of whether the form has been submitted and if the password has changed.
 	let passwordSubmitted = $state(false);
@@ -95,6 +98,7 @@
 	 */
 	async function handlePasswordSubmit(e: SubmitEvent) {
 		e.preventDefault();
+		if (!$session.data) return;
 		passwordSubmitted = true;
 		if (!passwordFormOk) return;
 
@@ -116,6 +120,14 @@
 			}
 			return;
 		}
+
+		await createClientLog(
+			$session.data.user.id,
+			$session.data.user.group,
+			'changed_password',
+			page.data.isDemo,
+			'Self'
+		);
 
 		// If all succeeds, mark the password as changed and reset the form.
 		passwordChanged = true;
