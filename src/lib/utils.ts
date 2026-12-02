@@ -1,3 +1,6 @@
+import { resolve } from '$app/paths';
+import type { LogType } from './types';
+
 export { cn } from 'cn';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -115,4 +118,25 @@ export function dayBound(value: string | null, endOfDay: boolean) {
 	if (!value || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return undefined;
 	const date = new Date(`${value}T${endOfDay ? '23:59:59.999' : '00:00:00'}`);
 	return isNaN(date.getTime()) ? undefined : date;
+}
+
+export async function createClientLog(
+	by: string,
+	group: string,
+	type: LogType,
+	demo: boolean,
+	message?: string
+): Promise<void> {
+	const res = await fetch(
+		resolve('/(protected)/[[demo=demo]]/logs', { demo: demo ? 'demo' : undefined }),
+		{
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({ by, group, type, message })
+		}
+	);
+
+	if (!res.ok) {
+		throw new Error(`Failed to create log (${res.status})`);
+	}
 }
