@@ -5,6 +5,7 @@ import { staff as staffTable } from '$lib/server/db/auth.schema';
 import { eq } from 'drizzle-orm';
 import { isString } from '#lib/utils.ts';
 import { error, fail, type Actions } from '@sveltejs/kit';
+import { roles, type Role } from '#lib/types.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const staffUser = locals.user;
@@ -60,7 +61,7 @@ export const actions: Actions = {
 		const formData = await request.formData();
 
 		const name = String(formData.get('name') ?? '').trim();
-		const role = String(formData.get('role') ?? '').trim();
+		const role = String(formData.get('role') ?? '').trim() as Role;
 		const group = String(formData.get('group') ?? '').trim();
 
 		const staffRows = await locals.db
@@ -77,7 +78,7 @@ export const actions: Actions = {
 			return fail(400, { error: 'Please enter a valid name' });
 		}
 
-		if (!role || !['owner', 'admin', 'supporter'].includes(role)) {
+		if (!role || !roles.includes(role)) {
 			return fail(400, { error: 'Please enter a valid role' });
 		}
 
@@ -90,7 +91,7 @@ export const actions: Actions = {
 				.update(staffTable)
 				.set({
 					name,
-					role: role as 'owner' | 'admin' | 'supporter',
+					role: role as Role,
 					group
 				})
 				.where(eq(staffTable.id, staffId));
