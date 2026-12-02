@@ -1,4 +1,6 @@
+CREATE TYPE "public"."log_type" AS ENUM('create_user', 'update_user', 'create_product', 'update_product', 'create_staff', 'update_staff', 'delete_staff', 'create_subscription', 'update_subscription', 'ran_query', 'changed_password', 'changed_email');--> statement-breakpoint
 CREATE TYPE "public"."product_status" AS ENUM('inactive', 'active', 'archived');--> statement-breakpoint
+CREATE TYPE "public"."severity_type" AS ENUM('minor', 'medium', 'major', 'critical');--> statement-breakpoint
 CREATE TYPE "public"."subscription_type" AS ENUM('home', 'home+', 'pro', 'pro+');--> statement-breakpoint
 CREATE TABLE "activity" (
 	"activity" text NOT NULL,
@@ -10,6 +12,16 @@ CREATE TABLE "activity" (
 --> statement-breakpoint
 CREATE TABLE "group" (
 	"name" text PRIMARY KEY NOT NULL
+);
+--> statement-breakpoint
+CREATE TABLE "log" (
+	"id" serial PRIMARY KEY NOT NULL,
+	"by" text NOT NULL,
+	"group" text NOT NULL,
+	"severity" "severity_type" DEFAULT 'minor' NOT NULL,
+	"type" "log_type" NOT NULL,
+	"message" text,
+	"createdAt" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "product" (
@@ -31,7 +43,8 @@ CREATE TABLE "subscription" (
 	"type" "subscription_type" DEFAULT 'home' NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"expires_at" date NOT NULL
+	"expires_at" date NOT NULL,
+	"auto-renew" boolean DEFAULT false NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "subscription_to_product" (
@@ -55,23 +68,24 @@ CREATE TABLE "account" (
 	"access_token" text,
 	"refresh_token" text,
 	"id_token" text,
-	"access_token_expires_at" timestamp with time zone,
-	"refresh_token_expires_at" timestamp with time zone,
+	"access_token_expires_at" timestamp,
+	"refresh_token_expires_at" timestamp,
 	"scope" text,
 	"password" text,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone NOT NULL
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "session" (
 	"id" text PRIMARY KEY NOT NULL,
-	"expires_at" timestamp with time zone NOT NULL,
+	"expires_at" timestamp NOT NULL,
 	"token" text NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp NOT NULL,
 	"ip_address" text,
 	"user_agent" text,
 	"user_id" text NOT NULL,
+	"impersonated_by" text,
 	CONSTRAINT "session_token_unique" UNIQUE("token")
 );
 --> statement-breakpoint
@@ -81,9 +95,12 @@ CREATE TABLE "staff" (
 	"email" text NOT NULL,
 	"email_verified" boolean DEFAULT false NOT NULL,
 	"image" text,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"role" text DEFAULT 'supporter' NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL,
+	"role" text,
+	"banned" boolean DEFAULT false,
+	"ban_reason" text,
+	"ban_expires" timestamp,
 	"group" text NOT NULL,
 	CONSTRAINT "staff_email_unique" UNIQUE("email")
 );
@@ -92,9 +109,9 @@ CREATE TABLE "verification" (
 	"id" text PRIMARY KEY NOT NULL,
 	"identifier" text NOT NULL,
 	"value" text NOT NULL,
-	"expires_at" timestamp with time zone NOT NULL,
-	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
-	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
+	"expires_at" timestamp NOT NULL,
+	"created_at" timestamp DEFAULT now() NOT NULL,
+	"updated_at" timestamp DEFAULT now() NOT NULL
 );
 --> statement-breakpoint
 ALTER TABLE "subscription" ADD CONSTRAINT "subscription_user_id_user_id_fk" FOREIGN KEY ("user_id") REFERENCES "public"."user"("id") ON DELETE cascade ON UPDATE no action;--> statement-breakpoint
