@@ -12,9 +12,9 @@
 	import * as Select from '$lib/components/ui/select/index.js';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
-	import GroupCombobox from './../group-combobox.svelte';
+	import GroupCombobox from '../group-combobox.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
-	import Role from '#lib/types.ts';
+	import { enhance } from '$app/forms';
 
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
@@ -62,9 +62,6 @@
 	function submitEdits() {
 		confirmDialogOpen = false;
 		formElement?.requestSubmit();
-		editName = '';
-		editRole = data.staff.role ?? '';
-		editGroup = data.staff.group ?? '';
 	}
 
 	let staff = $derived(data.staff);
@@ -182,7 +179,20 @@
 					<Card.Title>Edit Staff</Card.Title>
 				</Card.Header>
 				<Card.Content>
-					<form bind:this={formElement} method="POST">
+					<form
+						bind:this={formElement}
+						method="POST"
+						use:enhance={() =>
+							async ({ result, update }) => {
+								await update();
+
+								if (result.type === 'success') {
+									editName = '';
+									editRole = data.staff.role ?? '';
+									editGroup = data.staff.group ?? '';
+								}
+							}}
+					>
 						<dl class="grid gap-4">
 							<!-- Staff name -->
 							<div class="flex items-center justify-between gap-4">
