@@ -1,11 +1,27 @@
 <script lang="ts">
+	import NewUserFormDialog from './newUser-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import type { PageData } from './$types';
 	import { goto } from '$app/navigation';
+	import { wordsToTitleCase } from '#lib/utils.ts';
 	import { resolve } from '$app/paths';
+	import { authClient } from '#lib/client.ts';
 
+	let open = $state(false);
 	let { data }: { data: PageData } = $props();
+
+	const session = authClient.useSession();
+	// Find the session, and get the users role
+	const role = $derived($session.data?.user?.role as 'owner' | 'admin' | 'supporter' | 'undefined');
+
 	const columns = ['id', 'createdAt', 'updatedAt', 'subscriptions', 'managedBy'];
+
+	const formattedUsers = $derived(
+		data.users.map((user) => ({
+			...user,
+			managedBy: wordsToTitleCase(user.managedBy)
+		}))
+	);
 
 	type UserRecord = (typeof data.users)[number];
 
@@ -24,7 +40,7 @@
 </svelte:head>
 
 <DataTable
-	data={data.users}
+	data={formattedUsers}
 	{columns}
 	totalRows={data.total}
 	page={data.page}
@@ -35,6 +51,8 @@
 	route="/(protected)/[[demo=demo]]/users"
 	onRowClick={handleRowClick}
 	title="Users"
+	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
+	addLabel="Create User"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
@@ -46,3 +64,5 @@
 		}
 	]}
 />
+
+<NewUserFormDialog {data} bind:open />

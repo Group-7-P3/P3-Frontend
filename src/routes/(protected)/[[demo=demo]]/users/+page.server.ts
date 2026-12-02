@@ -1,7 +1,7 @@
 import * as schema from '$lib/server/db/schema';
 import { and, asc, count, desc, eq, getTableColumns, ilike, or, sql, gte, lte } from 'drizzle-orm';
-import { error } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import { error, fail } from '@sveltejs/kit';
+import type { PageServerLoad, Actions } from './$types';
 import { dayBound } from '#lib/utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
@@ -83,6 +83,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.offset((page - 1) * pageSize);
 	const [{ total }] = await locals.db.select({ total: count() }).from(schema.user).where(where);
 
+	// Get distributor from the actual staff groups that exist
+	const staffGroups = await locals.db
+		.selectDistinct({ value: schema.staff.group })
+		.from(schema.staff)
+		.orderBy(asc(schema.staff.group));
+
+	const distributors = staffGroups
+		.map((row) => row.value)
+		.filter((val): val is string => Boolean(val));
+
 	return {
 		users,
 		total,
@@ -91,6 +101,65 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		filter,
 		sort,
 		direction,
-		groups
+		groups,
+		distributors
 	};
+};
+
+export const actions: Actions = {
+	createUser: async ({ request, locals }) => {
+		const staff = locals.user;
+		if (!staff || (staff.role !== 'owner' && staff.role !== 'admin')) {
+			return fail(403, { message: 'You do not have permission to create users.' });
+		}
+
+		const formData = await request.formData();
+		const rawId = String(formData.get('id') ?? '').trim();
+		const requestedDistributor = String(formData.get('managedBy') ?? '').trim();
+
+		// Administrator are forced to their own group and owners can pick any group
+		const managedBy = staff.role === 'admin' ? staff.group : requestedDistributor || staff.group;
+
+		if (!managedBy) {
+			return fail(400, { message: 'Please select a distributor group.' });
+		}
+
+		// Verify the group actually exists in schema.group
+		const [validStaffGroup] = await locals.db
+			.select({ group: schema.staff.group })
+			.from(schema.staff)
+			.where(eq(schema.staff, managedBy));
+
+		if (!validStaffGroup) {
+			return fail(400, { message: `Distributor group "${managedBy}" does not exist.` });
+		}
+
+		// Validate optional custom User ID and insert
+		if (rawId) {
+			if (!/^\d+$/.test(rawId) || Number(rawId) <= 0) {
+				return fail(400, { message: 'User ID must be a positive number.' });
+			}
+
+			const numericId = Number(rawId);
+			const existing = await locals.db
+				.select({ id: schema.user.id })
+				.from(schema.user)
+				.where(eq(schema.user.id, numericId));
+
+			if (existing.length > 0) {
+				return fail(400, { message: `User ID ${numericId} already exists.` });
+			}
+
+			await locals.db.insert(schema.user).values({
+				id: numericId,
+				managedBy: validStaffGroup.group
+			});
+		} else {
+			await locals.db.insert(schema.user).values({
+				managedBy: validStaffGroup.group
+			});
+		}
+
+		return { success: true };
+	}
 };
