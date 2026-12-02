@@ -31,7 +31,7 @@
 			newCustomerId.trim() !== '' ||
 			newUserId.trim() !== '' ||
 			newSubscriptionRenewal.trim() !== 'Select subscription renewal' ||
-			newType.trim() !== 'Choose a type' ||
+			newType.trim() !== 'Choose a type'
 		);
 	}
 

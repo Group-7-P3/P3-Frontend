@@ -6,7 +6,7 @@
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '$lib/client.ts';
-	import { Role } from '#lib/types.ts';
+	import { roles } from '#lib/types.ts';
 	
 	// A toggle for the dialog box
 	let open = $state(false);
@@ -14,7 +14,7 @@
 
 	// Find the session, and get the users role
 	const session = authClient.useSession();
-	const role = $derived($session.data?.user?.role as Role | 'undefined');
+	const role = $derived($session.data?.user?.role as (typeof roles)[number] | undefined);
 
 	const columns = [
 		'licenseKey',
