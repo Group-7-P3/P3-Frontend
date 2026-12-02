@@ -1,0 +1,1 @@
+ALTER TABLE "subscription" ADD COLUMN "auto-renew" boolean DEFAULT false NOT NULL;

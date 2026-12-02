@@ -29,6 +29,13 @@
       "when": 1796042022457,
       "tag": "0003_blushing_thunderball",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796214112908,
+      "tag": "0004_closed_shard",
+      "breakpoints": true
     }
   ]
 }
