@@ -29,6 +29,7 @@
 	import { page as thisPage } from '$app/state';
 	import PopoverRangeCalendar from '../popover-range-calendar.svelte';
 	import { parseDate } from '@internationalized/date';
+	import { authClient } from '#lib/client.ts';
 
 	type PaginatedBase =
 		| '/(protected)/[[demo=demo]]/users'
@@ -54,6 +55,9 @@
 		data: TData[];
 		onRowClick?: (row: TData) => void;
 		onAddClick?: () => void;
+		onAddClickLabel?: string;
+		onAddClickOwner?: () => void;
+		onAddClickOwnerLabel?: string;
 		totalRows: number;
 		page: number;
 		pageSize: number;
@@ -72,6 +76,9 @@
 		class: className,
 		onRowClick,
 		onAddClick,
+		onAddClickLabel,
+		onAddClickOwner,
+		onAddClickOwnerLabel,
 		totalRows,
 		page,
 		pageSize,
@@ -82,7 +89,7 @@
 		filters,
 		addLabel = 'Add new'
 	}: DataTableProps<TData> = $props();
-
+	const session = authClient.useSession();
 	let isMounted = $derived(true);
 	let filtersOpen = $state(false);
 	let draft = $state<Record<string, string>>({});
@@ -305,8 +312,11 @@
 					</Dialog.Content>
 				</Dialog.Root>
 			{/if}
+			{#if $session.data?.user?.role === 'owner' && onAddClickOwner}
+				<Button onclick={onAddClickOwner}><Plus /> {onAddClickOwnerLabel}</Button>
+			{/if}
 			{#if onAddClick}
-				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
+				<Button onclick={onAddClick}><Plus /> {onAddClickLabel}</Button>
 			{/if}
 		</div>
 		<div class="flex items-center gap-2">
