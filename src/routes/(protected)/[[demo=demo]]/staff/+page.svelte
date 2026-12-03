@@ -11,6 +11,9 @@
 
 	// Staff Table, i think
 	let { data }: { data: PageData } = $props();
+
+	const role = $derived(data.currentUser.role);
+
 	const columns = ['id', 'name', 'email', 'createdAt', 'updatedAt', 'role', 'group'];
 
 	/*
@@ -48,9 +51,7 @@
 	it redirects to a specific staff's subpage*/
 	onRowClick={handleRowClick}
 	/* Add new staff member button, conditional to if user has auth to do so, check for auth */
-	onAddClick={() => {
-		open = !open;
-	}}
+	onAddClick={role === 'owner' ? () => (open = !open) : undefined}
 	addLabel="Create staff"
 	title="Staff"
 	filters={[
