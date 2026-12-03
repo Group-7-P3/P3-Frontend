@@ -14,16 +14,19 @@
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
+	import EmailForm from '#lib/components/ui/email-form.svelte';
+	import PasswordForm from '#lib/components/ui/password-form.svelte';
 
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
 
+	const staff = $derived(data.staff);
 	const currentUser = data.staffUser;
 
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
-	let editName = $state(data.staff.name ?? '');
-	let editRole = $state(data.staff.role ?? '');
-	let editGroup = $state(data.staff.group ?? '');
+	let editName = $state(staff.name ?? '');
+	let editRole = $state(staff.role ?? '');
+	let editGroup = $state(staff.group ?? '');
 
 	let clientError = $state<string | null>(null);
 	let staffNameError = $derived(clientError ?? form?.error ?? null);
@@ -62,11 +65,10 @@
 		confirmDialogOpen = false;
 		formElement?.requestSubmit();
 		editName = '';
-		editRole = data.staff.role ?? '';
-		editGroup = data.staff.group ?? '';
+		editRole = staff.role ?? '';
+		editGroup = staff.group ?? '';
 	}
 
-	let staff = $derived(data.staff);
 	let showableStaffUUID = $derived(staff.id.slice(0, 8) + '. . .');
 </script>
 
@@ -87,7 +89,7 @@
 	{/if}
 
 	<div class="container mx-auto space-y-6 p-6">
-		<div class="grid grid-cols-1 gap-3 md:grid-cols-5">
+		<div class="grid grid-cols-1 gap-6 md:grid-cols-5">
 			<!-- Staff information -->
 			<Card.Root class="md:col-span-2">
 				<Card.Header>
@@ -247,6 +249,13 @@
 					<Button type="button" variant="outline" onclick={openConfirmDialog}>Confirm Edits</Button>
 				</Card.Footer>
 			</Card.Root>
+
+			<div class="md:col-span-5">
+				<div class="flex gap-6">
+					<EmailForm {staff}/>
+					<PasswordForm {staff}/>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>

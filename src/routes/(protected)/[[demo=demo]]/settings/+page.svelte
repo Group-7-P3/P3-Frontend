@@ -1,6 +1,6 @@
 <script lang="ts">
-	import EmailForm from './email-form.svelte';
-	import PasswordForm from './password-form.svelte';
+	import EmailForm from '#lib/components/ui/email-form.svelte';
+	import PasswordForm from '#lib/components/ui/password-form.svelte';
 	import CalendarForm from './calendar-form.svelte';
 </script>
 
