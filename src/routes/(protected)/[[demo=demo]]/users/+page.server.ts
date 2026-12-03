@@ -61,13 +61,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const sortColumn =
 		(
 			{
-				id: schema.user.id,
+				userId: schema.user.id,
 				managedBy: schema.user.managedBy,
 				createdAt: schema.user.createdAt,
 				updatedAt: schema.user.updatedAt,
 				subscriptions: subscriptionCount
 			} as const
-		)[sort as 'id' | 'managedBy' | 'createdAt' | 'updatedAt' | 'subscriptions'] ?? schema.user.id;
+		)[sort as 'userId' | 'managedBy' | 'createdAt' | 'updatedAt' | 'subscriptions'] ??
+		schema.user.id;
 
 	const orderBy = direction === 'desc' ? desc(sortColumn) : asc(sortColumn);
 
@@ -103,7 +104,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		direction,
 		groups,
 		distributors,
-		staff: { role: staff.role, group: staff.group }
+		staff
 	};
 };
 

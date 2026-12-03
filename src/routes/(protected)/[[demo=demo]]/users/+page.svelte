@@ -12,11 +12,12 @@
 	// Find the session, and get the users role
 	const role = $derived(data.staff.role);
 
-	const columns = ['id', 'createdAt', 'updatedAt', 'subscriptions', 'managedBy'];
+	const columns = ['userId', 'createdAt', 'updatedAt', 'subscriptions', 'managedBy'];
 
 	const formattedUsers = $derived(
 		data.users.map((user) => ({
 			...user,
+			userId: user.id,
 			managedBy: wordsToTitleCase(user.managedBy)
 		}))
 	);

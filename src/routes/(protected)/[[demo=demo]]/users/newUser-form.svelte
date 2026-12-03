@@ -107,9 +107,6 @@
 						{#if role === 'admin'}
 							<Input type="text" id="managedBy" value={staffGroup} disabled />
 							<input type="hidden" name="managedBy" value={staffGroup} />
-							<p class="text-xs text-muted-foreground">
-								Admins can only create users in their own distributor group.
-							</p>
 						{:else}
 							<GroupCombobox
 								groups={data.distributors.map((name) => ({ name }))}

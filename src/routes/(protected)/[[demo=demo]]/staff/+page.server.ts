@@ -111,7 +111,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		filter,
 		sort,
 		direction,
-		groups
+		groups,
+		currentUser: {
+			role: staffUser.role,
+			group: staffUser.group
+		}
 	};
 };
 
@@ -208,7 +212,7 @@ export const actions = {
 		let group = stringCheckTrim(data.get('newStaffDistributor'));
 		const password = stringCheck(data.get('newStaffPassword'));
 		const repeatPassword = stringCheck(data.get('repeatPassword'));
-		let role: Role = 'supporter';
+		let role: Role;
 		console.log(group);
 
 		// Name checks
@@ -232,7 +236,7 @@ export const actions = {
 		}
 
 		// Group check
-		if (locals.user.group !== 'INNOVAID') {
+		if (locals.user.role === 'admin') {
 			group = locals.user.group;
 		} else if (group === null) {
 			errors.group = 'Group is required';
@@ -255,6 +259,8 @@ export const actions = {
 
 		if (locals.user.role === 'owner' && newStaffRole === 'admin') {
 			role = 'admin';
+		} else {
+			role = 'supporter';
 		}
 
 		if (
