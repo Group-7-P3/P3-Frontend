@@ -30,6 +30,7 @@
 	import PopoverRangeCalendar from '../popover-range-calendar.svelte';
 	import { parseDate } from '@internationalized/date';
 	import { authClient } from '#lib/client.ts';
+	import InvoicingButtons from '$lib/components/ui/invoicingButtons.svelte';
 
 	type PaginatedBase =
 		| '/(protected)/[[demo=demo]]/users'
@@ -174,6 +175,7 @@
 					})
 				]
 			: []),
+
 		// svelte-ignore state_referenced_locally
 		...columns.map((col, i) => {
 			const label = camelToTitleCase(col);
@@ -199,7 +201,20 @@
 						})
 				})
 			});
-		})
+		}),
+
+		...(route === '/(protected)/[[demo=demo]]/invoicing'
+			? [
+					columnHelper.display({
+						id: 'actions',
+						header: 'Actions',
+						cell: ({ row }) =>
+							renderComponent(InvoicingButtons, {
+								row: row.original
+							})
+					})
+				]
+			: [])
 	]);
 
 	const table = createTable({
@@ -406,7 +421,7 @@
 								<div class="flex min-h-8 items-center justify-between gap-2">
 									<span class="flex items-center gap-2 truncate">
 										<FlexRender {cell} />
-										{#if cell.column.id !== 'open'}
+										{#if cell.column.id !== 'open' && cell.column.id !== 'actions'}
 											<Button
 												variant="ghost"
 												size="icon-xs"
