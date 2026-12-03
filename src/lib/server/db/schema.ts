@@ -44,7 +44,7 @@ export const subscription = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: date('expires_at').notNull(),
-		autoRenew: boolean('auto-renew').notNull().default(false),
+		autoRenew: boolean('auto_renew').notNull().default(false),
 		paymentProvider: text('payment_provider'),
 		externalPaymentReference: text('external_payment_reference')
 	},

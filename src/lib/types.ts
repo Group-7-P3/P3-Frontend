@@ -6,7 +6,6 @@ export type LogType =
 	| 'update_product'
 	| 'create_staff'
 	| 'update_staff'
-	| 'delete_staff'
 	| 'create_subscription'
 	| 'update_subscription'
 	| 'ran_query'
@@ -23,7 +22,6 @@ export const logTypes = [
 	'update_product',
 	'create_staff',
 	'update_staff',
-	'delete_staff',
 	'create_subscription',
 	'update_subscription',
 	'ran_query',
@@ -42,7 +40,6 @@ export const severityByType: Record<LogType, LogSeverity> = {
 	changed_email: 'major',
 	changed_password: 'major',
 	ran_query: 'major',
-	delete_staff: 'critical',
 	create_product_group: 'critical'
 };
 export const productStatusTypes = ['inactive', 'active', 'archived'] as const;

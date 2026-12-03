@@ -36,6 +36,13 @@
       "when": 1796295465933,
       "tag": "0004_renamed_external_reference",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796297205127,
+      "tag": "0005_fixed_auto_renew",
+      "breakpoints": true
     }
   ]
 }
