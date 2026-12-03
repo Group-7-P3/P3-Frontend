@@ -46,7 +46,7 @@ export const subscription = pgTable(
 		expiresAt: date('expires_at').notNull(),
 		autoRenew: boolean('auto-renew').notNull().default(false),
 		paymentProvider: text('payment_provider'),
-		externalReference: text('external_reference')
+		externalPaymentReference: text('external_payment_reference')
 	},
 	(table) => [index('subscription_user_id_idx').on(table.customerId)]
 );

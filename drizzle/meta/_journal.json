@@ -29,6 +29,13 @@
       "when": 1796295261867,
       "tag": "0003_additional_subscription_attributes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796295465933,
+      "tag": "0004_renamed_external_reference",
+      "breakpoints": true
     }
   ]
 }
