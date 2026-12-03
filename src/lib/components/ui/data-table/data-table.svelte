@@ -57,9 +57,6 @@
 		data: TData[];
 		onRowClick?: (row: TData) => void;
 		onAddClick?: () => void;
-		onAddClickLabel?: string;
-		onAddClickOwner?: () => void;
-		onAddClickOwnerLabel?: string;
 		totalRows: number;
 		page: number;
 		pageSize: number;
@@ -78,9 +75,6 @@
 		class: className,
 		onRowClick,
 		onAddClick,
-		onAddClickLabel,
-		onAddClickOwner,
-		onAddClickOwnerLabel,
 		totalRows,
 		page,
 		pageSize,
@@ -319,11 +313,8 @@
 					</Dialog.Content>
 				</Dialog.Root>
 			{/if}
-			{#if $session.data?.user?.role === 'owner' && onAddClickOwner}
-				<Button onclick={onAddClickOwner}><Plus /> {onAddClickOwnerLabel}</Button>
-			{/if}
-			{#if onAddClick}
-				<Button onclick={onAddClick}><Plus /> {onAddClickLabel}</Button>
+			{#if $session.data?.user?.role === 'owner' && onAddClick}
+				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
 			{/if}
 		</div>
 		<div class="flex items-center gap-2">
