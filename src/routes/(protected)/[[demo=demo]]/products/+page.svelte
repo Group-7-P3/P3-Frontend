@@ -11,7 +11,7 @@
 	let open = $state(false);
 	let { data }: { data: PageData } = $props();
 
-	// Find the session, and get the users role
+	// Find the session and get the user's role
 	const session = authClient.useSession();
 	const role = $derived($session.data?.user?.role as 'owner' | 'admin' | 'supporter' | 'undefined');
 	const columns = ['serialNumber', 'status', 'createdAt', 'updatedAt', 'managedBy'];

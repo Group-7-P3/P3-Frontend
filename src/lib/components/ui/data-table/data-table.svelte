@@ -29,7 +29,6 @@
 	import { page as thisPage } from '$app/state';
 	import PopoverRangeCalendar from '../popover-range-calendar.svelte';
 	import { parseDate } from '@internationalized/date';
-	import { authClient } from '#lib/client.ts';
 
 	type PaginatedBase =
 		| '/(protected)/[[demo=demo]]/users'
@@ -85,7 +84,6 @@
 		filters,
 		addLabel = 'Add new'
 	}: DataTableProps<TData> = $props();
-	const session = authClient.useSession();
 	let isMounted = $derived(true);
 	let filtersOpen = $state(false);
 	let draft = $state<Record<string, string>>({});
@@ -313,7 +311,7 @@
 					</Dialog.Content>
 				</Dialog.Root>
 			{/if}
-			{#if $session.data?.user?.role === 'owner' && onAddClick}
+			{#if onAddClick}
 				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
 			{/if}
 		</div>

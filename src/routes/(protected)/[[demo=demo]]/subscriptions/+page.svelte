@@ -5,16 +5,12 @@
 	import type { PageData } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { authClient } from '$lib/client.ts';
-	import { roles } from '#lib/types.ts';
 
 	// A toggle for the dialog box
 	let open = $state(false);
 	let { data }: { data: PageData } = $props();
 
-	// Find the session, and get the users role
-	const session = authClient.useSession();
-	const role = $derived($session.data?.user?.role as (typeof roles)[number] | undefined);
+	const role = $derived(data.staff.role);
 
 	const columns = [
 		'licenseKey',
@@ -68,8 +64,10 @@
 	route="/(protected)/[[demo=demo]]/subscriptions"
 	onRowClick={handleRowClick}
 	title="Subscriptions"
-	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
-	addLabel="Create Subscription"
+	onAddClick={role === 'owner' || role === 'admin' || role === 'supporter'
+		? () => (open = !open)
+		: undefined}
+	addLabel="Create subscription"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },

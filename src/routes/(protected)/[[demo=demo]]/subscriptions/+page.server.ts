@@ -123,7 +123,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		filter,
 		sort,
 		direction,
-		groups
+		groups,
+		staff
 	};
 };
 
