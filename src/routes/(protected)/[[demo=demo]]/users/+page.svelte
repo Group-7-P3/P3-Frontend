@@ -10,7 +10,7 @@
 	let { data }: { data: PageData } = $props();
 
 	// Find the session, and get the users role
-	const role = $derived(data.session?.user?.role as 'owner' | 'admin' | 'supporter' | 'undefined');
+	const role = $derived(data.staff.role);
 
 	const columns = ['id', 'createdAt', 'updatedAt', 'subscriptions', 'managedBy'];
 
@@ -50,7 +50,7 @@
 	onRowClick={handleRowClick}
 	title="Users"
 	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
-	addLabel="Create User"
+	addLabel="Create user"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },

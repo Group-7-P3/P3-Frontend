@@ -9,12 +9,12 @@
 	import type { PageData } from './$types';
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
-	import * as Select from '$lib/components/ui/select/index.ts';
+	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 
 	let { data, open = $bindable(false) }: { data: PageData; open: boolean } = $props();
 
-	const role = $derived(data.session?.user?.role as 'owner' | 'admin' | 'supporter' | undefined);
-	const staffGroup = $derived((data.session?.user as { group?: string } | undefined)?.group ?? '');
+	const role = $derived(data.staff.role);
+	const staffGroup = $derived(data.staff.group ?? '');
 
 	let userId = $state('');
 	let managedBy = $state('');
@@ -111,18 +111,10 @@
 								Admins can only create users in their own distributor group.
 							</p>
 						{:else}
-							<Select.Root type="single" bind:value={managedBy}>
-								<Select.Trigger id="managedBy" class="w-full">
-									{managedBy || 'Select a distributor'}
-								</Select.Trigger>
-								<Select.Content>
-									{#each data.distributors as distributor (distributor)}
-										<Select.Item value={distributor} label={distributor}>
-											{distributor}
-										</Select.Item>
-									{/each}
-								</Select.Content>
-							</Select.Root>
+							<GroupCombobox
+								groups={data.distributors.map((name) => ({ name }))}
+								bind:value={managedBy}
+							/>
 							<input type="hidden" name="managedBy" value={managedBy} />
 						{/if}
 					</Field.Field>

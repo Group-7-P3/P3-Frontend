@@ -103,7 +103,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		direction,
 		groups,
 		distributors,
-		staffGroup: { role: staff.role, group: staff.group }
+		staff: { role: staff.role, group: staff.group }
 	};
 };
 
