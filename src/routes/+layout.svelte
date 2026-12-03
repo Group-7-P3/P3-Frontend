@@ -16,7 +16,7 @@
 
 		if (navHistory.isGoingBack) {
 			navHistory.isGoingBack = false;
-			if (from && to && from.url.pathname !== to.url.pathname) {
+			if (from && to && from.url.pathname + from.url.search !== to.url.pathname + to.url.search) {
 				navHistory.pop();
 			}
 			return;
@@ -25,7 +25,7 @@
 		if (!from || !to || from.url.pathname === to.url.pathname) return;
 
 		if (navigation.type === 'popstate' && navigation.delta && navigation.delta < 0) {
-			navHistory.stack.splice(navigation.delta);
+			navHistory.truncate(navigation.delta);
 			return;
 		}
 
@@ -36,6 +36,8 @@
 	});
 
 	onMount(() => {
+		navHistory.restore();
+
 		const handleDragStart = (e: DragEvent) => {
 			const target = (e.target as HTMLElement)?.closest?.('a, img');
 			if (!target) return;
