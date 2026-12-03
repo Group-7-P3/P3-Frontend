@@ -1,3 +1,4 @@
+import { fail, type Actions } from '@sveltejs/kit';
 import * as schema from '$lib/server/db/schema';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -123,4 +124,89 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		direction,
 		groups
 	};
+};
+
+export const actions: Actions = {
+	createSubscription: async ({ request, locals }) => {
+		if (!locals.session || locals.user?.role === 'supporter') {
+			return fail(403, { message: 'Unauthorized' });
+		}
+
+		const formData = await request.formData();
+
+		const userId = formData.get('newUserId') ?? '';
+		const customerId = formData.get('newCustomerId') ?? '';
+		const type = formData.get('newType') ?? '';
+		const subscriptionRenewal = formData.get('newSubscriptionRenewal') ?? '';
+
+		if (!userId || isNaN(Number(userId)) || Number(userId) <= 0) {
+			return fail(400, { message: 'Please enter a valid numeric user ID.' });
+		}
+
+		const existingUsers = await locals.db
+			.select()
+			.from(schema.user)
+			.where(eq(schema.user.id, Number(userId)));
+
+		if (existingUsers.length == 0) {
+			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
+		}
+
+		if (!customerId || isNaN(Number(customerId)) || Number(customerId) <= 0) {
+			return fail(400, { message: 'Please enter a valid numeric customer ID.' });
+		}
+
+		if (!type || type === 'Choose a type') {
+			return fail(400, { message: 'Please select a subscription type.' });
+		}
+
+		if (!['home', 'home+', 'pro', 'pro+'].includes(String(type))) {
+			return fail(400, { error: 'Please select a valid subscription type.' });
+		}
+
+		if (!subscriptionRenewal || !['monthly', 'yearly'].includes(String(subscriptionRenewal))) {
+			return fail(400, { message: 'Please select a subscription renewal.' });
+		}
+
+		const userIdNumber = Number(userId);
+		const customerIdNumber = Number(customerId);
+
+		const createdAt = new Date();
+		const durationDays =
+			subscriptionRenewal === 'monthly' ? 30 : subscriptionRenewal === 'yearly' ? 365 : null;
+		if (durationDays === null)
+			return fail(400, { message: 'Please select a valid subscription renewal.' });
+		const expiresAt = new Date(createdAt);
+		expiresAt.setDate(expiresAt.getDate() + durationDays);
+
+		const expiresAtString = expiresAt.toISOString().split('T')[0];
+
+		//--------------------------------------------------------------------------------------------
+		const newSubscription = {
+			userId: userIdNumber,
+			customerId: customerIdNumber,
+			type: type as 'home' | 'home+' | 'pro' | 'pro+',
+			subscriptionRenewal,
+			createdAt,
+			expiresAt,
+			expiresAtString
+		};
+
+		console.log('Creating subscription:', newSubscription);
+		//--------------------------------------------------------------------------------------------
+
+		try {
+			await locals.db.insert(schema.subscription).values({
+				userId: userIdNumber,
+				customerId: customerIdNumber,
+				type: type as 'home' | 'home+' | 'pro' | 'pro+',
+				expiresAt: expiresAtString
+			});
+
+			return { success: true };
+		} catch (err) {
+			console.error('Failed to create subscription:', err);
+			return fail(500, { message: 'Could not create subscription.' });
+		}
+	}
 };
