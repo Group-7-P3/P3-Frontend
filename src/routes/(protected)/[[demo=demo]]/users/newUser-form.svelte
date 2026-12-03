@@ -3,7 +3,6 @@
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import Button from '$lib/components/ui/button/button.svelte';
-	import { authClient } from '$lib/client.ts';
 	import XIcon from '@lucide/svelte/icons/x';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import { buttonVariants } from '$lib/components/ui/button/index.js';
@@ -14,24 +13,16 @@
 
 	let { data, open = $bindable(false) }: { data: PageData; open: boolean } = $props();
 
-	const session = authClient.useSession();
-	const role = $derived($session.data?.user?.role as 'owner' | 'admin' | 'supporter');
-	const staffGroup = $derived(($session.data?.user as { group?: string } | undefined)?.group ?? '');
+	const role = $derived(data.session?.user?.role as 'owner' | 'admin' | 'supporter' | undefined);
+	const staffGroup = $derived((data.session?.user as { group?: string } | undefined)?.group ?? '');
 
 	let userId = $state('');
 	let managedBy = $state('');
 	let dialogOpen = $state(false);
 
-	// Admins can only add suers to their own group
-	$effect(() => {
-		if (role === 'admin' && staffGroup) {
-			managedBy = staffGroup;
-		}
-	});
-
 	function formTouched() {
 		const distributorChanged = role === 'owner' && managedBy.trim() !== '';
-		return userId.trim() !== '' || distributorChanged;
+		return String(userId ?? '').trim() !== '' || distributorChanged;
 	}
 
 	// Omit "are you sure?" dialog box, if form is not touched, and the escape key is pressed.
@@ -114,15 +105,15 @@
 					<Field.Field class="gap-1">
 						<Field.Label for="managedBy">Distributor</Field.Label>
 						{#if role === 'admin'}
-							<Input type="text" id="managedBy" value={staffGroup} />
-							<input type="hidden" name="managedBy" value={staffGroup} disabled />
+							<Input type="text" id="managedBy" value={staffGroup} disabled />
+							<input type="hidden" name="managedBy" value={staffGroup} />
 							<p class="text-xs text-muted-foreground">
 								Admins can only create users in their own distributor group.
 							</p>
 						{:else}
-							<Select.Root type="single" name="managedBy" bind:value={managedBy}>
+							<Select.Root type="single" bind:value={managedBy}>
 								<Select.Trigger id="managedBy" class="w-full">
-									<Select.Value placeholder="Select a distributor" />
+									{managedBy || 'Select a distributor'}
 								</Select.Trigger>
 								<Select.Content>
 									{#each data.distributors as distributor (distributor)}
@@ -132,6 +123,7 @@
 									{/each}
 								</Select.Content>
 							</Select.Root>
+							<input type="hidden" name="managedBy" value={managedBy} />
 						{/if}
 					</Field.Field>
 
@@ -164,6 +156,8 @@
 				onclick={() => {
 					dialogOpen = false;
 					open = false;
+					userId = '';
+					managedBy = '';
 				}}
 			>
 				Continue

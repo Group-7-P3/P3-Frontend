@@ -118,7 +118,7 @@ export const actions: Actions = {
 		const requestedDistributor = String(formData.get('managedBy') ?? '').trim();
 
 		// Administrator are forced to their own group and owners can pick any group
-		const managedBy = staff.role === 'admin' ? staff.group : requestedDistributor || staff.group;
+		const managedBy = staff.role === 'admin' ? staff.group : requestedDistributor;
 
 		if (!managedBy) {
 			return fail(400, { message: 'Please select a distributor group.' });
@@ -128,11 +128,16 @@ export const actions: Actions = {
 		const [validStaffGroup] = await locals.db
 			.select({ group: schema.staff.group })
 			.from(schema.staff)
-			.where(eq(schema.staff, managedBy));
+			.where(eq(schema.staff.group, managedBy));
 
 		if (!validStaffGroup) {
 			return fail(400, { message: `Distributor group "${managedBy}" does not exist.` });
 		}
+
+		await locals.db
+			.insert(schema.group)
+			.values({ name: validStaffGroup.group })
+			.onConflictDoNothing();
 
 		// Validate optional custom User ID and insert
 		if (rawId) {

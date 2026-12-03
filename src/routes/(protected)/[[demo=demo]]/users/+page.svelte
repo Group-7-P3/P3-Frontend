@@ -5,14 +5,12 @@
 	import { goto } from '$app/navigation';
 	import { wordsToTitleCase } from '#lib/utils.ts';
 	import { resolve } from '$app/paths';
-	import { authClient } from '#lib/client.ts';
 
 	let open = $state(false);
 	let { data }: { data: PageData } = $props();
 
-	const session = authClient.useSession();
 	// Find the session, and get the users role
-	const role = $derived($session.data?.user?.role as 'owner' | 'admin' | 'supporter' | 'undefined');
+	const role = $derived(data.session?.user?.role as 'owner' | 'admin' | 'supporter' | 'undefined');
 
 	const columns = ['id', 'createdAt', 'updatedAt', 'subscriptions', 'managedBy'];
 
