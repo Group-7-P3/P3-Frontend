@@ -6,6 +6,7 @@ import { eq } from 'drizzle-orm';
 import { isString } from '#lib/utils.ts';
 import { error, fail, type Actions } from '@sveltejs/kit';
 import { roles, type Role } from '#lib/types.ts';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const staffUser = locals.user;
@@ -57,6 +58,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
+		if (!locals.user) return;
 		const staffId = String(params.UUID);
 		const formData = await request.formData();
 
@@ -85,6 +87,8 @@ export const actions: Actions = {
 		if (!group) {
 			return fail(400, { error: 'Please enter a valid group' });
 		}
+
+		await createLog(locals.db, locals.user.id, locals.user.group, 'update_staff');
 
 		await locals.db.transaction(async (tx) => {
 			await tx

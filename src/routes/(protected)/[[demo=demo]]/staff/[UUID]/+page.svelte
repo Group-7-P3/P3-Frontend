@@ -18,11 +18,15 @@
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
 
+	// svelte-ignore state_referenced_locally
 	const currentUser = data.staffUser;
 
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
+	// svelte-ignore state_referenced_locally
 	let editName = $state(data.staff.name ?? '');
+	// svelte-ignore state_referenced_locally
 	let editRole = $state(data.staff.role ?? '');
+	// svelte-ignore state_referenced_locally
 	let editGroup = $state(data.staff.group ?? '');
 
 	let clientError = $state<string | null>(null);

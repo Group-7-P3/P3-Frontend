@@ -3,13 +3,13 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { dayBound, stringCheck, stringCheckTrim } from '#lib/utils.ts';
 import { fail } from '@sveltejs/kit';
-
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'node:crypto';
 import { staff, account } from '$lib/server/db/auth.schema.ts';
 import { groupRules } from '#lib/utils.ts';
 import { and, asc, count, desc, eq, ilike, inArray, ne, or, gte, lte } from 'drizzle-orm';
 import { roles, type Role } from '#lib/types.ts';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staffUser = locals.user;
@@ -268,6 +268,7 @@ export const actions = {
 		}
 
 		try {
+			await createLog(locals.db, locals.user.id, locals.user.group, 'create_staff');
 			await createUser(email, name, role, group, password);
 		} catch (error) {
 			if (error instanceof UserCreationError) {

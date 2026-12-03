@@ -10,6 +10,7 @@
 
 	interface Props {
 		title: string;
+		description: string;
 		href: ResolvedPathname;
 		day: number;
 		week: number;
@@ -18,13 +19,14 @@
 		total: number;
 	}
 
-	let { title, href, day, week, month, year, total }: Props = $props();
+	let { title, description, href, day, week, month, year, total }: Props = $props();
 </script>
 
 <Card.Root class="w-full gap-5">
-	<Card.Header class="flex items-center justify-between">
+	<Card.Header class="relative">
 		<Card.Title>{title}</Card.Title>
-		<a {href}>
+		<Card.Description>{description}</Card.Description>
+		<a {href} class="absolute top-0 right-6">
 			<Button variant="outline" size="icon-xs">
 				<ExternalLink />
 			</Button>
@@ -61,11 +63,13 @@
 					Last week ({today(getLocalTimeZone())
 						.subtract({ weeks: 1 })
 						.toDate(getLocalTimeZone())
-						.toLocaleDateString(page.data.dateFormat, { month: '2-digit', day: '2-digit' })} to 
-						{today(getLocalTimeZone()).toDate(getLocalTimeZone()).toLocaleDateString(page.data.dateFormat, {
-						month: '2-digit',
-						day: '2-digit'
-					})})
+						.toLocaleDateString(page.data.dateFormat, { month: '2-digit', day: '2-digit' })} to
+					{today(getLocalTimeZone())
+						.toDate(getLocalTimeZone())
+						.toLocaleDateString(page.data.dateFormat, {
+							month: '2-digit',
+							day: '2-digit'
+						})})
 				</Tooltip.Content>
 			</Tooltip.Root>
 			<span>{week}</span>
@@ -104,12 +108,18 @@
 					Last year ({today(getLocalTimeZone())
 						.subtract({ years: 1 })
 						.toDate(getLocalTimeZone())
-						.toLocaleDateString(page.data.dateFormat, { month: '2-digit', day: '2-digit', year: 'numeric' })} to 
-						{today(getLocalTimeZone()).toDate(getLocalTimeZone()).toLocaleDateString(page.data.dateFormat, {
-						month: '2-digit',
-						day: '2-digit',
-						year: 'numeric'
-					})})
+						.toLocaleDateString(page.data.dateFormat, {
+							month: '2-digit',
+							day: '2-digit',
+							year: 'numeric'
+						})} to
+					{today(getLocalTimeZone())
+						.toDate(getLocalTimeZone())
+						.toLocaleDateString(page.data.dateFormat, {
+							month: '2-digit',
+							day: '2-digit',
+							year: 'numeric'
+						})})
 				</Tooltip.Content>
 			</Tooltip.Root>
 			<span>{year}</span>

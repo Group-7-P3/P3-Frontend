@@ -51,7 +51,7 @@
 	onAddClick={() => {
 		open = !open;
 	}}
-	addLabel="Create staff"
+	addLabel="Create Staff"
 	title="Staff"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },

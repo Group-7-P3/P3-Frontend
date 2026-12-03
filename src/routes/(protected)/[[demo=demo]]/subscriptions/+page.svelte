@@ -7,7 +7,7 @@
 	import { resolve } from '$app/paths';
 	import { authClient } from '$lib/client.ts';
 	import { roles } from '#lib/types.ts';
-	
+
 	// A toggle for the dialog box
 	let open = $state(false);
 	let { data }: { data: PageData } = $props();
@@ -69,7 +69,7 @@
 	onRowClick={handleRowClick}
 	title="Subscriptions"
 	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
-	addLabel="Create subscription"
+	addLabel="Create Subscription"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
@@ -103,4 +103,4 @@
 	]}
 />
 
-<NewSubscriptionFormDialog {data} bind:open />
+<NewSubscriptionFormDialog bind:open />

@@ -1,3 +1,4 @@
+import { logTypes, productStatusTypes, severityTypes, subscriptionTypes } from '#lib/types.ts';
 import { relations } from 'drizzle-orm';
 import {
 	pgTable,
@@ -12,23 +13,10 @@ import {
 	boolean
 } from 'drizzle-orm/pg-core';
 
-export const subscriptionType = pgEnum('subscription_type', ['home', 'home+', 'pro', 'pro+']);
-export const productStatus = pgEnum('product_status', ['inactive', 'active', 'archived']);
-export const severityType = pgEnum('severity_type', ['minor', 'medium', 'major', 'critical']);
-export const logType = pgEnum('log_type', [
-	'create_user',
-	'update_user',
-	'create_product',
-	'update_product',
-	'create_staff',
-	'update_staff',
-	'delete_staff',
-	'create_subscription',
-	'update_subscription',
-	'ran_query',
-	'changed_password',
-	'changed_email'
-]);
+export const subscriptionType = pgEnum('subscription_type', subscriptionTypes);
+export const productStatus = pgEnum('product_status', productStatusTypes);
+export const severityType = pgEnum('severity_type', severityTypes);
+export const logType = pgEnum('log_type', logTypes);
 
 export const user = pgTable(
 	'user',
@@ -56,7 +44,9 @@ export const subscription = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: date('expires_at').notNull(),
-		autoRenew: boolean('auto-renew').notNull().default(false)
+		autoRenew: boolean('auto-renew').notNull().default(false),
+		paymentProvider: text('payment_provider'),
+		externalReference: text('external_reference')
 	},
 	(table) => [index('subscription_user_id_idx').on(table.customerId)]
 );

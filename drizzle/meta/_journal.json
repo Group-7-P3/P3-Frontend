@@ -15,6 +15,20 @@
       "when": 1796214310679,
       "tag": "0001_staff_group_fk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796289461113,
+      "tag": "0002_create_product_group",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796295261867,
+      "tag": "0003_additional_subscription_attributes",
+      "breakpoints": true
     }
   ]
 }

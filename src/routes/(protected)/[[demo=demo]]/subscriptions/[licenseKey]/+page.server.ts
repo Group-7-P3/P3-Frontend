@@ -7,6 +7,7 @@ import {
 import { error, fail, type Actions } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
 import * as schema from '$lib/server/db/schema';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const licenseKey = Number(params.licenseKey);
@@ -62,6 +63,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
+		if (!locals.user) return;
 		const licenseKey = Number(params.licenseKey);
 
 		const formData = await request.formData();
@@ -81,6 +83,8 @@ export const actions: Actions = {
 		if (!existing) {
 			return fail(400, { error: 'This User does not exist' });
 		}
+
+		await createLog(locals.db, locals.user.id, locals.user.group, 'update_subscription');
 
 		await locals.db
 			.update(subscriptionTable)
