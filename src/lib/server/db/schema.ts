@@ -48,7 +48,7 @@ export const subscription = pgTable(
 		paymentProvider: text('payment_provider'),
 		externalPaymentReference: text('external_payment_reference')
 	},
-	(table) => [index('subscription_user_id_idx').on(table.customerId)]
+	(table) => [index('subscription_user_id_idx').on(table.userId)]
 );
 
 export const product = pgTable('product', {
@@ -64,7 +64,10 @@ export const activity = pgTable(
 		activity: text('activity').notNull(),
 		time: timestamp('time').notNull().defaultNow(),
 		seconds: integer('seconds').notNull().default(0),
-		managedBy: text('managedBy').notNull().default('INNOVAID')
+		managedBy: text('managed_by')
+			.notNull()
+			.default('INNOVAID')
+			.references(() => group.name)
 	},
 	(table) => [primaryKey({ columns: [table.activity, table.time] })]
 );
@@ -81,11 +84,13 @@ export const productType = pgTable('product_type', {
 export const log = pgTable('log', {
 	id: serial('id').primaryKey(),
 	by: text('by').notNull(),
-	group: text('group').notNull(),
+	group: text('group')
+		.notNull()
+		.references(() => group.name),
 	severity: severityType('severity').default('minor').notNull(),
 	type: logType('type').notNull(),
 	message: text('message'),
-	createdAt: timestamp('createdAt', { withTimezone: true }).defaultNow().notNull()
+	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 });
 
 export const subscriptionToProduct = pgTable(
@@ -112,7 +117,7 @@ export const userRelations = relations(user, ({ many }) => ({
 
 export const subscriptionRelations = relations(subscription, ({ many, one }) => ({
 	user: one(user, {
-		fields: [subscription.customerId],
+		fields: [subscription.userId],
 		references: [user.id],
 		relationName: 'userToSubscriptions'
 	}),
@@ -124,8 +129,14 @@ export const productRelations = relations(product, ({ many }) => ({
 }));
 
 export const subscriptionToProductRelations = relations(subscriptionToProduct, ({ one }) => ({
-	subscription: one(subscription),
-	product: one(product)
+	subscription: one(subscription, {
+		fields: [subscriptionToProduct.licenseKey],
+		references: [subscription.licenseKey]
+	}),
+	product: one(product, {
+		fields: [subscriptionToProduct.serialNumber],
+		references: [product.serialNumber]
+	})
 }));
 
 export * from './auth.schema';

@@ -190,11 +190,17 @@ export const actions: Actions = {
 		}
 
 		try {
-			await createLog(locals.db, locals.user.id, locals.user.group, 'create_product_group');
 			await locals.db.insert(schema.productType).values({
 				id,
 				type
 			});
+			await createLog(
+				locals.db,
+				locals.user.id,
+				locals.user.group,
+				'create_product_group',
+				`ID: ${id}`
+			);
 			return { success: true };
 		} catch (err) {
 			console.error('Failed to create product type:', err);

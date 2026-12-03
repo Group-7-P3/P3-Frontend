@@ -84,12 +84,12 @@ export const actions: Actions = {
 			return fail(400, { error: 'This User does not exist' });
 		}
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_subscription');
-
 		await locals.db
 			.update(subscriptionTable)
 			.set({ userId: newId })
 			.where(eq(subscriptionTable.licenseKey, licenseKey));
+
+		await createLog(locals.db, locals.user.id, locals.user.group, 'update_subscription');
 
 		return { succes: true };
 	}

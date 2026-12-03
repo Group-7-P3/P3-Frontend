@@ -4,6 +4,7 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { and, asc, count, desc, eq, getTableColumns, ilike, or, sql, gte, lte } from 'drizzle-orm';
 import { dayBound } from '#lib/utils.ts';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staff = locals.user;
@@ -128,7 +129,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	createSubscription: async ({ request, locals }) => {
-		if (!locals.session || locals.user?.role === 'supporter') {
+		if (!locals.session || !locals.user || locals.user?.role === 'supporter') {
 			return fail(403, { message: 'Unauthorized' });
 		}
 
@@ -196,12 +197,23 @@ export const actions: Actions = {
 		//--------------------------------------------------------------------------------------------
 
 		try {
-			await locals.db.insert(schema.subscription).values({
-				userId: userIdNumber,
-				customerId: customerIdNumber,
-				type: type as 'home' | 'home+' | 'pro' | 'pro+',
-				expiresAt: expiresAtString
-			});
+			const [s] = await locals.db
+				.insert(schema.subscription)
+				.values({
+					userId: userIdNumber,
+					customerId: customerIdNumber,
+					type: type as 'home' | 'home+' | 'pro' | 'pro+',
+					expiresAt: expiresAtString
+				})
+				.returning({ licenseKey: schema.subscription.licenseKey });
+
+			await createLog(
+				locals.db,
+				locals.user.id,
+				locals.user.group,
+				'create_subscription',
+				`License: ${s.licenseKey}`
+			);
 
 			return { success: true };
 		} catch (err) {

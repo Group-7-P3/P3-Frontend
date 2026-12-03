@@ -88,8 +88,6 @@ export const actions: Actions = {
 			return fail(400, { error: 'Please enter a valid group' });
 		}
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_staff');
-
 		await locals.db.transaction(async (tx) => {
 			await tx
 				.update(staffTable)
@@ -100,6 +98,9 @@ export const actions: Actions = {
 				})
 				.where(eq(staffTable.id, staffId));
 		});
+
+		await createLog(locals.db, locals.user.id, locals.user.group, 'update_staff');
+
 		return { success: true };
 	}
 };

@@ -56,8 +56,6 @@ export const actions: Actions = {
 			return fail(400, { error: 'Please enter a valid User ID' });
 		}
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_user');
-
 		if (newId !== currentId) {
 			const [existing] = await locals.db
 				.select({ id: userTable.id })
@@ -74,6 +72,8 @@ export const actions: Actions = {
 					.set({ userId: newId })
 					.where(eq(subscription.userId, currentId));
 			});
+
+			await createLog(locals.db, locals.user.id, locals.user.group, 'update_user');
 
 			redirect(303, `/users/${newId}`);
 		}

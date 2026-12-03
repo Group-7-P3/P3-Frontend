@@ -38,14 +38,12 @@ export const actions: Actions = {
 		const targetScope = formData.get('targetScope') as string;
 		const newLicenseKey = formData.get('newLicenseKey') as string | null;
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_product');
-
 		await locals.db
 			.update(schema.product)
 			.set({ status })
 			.where(eq(schema.product.serialNumber, Number(params.serialNumber)));
 
-		if (targetScope && targetScope !== 'all' && newLicenseKey && newLicenseKey !== targetScope) {
+		if (targetScope && targetScope !== 'all' && newLicenseKey && newLicenseKey !== targetScope)
 			await locals.db
 				.update(schema.subscriptionToProduct)
 				.set({ licenseKey: Number(newLicenseKey) })
@@ -55,7 +53,8 @@ export const actions: Actions = {
 						eq(schema.subscriptionToProduct.licenseKey, Number(targetScope))
 					)
 				);
-		}
+
+		await createLog(locals.db, locals.user.id, locals.user.group, 'update_product');
 
 		return { success: true };
 	}
