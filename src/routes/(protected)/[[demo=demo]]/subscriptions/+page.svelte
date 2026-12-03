@@ -1,11 +1,17 @@
 <script lang="ts">
+	import NewSubscriptionFormDialog from './newSubscription-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { wordsToTitleCase } from '#lib/utils.ts';
 	import type { PageData } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
+	// A toggle for the dialog box
+	let open = $state(false);
 	let { data }: { data: PageData } = $props();
+
+	const role = $derived(data.staff.role);
+
 	const columns = [
 		'licenseKey',
 		'customerId',
@@ -58,6 +64,10 @@
 	route="/(protected)/[[demo=demo]]/subscriptions"
 	onRowClick={handleRowClick}
 	title="Subscriptions"
+	onAddClick={role === 'owner' || role === 'admin' || role === 'supporter'
+		? () => (open = !open)
+		: undefined}
+	addLabel="Create subscription"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
@@ -90,3 +100,5 @@
 		}
 	]}
 />
+
+<NewSubscriptionFormDialog bind:open />

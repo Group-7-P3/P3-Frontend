@@ -12,9 +12,10 @@
 	import * as Select from '$lib/components/ui/select/index.js';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
-	import GroupCombobox from '../group-combobox.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 	import { enhance } from '$app/forms';
+	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
+	import { snakeToTitleCase } from '#lib/utils.ts';
 
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
