@@ -1,19 +1,13 @@
 <script lang="ts">
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
-	import { wordsToTitleCase } from '#lib/utils.ts';
+	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { Archive, HandCoins, Send } from '@lucide/svelte';
 	import type { PageData } from './$types';
-	import { goto } from '$app/navigation';
-	import { resolve } from '$app/paths';
+	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 
 	let { data }: { data: PageData } = $props();
-	const columns = [
-		'licenseKey',
-		'customerId',
-		'userId',
-		'type',
-		'expiresAt',
-		'managedBy',
-	];
+	const columns = ['licenseKey', 'customerId', 'type', 'status', 'createdAt'];
+	let isArchiveDialogOpen = $state(false);
 
 	/*
 	 * formattedSubs changes data.subs to uppercase
@@ -21,18 +15,10 @@
 	const formattedSubs = $derived(
 		data.subscriptions.map((sub) => ({
 			...sub,
-			type: wordsToTitleCase(sub.type)
+			type: snakeToTitleCase(sub.type),
+			status: snakeToTitleCase(sub.status)
 		}))
 	);
-
-	function handleRowClick(row: (typeof data.subscriptions)[number]) {
-		goto(
-			resolve('/(protected)/[[demo=demo]]/subscriptions/[licenseKey]', {
-				demo: data.demo,
-				licenseKey: String(row.licenseKey)
-			})
-		);
-	}
 </script>
 
 <svelte:head>
@@ -49,7 +35,6 @@
 	sort={data.sort}
 	direction={data.direction}
 	route="/(protected)/[[demo=demo]]/invoicing"
-	onRowClick={handleRowClick}
 	title="Subscriptions"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
@@ -73,4 +58,43 @@
 			options: data.groups.map((g) => ({ value: g.name, label: g.name }))
 		}
 	]}
+	actions={[
+		{ key: 'sent', label: 'Sent', onClick: () => {}, icon: Send },
+		{ key: 'paid', label: 'Paid', onClick: () => {}, icon: HandCoins },
+		{
+			key: 'archive',
+			label: 'Archive',
+			onClick: () => {
+				isArchiveDialogOpen = true;
+			},
+			icon: Archive
+		}
+	]}
 />
+
+<AlertDialog.Root open={isArchiveDialogOpen}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Are you absolutely sure?</AlertDialog.Title>
+			<AlertDialog.Description>
+				This action cannot be undone. This will archive the subscription.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel
+				onclick={() => {
+					isArchiveDialogOpen = false;
+				}}
+			>
+				Cancel
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				onclick={() => {
+					isArchiveDialogOpen = false;
+				}}
+			>
+				Continue
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

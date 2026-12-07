@@ -1,4 +1,10 @@
-import { logTypes, productStatusTypes, severityTypes, subscriptionTypes } from '#lib/types.ts';
+import {
+	invoiceStatusTypes,
+	logTypes,
+	productStatusTypes,
+	severityTypes,
+	subscriptionTypes
+} from '#lib/types.ts';
 import { relations } from 'drizzle-orm';
 import {
 	pgTable,
@@ -17,6 +23,7 @@ export const subscriptionType = pgEnum('subscription_type', subscriptionTypes);
 export const productStatus = pgEnum('product_status', productStatusTypes);
 export const severityType = pgEnum('severity_type', severityTypes);
 export const logType = pgEnum('log_type', logTypes);
+export const invoiceType = pgEnum('invoice_type', invoiceStatusTypes);
 
 export const user = pgTable(
 	'user',
@@ -91,6 +98,15 @@ export const log = pgTable('log', {
 	type: logType('type').notNull(),
 	message: text('message'),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+});
+
+export const invoice = pgTable('invoice', {
+	id: serial('id').primaryKey(),
+	status: invoiceType('status').notNull().default('none'),
+	createdAt: timestamp('created_at').notNull().defaultNow(),
+	licenseKey: integer('license_key')
+		.notNull()
+		.references(() => subscription.licenseKey, { onDelete: 'cascade' })
 });
 
 export const subscriptionToProduct = pgTable(

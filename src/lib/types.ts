@@ -14,6 +14,7 @@ export type LogType =
 	| 'create_product_group';
 export type ProductStatus = 'inactive' | 'active' | 'archived';
 export type SubscriptionType = 'home' | 'home+' | 'pro' | 'pro+';
+export type InvoiceStatusType = 'none' | 'sent' | 'paid';
 export const roles = ['owner', 'admin', 'supporter'] as const;
 export const severityTypes = ['minor', 'medium', 'major', 'critical'] as const;
 export const logTypes = [
@@ -44,3 +45,4 @@ export const severityByType: Record<LogType, LogSeverity> = {
 };
 export const productStatusTypes = ['inactive', 'active', 'archived'] as const;
 export const subscriptionTypes = ['home', 'home+', 'pro', 'pro+'] as const;
+export const invoiceStatusTypes = ['none', 'sent', 'paid'] as const;

@@ -92,14 +92,27 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const orderBy = direction === 'desc' ? desc(sortColumn) : asc(sortColumn);
 
+	const latestInvoice = locals.db
+		.selectDistinctOn([schema.invoice.licenseKey], {
+			licenseKey: schema.invoice.licenseKey,
+			status: schema.invoice.status,
+			createdAt: schema.invoice.createdAt
+		})
+		.from(schema.invoice)
+		.orderBy(schema.invoice.licenseKey, desc(schema.invoice.createdAt), desc(schema.invoice.id))
+		.as('latest_invoice');
+
 	const subscriptions = await locals.db
 		.select({
 			...getTableColumns(schema.subscription),
 			devices: devicesCount,
-			managedBy: schema.user.managedBy
+			managedBy: schema.user.managedBy,
+			status: latestInvoice.status,
+			createdAt: latestInvoice.createdAt
 		})
 		.from(schema.subscription)
 		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+		.innerJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
 		.where(where)
 		.orderBy(orderBy)
 		.limit(pageSize)

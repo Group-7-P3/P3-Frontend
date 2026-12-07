@@ -44,6 +44,7 @@ async function main() {
 	await db.delete(schema.log);
 	await db.delete(schema.activity);
 	await db.delete(schema.subscriptionToProduct);
+	await db.delete(schema.invoice);
 	await db.delete(schema.subscription);
 	await db.delete(schema.product);
 	await db.delete(schema.user);
@@ -141,6 +142,19 @@ async function main() {
 		.returning();
 
 	console.log(`✅ Successfully seeded ${insertedSubscriptions.length} subscriptions.`);
+
+	// Seed Invoices
+	console.log('🧾 Inserting dummy invoices...');
+	const dummyInvoices = insertedSubscriptions.flatMap((subscription) =>
+		Array.from({ length: faker.number.int({ min: 1, max: 3 }) }).map(() => ({
+			licenseKey: subscription.licenseKey,
+			status: faker.helpers.arrayElement(['none', 'sent', 'paid'] as const),
+			createdAt: randomCopenhagenPast()
+		}))
+	);
+
+	const insertedInvoices = await db.insert(schema.invoice).values(dummyInvoices).returning();
+	console.log(`✅ Successfully seeded ${insertedInvoices.length} invoices.`);
 
 	// Seed Subscription-Product assignments
 	console.log('🔗 Linking products to subscriptions...');
