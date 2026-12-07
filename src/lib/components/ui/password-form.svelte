@@ -240,9 +240,7 @@
 					{#if passwordFormError}
 						<Field.Error>{passwordFormError}</Field.Error>
 					{/if}
-					<Button type="button" class="w-full" onclick={openConfirmDialog}>
-						Apply new password
-					</Button>
+					<Button type="button" class="w-full" onclick={openConfirmDialog}>Apply Password</Button>
 				</Field.Group>
 				<Field.Group class="basis-1/3">
 					<div>

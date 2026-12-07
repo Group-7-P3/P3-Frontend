@@ -3,6 +3,7 @@ import * as schema from '$lib/server/db/schema';
 import { user as userTable, subscription } from '$lib/server/db/schema';
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const userId = Number(params.id);
@@ -43,6 +44,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
+		if (!locals.user) return;
 		const currentId = Number(params.id);
 		const formData = await request.formData();
 
@@ -70,6 +72,8 @@ export const actions: Actions = {
 					.set({ userId: newId })
 					.where(eq(subscription.userId, currentId));
 			});
+
+			await createLog(locals.db, locals.user.id, locals.user.group, 'update_user');
 
 			redirect(303, `/users/${newId}`);
 		}

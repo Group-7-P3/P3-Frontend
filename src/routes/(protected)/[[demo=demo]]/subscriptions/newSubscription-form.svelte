@@ -12,7 +12,7 @@
 	import * as Select from '$lib/components/ui/select/index.js';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 
-	let {open = $bindable(false) }: { open: boolean } = $props();
+	let { open = $bindable(false) }: { open: boolean } = $props();
 
 	const session = authClient.useSession();
 	const user = $derived($session.data?.user);
@@ -96,7 +96,7 @@
 				<span class="sr-only">Close</span>
 			</Button>
 			<DialogHeader>
-				<DialogTitle class="text-center text-2xl">Create subscription</DialogTitle>
+				<DialogTitle class="text-center text-2xl">Create Subscription</DialogTitle>
 			</DialogHeader>
 
 			<AlertDialog.Root bind:open={dialogOpen}>
@@ -180,7 +180,7 @@
 
 					<!------ Submit ------>
 					{#if role === 'owner' || role === 'admin'}
-						<Button type="submit">Create subscription</Button>
+						<Button type="submit">Create Subscription</Button>
 					{/if}
 				</Field.Group>
 			</Field.Set>

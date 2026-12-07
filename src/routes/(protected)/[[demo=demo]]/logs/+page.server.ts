@@ -3,7 +3,7 @@ import { and, asc, count, desc, eq, getTableColumns, ilike, or, sql, gte, lte } 
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 import { dayBound } from '#lib/utils.ts';
-import { logTypes, severities } from '#lib/types.ts';
+import { logTypes, severityTypes } from '#lib/types.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staff = locals.user;
@@ -47,7 +47,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const groupFilter = groups.find((g) => g.name === params.get('group'));
 	if (groupFilter) conditions.push(eq(schema.log.group, groupFilter.name));
 
-	const severityFilter = severities.find((s) => s === params.get('severity'));
+	const severityFilter = severityTypes.find((s) => s === params.get('severity'));
 	if (severityFilter) conditions.push(eq(schema.log.severity, severityFilter));
 
 	const typeFilter = logTypes.find((t) => t === params.get('type'));
@@ -96,7 +96,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		sort,
 		direction,
 		groups,
-		severities,
+		severities: severityTypes,
 		logTypes
 	};
 };
