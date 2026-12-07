@@ -129,7 +129,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	createSubscription: async ({ request, locals }) => {
-		if (!locals.session || locals.user?.role === 'supporter') {
+		if (!locals.session || !locals.user || locals.user?.role === 'supporter') {
 			return fail(403, { message: 'Unauthorized' });
 		}
 
