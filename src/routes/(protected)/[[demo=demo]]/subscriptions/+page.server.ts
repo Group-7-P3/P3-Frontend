@@ -149,8 +149,16 @@ export const actions: Actions = {
 			.from(schema.user)
 			.where(eq(schema.user.id, Number(userId)));
 
-		if (existingUsers.length == 0) {
+		const existingUser = existingUsers[0];
+
+		if (!existingUser) {
 			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
+		}
+
+		if (locals.user?.role === 'admin' && locals.user?.group !== existingUser.managedBy) {
+			return fail(403, {
+				message: 'You can only create subscriptions for users in your own group.'
+			});
 		}
 
 		if (!customerId || isNaN(Number(customerId)) || Number(customerId) <= 0) {
