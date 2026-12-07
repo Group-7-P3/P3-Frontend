@@ -2,7 +2,7 @@
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import type { PageData } from './$types';
 	import { snakeToTitleCase } from '#lib/utils.ts';
-	import { logTypes, severities } from '#lib/types.ts';
+	import { logTypes, severityTypes } from '#lib/types.ts';
 
 	let { data }: { data: PageData } = $props();
 	const columns = ['id', 'by', 'group', 'severity', 'type', 'createdAt', 'message'];
@@ -42,7 +42,7 @@
 			key: 'severity',
 			label: 'Severity',
 			type: 'select',
-			options: severities.map((s) => ({ value: s, label: snakeToTitleCase(s) }))
+			options: severityTypes.map((s) => ({ value: s, label: snakeToTitleCase(s) }))
 		},
 		{
 			key: 'type',

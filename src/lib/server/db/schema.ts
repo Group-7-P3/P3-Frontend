@@ -1,3 +1,4 @@
+import { logTypes, productStatusTypes, severityTypes, subscriptionTypes } from '#lib/types.ts';
 import { relations } from 'drizzle-orm';
 import {
 	pgTable,
@@ -12,23 +13,10 @@ import {
 	boolean
 } from 'drizzle-orm/pg-core';
 
-export const subscriptionType = pgEnum('subscription_type', ['home', 'home+', 'pro', 'pro+']);
-export const productStatus = pgEnum('product_status', ['inactive', 'active', 'archived']);
-export const severityType = pgEnum('severity_type', ['minor', 'medium', 'major', 'critical']);
-export const logType = pgEnum('log_type', [
-	'create_user',
-	'update_user',
-	'create_product',
-	'update_product',
-	'create_staff',
-	'update_staff',
-	'delete_staff',
-	'create_subscription',
-	'update_subscription',
-	'ran_query',
-	'changed_password',
-	'changed_email'
-]);
+export const subscriptionType = pgEnum('subscription_type', subscriptionTypes);
+export const productStatus = pgEnum('product_status', productStatusTypes);
+export const severityType = pgEnum('severity_type', severityTypes);
+export const logType = pgEnum('log_type', logTypes);
 
 export const user = pgTable(
 	'user',
@@ -56,9 +44,11 @@ export const subscription = pgTable(
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 		expiresAt: date('expires_at').notNull(),
-		autoRenew: boolean('auto-renew').notNull().default(false)
+		autoRenew: boolean('auto_renew').notNull().default(false),
+		paymentProvider: text('payment_provider'),
+		externalPaymentReference: text('external_payment_reference')
 	},
-	(table) => [index('subscription_user_id_idx').on(table.customerId)]
+	(table) => [index('subscription_user_id_idx').on(table.userId)]
 );
 
 export const product = pgTable('product', {
@@ -74,7 +64,10 @@ export const activity = pgTable(
 		activity: text('activity').notNull(),
 		time: timestamp('time').notNull().defaultNow(),
 		seconds: integer('seconds').notNull().default(0),
-		managedBy: text('managedBy').notNull().default('INNOVAID')
+		managedBy: text('managed_by')
+			.notNull()
+			.default('INNOVAID')
+			.references(() => group.name)
 	},
 	(table) => [primaryKey({ columns: [table.activity, table.time] })]
 );
@@ -91,11 +84,13 @@ export const productType = pgTable('product_type', {
 export const log = pgTable('log', {
 	id: serial('id').primaryKey(),
 	by: text('by').notNull(),
-	group: text('group').notNull(),
+	group: text('group')
+		.notNull()
+		.references(() => group.name),
 	severity: severityType('severity').default('minor').notNull(),
 	type: logType('type').notNull(),
 	message: text('message'),
-	createdAt: timestamp('createdAt', { withTimezone: true }).defaultNow().notNull()
+	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
 });
 
 export const subscriptionToProduct = pgTable(
@@ -122,7 +117,7 @@ export const userRelations = relations(user, ({ many }) => ({
 
 export const subscriptionRelations = relations(subscription, ({ many, one }) => ({
 	user: one(user, {
-		fields: [subscription.customerId],
+		fields: [subscription.userId],
 		references: [user.id],
 		relationName: 'userToSubscriptions'
 	}),
@@ -134,8 +129,14 @@ export const productRelations = relations(product, ({ many }) => ({
 }));
 
 export const subscriptionToProductRelations = relations(subscriptionToProduct, ({ one }) => ({
-	subscription: one(subscription),
-	product: one(product)
+	subscription: one(subscription, {
+		fields: [subscriptionToProduct.licenseKey],
+		references: [subscription.licenseKey]
+	}),
+	product: one(product, {
+		fields: [subscriptionToProduct.serialNumber],
+		references: [product.serialNumber]
+	})
 }));
 
 export * from './auth.schema';

@@ -24,7 +24,7 @@ function getCopenhagenDate(date: Date = new Date()): Date {
 	return new Date(copenhagenString);
 }
 
-// Generate a random date strictly between 1 year ago and now (Copenhagen timezone)
+// Generate a random date strictly between 2 year ago and now (Copenhagen timezone)
 function randomCopenhagenPast(): Date {
 	const now = new Date();
 	const past = new Date();

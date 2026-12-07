@@ -19,7 +19,7 @@
 	const session = authClient.useSession();
 
 	let confirmDialogOpen = $state(false);
-	
+
 	// Keeps track of whether the form has been submitted and if the password has changed.
 	let passwordSubmitted = $state(false);
 	let passwordChanged = $state(false);
@@ -148,7 +148,7 @@
 	/**
 	 * Handles the submission of the password form
 	 * @param e The form's submit event
-	*/
+	 */
 	function handlePasswordSubmit(e: SubmitEvent) {
 		e.preventDefault();
 		changePassword();
@@ -231,7 +231,7 @@
 					{#if passwordFormError}
 						<Field.Error>{passwordFormError}</Field.Error>
 					{/if}
-					<Button type="button" class="w-full" onclick={openConfirmDialog}>Apply new password</Button>
+					<Button type="button" class="w-full" onclick={openConfirmDialog}>Apply Password</Button>
 				</Field.Group>
 				<Field.Group class="basis-1/3">
 					<div>

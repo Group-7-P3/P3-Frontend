@@ -7,23 +7,28 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Copy } from '@lucide/svelte';
-	import { navHistory } from '#lib/history.svelte.ts';
 	import { toast } from 'svelte-sonner';
 	import * as Select from '$lib/components/ui/select/index.js';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { resolve } from '$app/paths';
+	import BackButton from '#lib/components/ui/back-button.svelte';
 	import { enhance } from '$app/forms';
 	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 
 	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
 		$props();
 
+	// svelte-ignore state_referenced_locally
 	const currentUser = data.staffUser;
 
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
+	// svelte-ignore state_referenced_locally
 	let editName = $state(data.staff.name ?? '');
+	// svelte-ignore state_referenced_locally
 	let editRole = $state(data.staff.role ?? '');
+	// svelte-ignore state_referenced_locally
 	let editGroup = $state(data.staff.group ?? '');
 
 	let clientError = $state<string | null>(null);
@@ -73,16 +78,10 @@
 </svelte:head>
 
 <div class="w-full space-y-6 text-left">
-	<!-- Back to [something] link -->
-	{#if navHistory.previous}
-		<Button
-			variant="link"
-			class="px-2 text-sm text-muted-foreground hover:underline"
-			onclick={() => navHistory.goBack()}
-		>
-			&larr; Back to {navHistory.previous.title}
-		</Button>
-	{/if}
+	<BackButton
+		defaultTitle="Staff"
+		defaultHref={resolve('/(protected)/[[demo=demo]]/staff', { demo: data.demo })}
+	/>
 
 	<div class="container mx-auto space-y-6 p-6">
 		<div class="grid grid-cols-1 gap-3 md:grid-cols-5">

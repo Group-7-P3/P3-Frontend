@@ -85,7 +85,7 @@
 				<span class="sr-only">Close</span>
 			</Button>
 			<DialogHeader>
-				<DialogTitle class="text-center text-2xl">Create a new product group</DialogTitle>
+				<DialogTitle class="text-center text-2xl">Create New Product Group</DialogTitle>
 			</DialogHeader>
 
 			<AlertDialog.Root bind:open={dialogOpen}>
@@ -153,7 +153,7 @@
 
 					<!------ Sumbit ------>
 					{#if role === 'owner'}
-						<Button type="submit">Create a new product group</Button>
+						<Button type="submit">Create New Product Group</Button>
 					{/if}
 				</Field.Group>
 			</Field.Set>

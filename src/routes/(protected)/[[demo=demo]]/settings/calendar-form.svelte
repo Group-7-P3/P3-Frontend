@@ -40,7 +40,7 @@
 <Card.Root class="basis-10/12 px-6">
 	<form method="POST" action="?/saveCalendar" use:enhance={handleCalendarSubmit}>
 		<Field.Set>
-			<Field.Legend class="mb-4">Date and time format</Field.Legend>
+			<Field.Legend class="mb-4">Calendar Settings</Field.Legend>
 			<Field.Group class="grid grid-cols-[2fr_2fr_4fr] gap-x-4 gap-y-4">
 				<!-- Date format -->
 				<Field.Field>
@@ -97,7 +97,7 @@
 				</Field.Field>
 
 				<div class="col-span-3 mt-4 flex items-center gap-4">
-					<Button type="submit">Apply calendar settings</Button>
+					<Button type="submit">Save Settings</Button>
 
 					{#if calendarSaved}
 						<div class=" text-green-600">Your changes have been applied</div>

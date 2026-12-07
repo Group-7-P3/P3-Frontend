@@ -2,6 +2,7 @@ import * as schema from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const [product] = await locals.db
@@ -26,13 +27,12 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		throw error(404, 'The product was not found');
 	}
 
-
-
 	return { product, subscriptions };
 };
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
+		if (!locals.user) return;
 		const formData = await request.formData();
 		const status = formData.get('status') as 'active' | 'inactive' | 'archived';
 		const targetScope = formData.get('targetScope') as string;
@@ -43,7 +43,7 @@ export const actions: Actions = {
 			.set({ status })
 			.where(eq(schema.product.serialNumber, Number(params.serialNumber)));
 
-		if (targetScope && targetScope !== 'all' && newLicenseKey && newLicenseKey !== targetScope) {
+		if (targetScope && targetScope !== 'all' && newLicenseKey && newLicenseKey !== targetScope)
 			await locals.db
 				.update(schema.subscriptionToProduct)
 				.set({ licenseKey: Number(newLicenseKey) })
@@ -53,7 +53,8 @@ export const actions: Actions = {
 						eq(schema.subscriptionToProduct.licenseKey, Number(targetScope))
 					)
 				);
-		}
+
+		await createLog(locals.db, locals.user.id, locals.user.group, 'update_product');
 
 		return { success: true };
 	}
