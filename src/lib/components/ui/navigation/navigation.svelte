@@ -20,6 +20,13 @@
 	const base = $derived(page.data.base ?? '');
 	const session = authClient.useSession();
 	const sidebar = Sidebar.useSidebar();
+	const isActive = (path: string) => {
+		const target = path ? `${base}${path}` : base || '/';
+		return (
+			page.url.pathname === target ||
+			(path !== '' && page.url.pathname.startsWith(`${target}/`))
+		);
+	};
 </script>
 
 <Sidebar.Root collapsible="icon">
@@ -33,7 +40,7 @@
 						<Tooltip.Trigger>
 							{#snippet child({ props: tooltipProps })}
 								<div {...tooltipProps}>
-									<Sidebar.MenuButton isActive={page.url.pathname === '/'}>
+									<Sidebar.MenuButton isActive={isActive('')}>
 										{#snippet child({ props })}
 											<a href={resolve(base)} {...props}>
 												<House />
@@ -56,7 +63,7 @@
 						<Tooltip.Trigger>
 							{#snippet child({ props: tooltipProps })}
 								<div {...tooltipProps}>
-									<Sidebar.MenuButton isActive={page.url.pathname === '/users'}>
+									<Sidebar.MenuButton isActive={isActive('/users')}>
 										{#snippet child({ props })}
 											<a href={resolve(`${base}/users`)} {...props}>
 												<Users />
@@ -79,7 +86,7 @@
 						<Tooltip.Trigger>
 							{#snippet child({ props: tooltipProps })}
 								<div {...tooltipProps}>
-									<Sidebar.MenuButton isActive={page.url.pathname === '/subscriptions'}>
+									<Sidebar.MenuButton isActive={isActive('/subscriptions')}>
 										{#snippet child({ props })}
 											<a href={resolve(`${base}/subscriptions`)} {...props}>
 												<CreditCard />
@@ -102,7 +109,7 @@
 						<Tooltip.Trigger>
 							{#snippet child({ props: tooltipProps })}
 								<div {...tooltipProps}>
-									<Sidebar.MenuButton isActive={page.url.pathname === '/products'}>
+									<Sidebar.MenuButton isActive={isActive('/products')}>
 										{#snippet child({ props })}
 											<a href={resolve(`${base}/products`)} {...props}>
 												<Package />
@@ -126,7 +133,7 @@
 							<Tooltip.Trigger>
 								{#snippet child({ props: tooltipProps })}
 									<div {...tooltipProps}>
-										<Sidebar.MenuButton isActive={page.url.pathname === '/staff'}>
+										<Sidebar.MenuButton isActive={isActive('/staff')}>
 											{#snippet child({ props })}
 												<a href={resolve(`${base}/staff`)} {...props}>
 													<ShieldUser />
@@ -149,7 +156,7 @@
 							<Tooltip.Trigger>
 								{#snippet child({ props: tooltipProps })}
 									<div {...tooltipProps}>
-										<Sidebar.MenuButton isActive={page.url.pathname === '/logs'}>
+										<Sidebar.MenuButton isActive={isActive('/logs')}>
 											{#snippet child({ props })}
 												<a href={resolve(`${base}/logs`)} {...props}>
 													<ScrollText />
@@ -172,7 +179,7 @@
 							<Tooltip.Trigger>
 								{#snippet child({ props: tooltipProps })}
 									<div {...tooltipProps}>
-										<Sidebar.MenuButton isActive={page.url.pathname === '/invoicing'}>
+										<Sidebar.MenuButton isActive={isActive('/invoicing')}>
 											{#snippet child({ props })}
 												<a href={resolve(`${base}/invoicing`)} {...props}>
 													<Banknote />
@@ -197,7 +204,7 @@
 							<Tooltip.Trigger>
 								{#snippet child({ props: tooltipProps })}
 									<div {...tooltipProps}>
-										<Sidebar.MenuButton isActive={page.url.pathname === '/database'}>
+										<Sidebar.MenuButton isActive={isActive('/database')}>
 											{#snippet child({ props })}
 												<a href={resolve(`${base}/database`)} {...props}>
 													<Database />

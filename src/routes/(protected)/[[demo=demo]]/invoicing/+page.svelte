@@ -101,6 +101,17 @@
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
 		{ key: 'expiresAt', label: 'Expires At', type: 'date-range' },
 		{
+			key: 'status',
+			label: 'Status',
+			type: 'select',
+			options: [
+				{ value: 'none', label: 'None' },
+				{ value: 'sent', label: 'Sent' },
+				{ value: 'paid', label: 'Paid' },
+				{ value: 'archived', label: 'Archived' }
+			]
+		},
+		{
 			key: 'type',
 			label: 'Type',
 			type: 'select',

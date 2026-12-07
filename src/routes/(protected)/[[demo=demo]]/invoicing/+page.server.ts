@@ -26,12 +26,23 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		| 'licenseKey'
 		| 'customerId'
 		| 'type'
+		| 'status'
 		| 'devices'
 		| 'createdAt'
 		| 'updatedAt'
 		| 'expiresAt'
 		| 'managedBy';
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
+
+	const latestInvoice = locals.db
+		.selectDistinctOn([schema.invoice.licenseKey], {
+			licenseKey: schema.invoice.licenseKey,
+			status: schema.invoice.status,
+			createdAt: schema.invoice.createdAt
+		})
+		.from(schema.invoice)
+		.orderBy(schema.invoice.licenseKey, desc(schema.invoice.createdAt), desc(schema.invoice.id))
+		.as('latest_invoice');
 
 	const conditions = [];
 	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
@@ -65,7 +76,17 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
 
-	if (!showArchived) conditions.push(eq(schema.subscription.archived, false));
+	const statusFilter = params.get('status');
+	if (statusFilter === 'archived') {
+		conditions.push(eq(schema.subscription.archived, true));
+	} else if (statusFilter === 'none' || statusFilter === 'sent' || statusFilter === 'paid') {
+		conditions.push(
+			eq(schema.subscription.archived, false),
+			eq(latestInvoice.status, statusFilter)
+		);
+	} else if (!showArchived) {
+		conditions.push(eq(schema.subscription.archived, false));
+	}
 
 	for (const [column, key] of [
 		[schema.subscription.createdAt, 'createdAt'],
@@ -86,12 +107,18 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   WHERE ${schema.subscriptionToProduct.licenseKey} = ${schema.subscription.licenseKey}
 )`;
 
+	const statusSort = sql<string>`CASE
+		WHEN ${schema.subscription.archived} THEN 'Archived'
+		ELSE initcap(${latestInvoice.status}::text)
+	END`;
+
 	const sortColumn =
 		(
 			{
 				licenseKey: schema.subscription.licenseKey,
 				customerId: schema.subscription.customerId,
 				type: schema.subscription.type,
+				status: statusSort,
 				devices: devicesCount, // new
 				createdAt: schema.subscription.createdAt,
 				updatedAt: schema.subscription.updatedAt,
@@ -101,16 +128,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		)[sort] ?? schema.subscription.licenseKey;
 
 	const orderBy = direction === 'desc' ? desc(sortColumn) : asc(sortColumn);
-
-	const latestInvoice = locals.db
-		.selectDistinctOn([schema.invoice.licenseKey], {
-			licenseKey: schema.invoice.licenseKey,
-			status: schema.invoice.status,
-			createdAt: schema.invoice.createdAt
-		})
-		.from(schema.invoice)
-		.orderBy(schema.invoice.licenseKey, desc(schema.invoice.createdAt), desc(schema.invoice.id))
-		.as('latest_invoice');
 
 	const subscriptions = await locals.db
 		.select({
@@ -132,6 +149,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.select({ total: count() })
 		.from(schema.subscription)
 		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+		.innerJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
 		.where(where);
 
 	return {

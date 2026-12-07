@@ -47,7 +47,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
 
-	if (!showArchived) conditions.push(eq(schema.user.archived, false));
+	const statusFilter = params.get('status');
+	if (statusFilter === 'archived') {
+		conditions.push(eq(schema.user.archived, true));
+	} else if (statusFilter === 'active') {
+		conditions.push(eq(schema.user.archived, false));
+	} else if (!showArchived) {
+		conditions.push(eq(schema.user.archived, false));
+	}
 
 	for (const [column, key] of [
 		[schema.user.createdAt, 'createdAt'],
@@ -65,12 +72,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		(
 			{
 				userId: schema.user.id,
+				status: sql<string>`CASE WHEN ${schema.user.archived} THEN 'Archived' ELSE 'Active' END`,
 				managedBy: schema.user.managedBy,
 				createdAt: schema.user.createdAt,
 				updatedAt: schema.user.updatedAt,
 				subscriptions: subscriptionCount
 			} as const
-		)[sort as 'userId' | 'managedBy' | 'createdAt' | 'updatedAt' | 'subscriptions'] ??
+		)[sort as 'userId' | 'status' | 'managedBy' | 'createdAt' | 'updatedAt' | 'subscriptions'] ??
 		schema.user.id;
 
 	const orderBy = direction === 'desc' ? desc(sortColumn) : asc(sortColumn);

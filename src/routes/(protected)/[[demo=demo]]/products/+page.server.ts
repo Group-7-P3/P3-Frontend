@@ -57,16 +57,23 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const productTypes = await locals.db.select().from(schema.productType);
 
 	// Static filters
-	const status = schema.product.status.enumValues.find((s) => s === params.get('status'));
-	if (status) conditions.push(eq(schema.product.status, status));
+	const statusFilter = params.get('status');
+	if (statusFilter === 'archived') {
+		conditions.push(eq(schema.product.archived, true));
+	} else if (statusFilter === 'active' || statusFilter === 'inactive') {
+		conditions.push(
+			eq(schema.product.archived, false),
+			eq(schema.product.status, statusFilter)
+		);
+	} else if (!showArchived) {
+		conditions.push(eq(schema.product.archived, false));
+	}
 
 	const managedBy = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedBy) conditions.push(eq(schema.user.managedBy, managedBy.name));
 
 	const productType = productTypes.find((pt) => pt.type === params.get('type'));
 	if (productType) conditions.push(eq(schema.productType.type, productType.type));
-
-	if (!showArchived) conditions.push(eq(schema.product.archived, false));
 
 	for (const [column, key] of [
 		[schema.product.createdAt, 'createdAt'],
@@ -80,11 +87,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const where = conditions.length ? and(...conditions) : undefined;
 
+	const statusSort = sql<string>`CASE
+		WHEN ${schema.product.archived} THEN 'Archived'
+		ELSE initcap(${schema.product.status}::text)
+	END`;
+
 	const sortColumn =
 		(
 			{
 				serialNumber: schema.product.serialNumber,
-				status: schema.product.status,
+				status: statusSort,
 				type: schema.productType.type,
 				createdAt: schema.product.createdAt,
 				updatedAt: schema.product.updatedAt,
@@ -105,7 +117,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			.selectDistinct({
 				...getTableColumns(schema.product),
 				managedBy: schema.user.managedBy,
-				type: schema.productType.type
+				type: schema.productType.type,
+				statusSort
 			})
 			.from(schema.product)
 			.innerJoin(

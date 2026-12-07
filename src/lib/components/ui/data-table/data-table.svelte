@@ -296,7 +296,11 @@
 											onValueChange={(v) => (draft[f.key] = v)}
 										>
 											<Select.Trigger class="w-full max-w-48">
-												<Select.Value placeholder={`Select a ${f.label.toLowerCase()}`} />
+												<Select.Value
+													placeholder={`Select ${
+														/^[aeiou]/i.test(f.label.trim()) ? 'an' : 'a'
+													} ${f.label.toLowerCase()}`}
+												/>
 											</Select.Trigger>
 											<Select.Content>
 												<Select.Group>
