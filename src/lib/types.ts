@@ -43,6 +43,6 @@ export const severityByType: Record<LogType, LogSeverity> = {
 	ran_query: 'major',
 	create_product_group: 'critical'
 };
-export const productStatusTypes = ['inactive', 'active', 'archived'] as const;
+export const productStatusTypes = ['inactive', 'active'] as const;
 export const subscriptionTypes = ['home', 'home+', 'pro', 'pro+'] as const;
 export const invoiceStatusTypes = ['none', 'sent', 'paid'] as const;

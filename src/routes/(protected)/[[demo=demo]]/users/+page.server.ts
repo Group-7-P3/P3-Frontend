@@ -13,6 +13,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const pageSize = Math.max(1, Number(url.searchParams.get('size')) || 10);
 	const filter = url.searchParams.get('filter') ?? '';
 	const sortParam = url.searchParams.get('sort');
+	const showArchived = url.searchParams.get('showArchived') === 'true';
 	const sort = sortParam && sortParam !== 'none' ? sortParam : '';
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
 
@@ -45,6 +46,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	// Static filters
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
+
+	if (!showArchived) conditions.push(eq(schema.user.archived, false));
 
 	for (const [column, key] of [
 		[schema.user.createdAt, 'createdAt'],

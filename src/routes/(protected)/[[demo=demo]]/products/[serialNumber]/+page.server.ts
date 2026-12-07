@@ -34,7 +34,7 @@ export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
 		if (!locals.user) return;
 		const formData = await request.formData();
-		const status = formData.get('status') as 'active' | 'inactive' | 'archived';
+		const status = formData.get('status') as 'active' | 'inactive';
 		const targetScope = formData.get('targetScope') as string;
 		const newLicenseKey = formData.get('newLicenseKey') as string | null;
 

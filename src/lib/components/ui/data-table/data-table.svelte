@@ -17,7 +17,15 @@
 	import Button, { buttonVariants } from '../button/button.svelte';
 	import { cn } from 'cn';
 	import { Input } from '../input/index.js';
-	import { ChevronDown, Copy, Plus, Funnel, ChevronRight, ChevronLeft } from '@lucide/svelte';
+	import {
+		ChevronDown,
+		Copy,
+		Plus,
+		Funnel,
+		ChevronRight,
+		ChevronLeft,
+		Archive
+	} from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { navigating, page as currentPage } from '$app/state';
@@ -36,6 +44,7 @@
 		PaginatedBase,
 		PaginatedRoute
 	} from './data-table-types.js';
+	import Toggle from '../toggle/toggle.svelte';
 
 	type DataTableProps<TData extends RowData> = {
 		title?: string;
@@ -54,6 +63,7 @@
 		filters?: DataTableFilterType[];
 		actions?: DataTableActionType[];
 		addLabel?: string;
+		showArchivedCheckbox?: boolean;
 	};
 
 	let {
@@ -72,7 +82,8 @@
 		route,
 		filters,
 		actions,
-		addLabel = 'Add new'
+		addLabel = 'Add new',
+		showArchivedCheckbox = false
 	}: DataTableProps<TData> = $props();
 	let isMounted = $derived(true);
 	let filtersOpen = $state(false);
@@ -316,9 +327,6 @@
 					</Dialog.Content>
 				</Dialog.Root>
 			{/if}
-			{#if onAddClick}
-				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
-			{/if}
 		</div>
 		<div class="flex items-center gap-2">
 			<Select.Root
@@ -360,6 +368,23 @@
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 		</div>
+	</div>
+	<div class="flex items-center gap-2">
+		{#if showArchivedCheckbox}
+			<Toggle
+				id="show-archived-checkbox"
+				name="show-archived-checkbox"
+				variant="outline"
+				pressed={currentPage.url.searchParams.get('showArchived') === 'true'}
+				onPressedChange={(pressed) => updateQuery({ showArchived: pressed ? 'true' : '' })}
+			>
+				<Archive class="group-aria-pressed/toggle:fill-foreground/40" />
+				Show Archived
+			</Toggle>
+		{/if}
+		{#if onAddClick}
+			<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
+		{/if}
 	</div>
 	<div class="relative overflow-hidden rounded-md border" aria-busy={showLoading}>
 		{#if showLoading}

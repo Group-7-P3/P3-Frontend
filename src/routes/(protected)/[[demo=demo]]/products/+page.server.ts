@@ -27,6 +27,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const pageSize = Math.max(1, Number(params.get('size')) || 10);
 	const filter = params.get('filter') ?? '';
 	const sortParam = params.get('sort');
+	const showArchived = url.searchParams.get('showArchived') === 'true';
 	const sort = sortParam && sortParam !== 'none' ? sortParam : '';
 	const direction: 'asc' | 'desc' = params.get('direction') === 'desc' ? 'desc' : 'asc';
 
@@ -64,6 +65,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const productType = productTypes.find((pt) => pt.type === params.get('type'));
 	if (productType) conditions.push(eq(schema.productType.type, productType.type));
+
+	if (!showArchived) conditions.push(eq(schema.product.archived, false));
 
 	for (const [column, key] of [
 		[schema.product.createdAt, 'createdAt'],

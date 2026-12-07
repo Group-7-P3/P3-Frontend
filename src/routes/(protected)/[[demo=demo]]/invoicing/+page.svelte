@@ -1,13 +1,58 @@
 <script lang="ts">
+	import { enhance } from '$app/forms';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 	import { Archive, HandCoins, Send } from '@lucide/svelte';
 	import type { PageData } from './$types';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
+	import { toast } from 'svelte-sonner';
 
 	let { data }: { data: PageData } = $props();
-	const columns = ['licenseKey', 'customerId', 'type', 'status', 'createdAt'];
+	const columns = ['licenseKey', 'customerId', 'type', 'status', 'createdAt', 'expiresAt'];
 	let isArchiveDialogOpen = $state(false);
+	let invoiceForm: HTMLFormElement;
+	let invoiceLicenseKey: HTMLInputElement;
+	let invoiceStatus: HTMLInputElement;
+	let archiveForm: HTMLFormElement;
+	let archiveLicenseKey: HTMLInputElement;
+
+	function getLicenseKey(row: unknown) {
+		if (
+			typeof row !== 'object' ||
+			row === null ||
+			!('licenseKey' in row) ||
+			typeof row.licenseKey !== 'number' ||
+			!Number.isSafeInteger(row.licenseKey) ||
+			row.licenseKey <= 0
+		) {
+			return undefined;
+		}
+
+		return row.licenseKey;
+	}
+
+	function createInvoice(row: unknown, status: 'sent' | 'paid') {
+		const licenseKey = getLicenseKey(row);
+		if (licenseKey === undefined) {
+			toast.error('Could not identify the subscription for this invoice.');
+			return;
+		}
+
+		invoiceLicenseKey.value = String(licenseKey);
+		invoiceStatus.value = status;
+		invoiceForm.requestSubmit();
+	}
+
+	function openArchiveDialog(row: unknown) {
+		const licenseKey = getLicenseKey(row);
+		if (licenseKey === undefined) {
+			toast.error('Could not identify the subscription to archive.');
+			return;
+		}
+
+		archiveLicenseKey.value = String(licenseKey);
+		isArchiveDialogOpen = true;
+	}
 
 	/*
 	 * formattedSubs changes data.subs to uppercase
@@ -36,6 +81,7 @@
 	direction={data.direction}
 	route="/(protected)/[[demo=demo]]/invoicing"
 	title="Subscriptions"
+	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
@@ -59,18 +105,92 @@
 		}
 	]}
 	actions={[
-		{ key: 'sent', label: 'Sent', onClick: () => {}, icon: Send },
-		{ key: 'paid', label: 'Paid', onClick: () => {}, icon: HandCoins },
+		{
+			key: 'sent',
+			label: 'Sent',
+			onClick: (row) => createInvoice(row, 'sent'),
+			icon: Send,
+			disabled: (row) =>
+				typeof row === 'object' &&
+				row !== null &&
+				'status' in row &&
+				typeof row.status === 'string' &&
+				['sent', 'paid'].includes(row.status.toLowerCase())
+		},
+		{
+			key: 'paid',
+			label: 'Paid',
+			onClick: (row) => createInvoice(row, 'paid'),
+			icon: HandCoins,
+			disabled: (row) =>
+				typeof row === 'object' &&
+				row !== null &&
+				'status' in row &&
+				typeof row.status === 'string' &&
+				row.status.toLowerCase() === 'paid'
+		},
 		{
 			key: 'archive',
 			label: 'Archive',
-			onClick: () => {
-				isArchiveDialogOpen = true;
-			},
+			onClick: openArchiveDialog,
 			icon: Archive
 		}
 	]}
 />
+
+<form
+	bind:this={invoiceForm}
+	method="POST"
+	action="?/createInvoice"
+	class="hidden"
+	use:enhance={() =>
+		async ({ result, update }) => {
+			await update();
+			if (result.type === 'success') {
+				const status = result.data?.status;
+				toast.success(
+					`Invoice created with status ${snakeToTitleCase(typeof status === 'string' ? status : '')}.`
+				);
+			} else if (result.type === 'failure') {
+				const message =
+					result.data &&
+					typeof result.data === 'object' &&
+					'message' in result.data &&
+					typeof result.data.message === 'string'
+						? result.data.message
+						: 'Could not create invoice.';
+				toast.error(message);
+			}
+		}}
+>
+	<input bind:this={invoiceLicenseKey} type="hidden" name="licenseKey" />
+	<input bind:this={invoiceStatus} type="hidden" name="status" />
+</form>
+
+<form
+	bind:this={archiveForm}
+	method="POST"
+	action="?/archiveSubscription"
+	class="hidden"
+	use:enhance={() =>
+		async ({ result, update }) => {
+			await update();
+			if (result.type === 'success') {
+				toast.success('Subscription archived.');
+			} else if (result.type === 'failure') {
+				const message =
+					result.data &&
+					typeof result.data === 'object' &&
+					'message' in result.data &&
+					typeof result.data.message === 'string'
+						? result.data.message
+						: 'Could not archive subscription.';
+				toast.error(message);
+			}
+		}}
+>
+	<input bind:this={archiveLicenseKey} type="hidden" name="licenseKey" />
+</form>
 
 <AlertDialog.Root open={isArchiveDialogOpen}>
 	<AlertDialog.Content>
@@ -91,6 +211,7 @@
 			<AlertDialog.Action
 				onclick={() => {
 					isArchiveDialogOpen = false;
+					archiveForm.requestSubmit();
 				}}
 			>
 				Continue

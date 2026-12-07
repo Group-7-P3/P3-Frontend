@@ -1,8 +1,16 @@
 import * as schema from '$lib/server/db/schema';
-import { error } from '@sveltejs/kit';
-import type { PageServerLoad } from './$types';
+import { error, fail } from '@sveltejs/kit';
+import type { Actions, PageServerLoad } from './$types';
 import { and, asc, count, desc, eq, getTableColumns, ilike, or, sql, gte, lte } from 'drizzle-orm';
 import { dayBound } from '#lib/utils.ts';
+
+function expiresWithinNextMonth() {
+	return sql`
+		${schema.subscription.expiresAt} >= ((CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Copenhagen')::date)
+		AND ${schema.subscription.expiresAt} <=
+			(((CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Copenhagen')::date) + INTERVAL '1 month')
+	`;
+}
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staff = locals.user;
@@ -13,13 +21,23 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const pageSize = Math.max(1, Number(url.searchParams.get('size')) || 10);
 	const filter = url.searchParams.get('filter') ?? '';
 	const sortParam = url.searchParams.get('sort');
-	const sort = sortParam && sortParam !== 'none' ? sortParam : '';
+	const showArchived = url.searchParams.get('showArchived') === 'true';
+	const sort = (sortParam && sortParam !== 'none' ? sortParam : '') as
+		| 'licenseKey'
+		| 'customerId'
+		| 'type'
+		| 'devices'
+		| 'createdAt'
+		| 'updatedAt'
+		| 'expiresAt'
+		| 'managedBy';
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
 
 	const conditions = [];
 	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
 
 	conditions.push(eq(schema.subscription.autoRenew, false));
+	conditions.push(expiresWithinNextMonth());
 
 	const groups = await locals.db.select().from(schema.group);
 
@@ -46,6 +64,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
+
+	if (!showArchived) conditions.push(eq(schema.subscription.archived, false));
 
 	for (const [column, key] of [
 		[schema.subscription.createdAt, 'createdAt'],
@@ -78,17 +98,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				expiresAt: schema.subscription.expiresAt,
 				managedBy: schema.user.managedBy
 			} as const
-		)[
-			sort as
-				| 'licenseKey'
-				| 'customerId'
-				| 'type'
-				| 'devices'
-				| 'createdAt'
-				| 'updatedAt'
-				| 'expiresAt'
-				| 'managedBy'
-		] ?? schema.subscription.licenseKey;
+		)[sort] ?? schema.subscription.licenseKey;
 
 	const orderBy = direction === 'desc' ? desc(sortColumn) : asc(sortColumn);
 
@@ -134,4 +144,104 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		direction,
 		groups
 	};
+};
+
+export const actions: Actions = {
+	createInvoice: async ({ request, locals }) => {
+		const staff = locals.user;
+		if (!locals.session || !staff) {
+			return fail(401, { message: 'You must be signed in to create invoices.' });
+		}
+		if (staff.role === 'supporter') {
+			return fail(403, { message: 'You do not have permission to create invoices.' });
+		}
+
+		const formData = await request.formData();
+		const rawLicenseKey = formData.get('licenseKey');
+		const rawStatus = formData.get('status');
+		if (
+			typeof rawLicenseKey !== 'string' ||
+			!/^[1-9]\d*$/.test(rawLicenseKey) ||
+			!Number.isSafeInteger(Number(rawLicenseKey))
+		) {
+			return fail(400, { message: 'Please provide a valid license key.' });
+		}
+		if (rawStatus !== 'sent' && rawStatus !== 'paid') {
+			return fail(400, { message: 'Please provide a valid invoice status.' });
+		}
+
+		const subscriptionConditions = [
+			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.autoRenew, false),
+			eq(schema.subscription.archived, false),
+			expiresWithinNextMonth()
+		];
+		if (staff.group !== 'INNOVAID') {
+			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
+		}
+
+		const [subscription] = await locals.db
+			.select({ licenseKey: schema.subscription.licenseKey })
+			.from(schema.subscription)
+			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.where(and(...subscriptionConditions))
+			.limit(1);
+
+		if (!subscription) {
+			return fail(404, { message: 'Subscription not found.' });
+		}
+
+		await locals.db
+			.insert(schema.invoice)
+			.values({ licenseKey: subscription.licenseKey, status: rawStatus });
+
+		return { success: true, status: rawStatus };
+	},
+	archiveSubscription: async ({ request, locals }) => {
+		const staff = locals.user;
+		if (!locals.session || !staff) {
+			return fail(401, { message: 'You must be signed in to archive subscriptions.' });
+		}
+		if (staff.role === 'supporter') {
+			return fail(403, { message: 'You do not have permission to archive subscriptions.' });
+		}
+
+		const formData = await request.formData();
+		const rawLicenseKey = formData.get('licenseKey');
+		if (
+			typeof rawLicenseKey !== 'string' ||
+			!/^[1-9]\d*$/.test(rawLicenseKey) ||
+			!Number.isSafeInteger(Number(rawLicenseKey))
+		) {
+			return fail(400, { message: 'Please provide a valid license key.' });
+		}
+
+		const subscriptionConditions = [
+			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.autoRenew, false),
+			eq(schema.subscription.archived, false),
+			expiresWithinNextMonth()
+		];
+		if (staff.group !== 'INNOVAID') {
+			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
+		}
+
+		const [subscription] = await locals.db
+			.select({ licenseKey: schema.subscription.licenseKey })
+			.from(schema.subscription)
+			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.where(and(...subscriptionConditions))
+			.limit(1);
+
+		if (!subscription) {
+			return fail(404, { message: 'Subscription not found.' });
+		}
+
+		await locals.db
+			.update(schema.subscription)
+			.set({ archived: true })
+			.where(eq(schema.subscription.licenseKey, subscription.licenseKey));
+
+		return { success: true };
+	}
 };

@@ -41,6 +41,7 @@ async function main() {
 
 	// Clear existing data (in reverse order of dependencies)
 	console.log('🧹 Cleaning existing data...');
+	await db.delete(schema.invoice);
 	await db.delete(schema.log);
 	await db.delete(schema.activity);
 	await db.delete(schema.subscriptionToProduct);
@@ -91,7 +92,8 @@ async function main() {
 
 		return {
 			serialNumber,
-			status: faker.helpers.arrayElement(['inactive', 'active', 'archived'] as const),
+			status: faker.helpers.arrayElement(['inactive', 'active'] as const),
+			archived: faker.datatype.boolean(1 / 3),
 			createdAt: randomCopenhagenPast(),
 			updatedAt: randomCopenhagenPast()
 		};
@@ -104,6 +106,7 @@ async function main() {
 	console.log('👤 Inserting dummy users...');
 	const dummyUsers = Array.from({ length: 100 }).map(() => ({
 		managedBy: faker.helpers.arrayElement(['INNOVAID', 'Italy', 'Norway'] as const),
+		archived: faker.datatype.boolean(1 / 3),
 		createdAt: randomCopenhagenPast(),
 		updatedAt: randomCopenhagenPast()
 	}));
@@ -131,7 +134,8 @@ async function main() {
 				createdAt: createdAt,
 				updatedAt: createdAt,
 				expiresAt: finalExpiresAt.toISOString(),
-				autoRenew: faker.datatype.boolean(0.8)
+				autoRenew: faker.datatype.boolean(0.8),
+				archived: faker.datatype.boolean(1 / 3)
 			};
 		});
 	});

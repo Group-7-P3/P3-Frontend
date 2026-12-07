@@ -27,7 +27,10 @@
 		<DropdownMenu.Group>
 			<DropdownMenu.Label>Actions</DropdownMenu.Label>
 			{#each actions as action (action.key)}
-				<DropdownMenu.Item onclick={() => action.onClick(row)}>
+				<DropdownMenu.Item
+					onclick={() => action.onClick?.(row)}
+					disabled={action.disabled?.(row) ?? false}
+				>
 					{@const Icon = action.icon}
 					<Icon />{action.label}
 				</DropdownMenu.Item>

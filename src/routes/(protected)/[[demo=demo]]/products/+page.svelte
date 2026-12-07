@@ -59,6 +59,7 @@
 	title="Products"
 	onAddClick={role === 'owner' ? () => (open = !open) : undefined}
 	addLabel="Create Product Type"
+	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },

@@ -21,7 +21,7 @@ async function reset() {
 		await sql`CREATE SCHEMA public;`;
 	} else {
 		console.log('🗑️ Resetting app data while preserving staff...');
-		await sql`TRUNCATE TABLE "log", "activity", "subscription_to_product", "subscription", "product", "user", "group", "product_type" RESTART IDENTITY CASCADE;`;
+		await sql`TRUNCATE TABLE "invoice", "log", "activity", "subscription_to_product", "subscription", "product", "user", "group", "product_type" RESTART IDENTITY CASCADE;`;
 	}
 	console.log('✅ Database reset successfully!');
 	await sql.end();
