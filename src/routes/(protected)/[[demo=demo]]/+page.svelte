@@ -311,7 +311,8 @@
 <!-- Statistic cards -->
 <div class="m-0 flex w-full max-w-7xl gap-6">
 	<StatCard
-		title={`New Users for ${data.staffGroup}`}
+		title="New Users"
+		description={`For ${data.staffGroup === 'INNOVAID' ? 'Everyone' : data.staffGroup}`}
 		href={resolve('/(protected)/[[demo=demo]]/users', { demo: data.demo })}
 		day={data.stats.users.day}
 		week={data.stats.users.week}
@@ -320,7 +321,8 @@
 		total={data.stats.users.total}
 	/>
 	<StatCard
-		title={`New Subscriptions for ${data.staffGroup}`}
+		title="New Subscriptions"
+		description={`For ${data.staffGroup === 'INNOVAID' ? 'Everyone' : data.staffGroup}`}
 		href={resolve('/(protected)/[[demo=demo]]/subscriptions', { demo: data.demo })}
 		day={data.stats.subscriptions.day}
 		week={data.stats.subscriptions.week}
@@ -329,7 +331,8 @@
 		total={data.stats.subscriptions.total}
 	/>
 	<StatCard
-		title={`New Products for ${data.staffGroup}`}
+		title="New Products"
+		description={`For ${data.staffGroup === 'INNOVAID' ? 'Everyone' : data.staffGroup}`}
 		href={resolve('/(protected)/[[demo=demo]]/products', { demo: data.demo })}
 		day={data.stats.products.day}
 		week={data.stats.products.week}

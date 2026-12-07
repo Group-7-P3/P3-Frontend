@@ -1,3 +1,4 @@
+import { browser } from '$app/env';
 import { goto } from '$app/navigation';
 import { resolve } from '$app/paths';
 
@@ -5,6 +6,8 @@ export interface HistoryEntry {
 	title: string;
 	url: string;
 }
+
+const STORAGE_KEY = 'nav-history';
 
 class NavigationHistory {
 	stack = $state<HistoryEntry[]>([]);
@@ -14,6 +17,30 @@ class NavigationHistory {
 		return this.stack.at(-1);
 	}
 
+	restore() {
+		if (!browser) return;
+		try {
+			const raw = sessionStorage.getItem(STORAGE_KEY);
+			if (raw) this.stack = JSON.parse(raw);
+		} catch {
+			// corrupted or unavailable storage: start fresh
+		}
+	}
+
+	private save() {
+		if (!browser) return;
+		try {
+			sessionStorage.setItem(STORAGE_KEY, JSON.stringify(this.stack));
+		} catch {
+			// storage full or blocked: ignore
+		}
+	}
+
+	truncate(count: number) {
+		this.stack.splice(count);
+		this.save();
+	}
+
 	async goBack() {
 		const target = this.previous;
 		if (!target) return;
@@ -21,7 +48,7 @@ class NavigationHistory {
 		this.isGoingBack = true;
 		try {
 			await goto(resolve(target.url));
-		} catch {
+		} finally {
 			this.isGoingBack = false;
 		}
 	}
@@ -29,11 +56,14 @@ class NavigationHistory {
 	push(entry: HistoryEntry) {
 		if (this.previous?.url !== entry.url) {
 			this.stack.push(entry);
+			this.save();
 		}
 	}
 
 	pop(): HistoryEntry | undefined {
-		return this.stack.pop();
+		const entry = this.stack.pop();
+		this.save();
+		return entry;
 	}
 }
 

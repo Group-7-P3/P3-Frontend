@@ -16,6 +16,7 @@ import {
 } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import { dayBound } from '#lib/utils.ts';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staff = locals.user;
@@ -193,6 +194,13 @@ export const actions: Actions = {
 				id,
 				type
 			});
+			await createLog(
+				locals.db,
+				locals.user.id,
+				locals.user.group,
+				'create_product_group',
+				`ID: ${id}`
+			);
 			return { success: true };
 		} catch (err) {
 			console.error('Failed to create product type:', err);

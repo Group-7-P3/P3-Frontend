@@ -3,13 +3,13 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { dayBound, stringCheck, stringCheckTrim } from '#lib/utils.ts';
 import { fail } from '@sveltejs/kit';
-
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'node:crypto';
 import { staff, account } from '$lib/server/db/auth.schema.ts';
 import { groupRules } from '#lib/utils.ts';
 import { and, asc, count, desc, eq, ilike, inArray, ne, or, gte, lte } from 'drizzle-orm';
 import { roles, type Role } from '#lib/types.ts';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staffUser = locals.user;
@@ -123,7 +123,7 @@ export const actions = {
 	createStaff: async ({ locals, request }) => {
 		type UserCreationErrorCode = 'mail' | 'drizzle' | 'auth';
 
-		class UserCreationError extends Error {
+		class StaffCreationError extends Error {
 			code: UserCreationErrorCode;
 
 			constructor(code: UserCreationErrorCode, message: string, cause?: unknown) {
@@ -133,33 +133,34 @@ export const actions = {
 			}
 		}
 
-		async function createUser(
+		async function createStaff(
 			email: string,
 			name: string,
 			role: Role,
 			group: string,
 			password: string
 		) {
-			// Checks if the email already has a user
-			let existingUser;
+			if (!locals.user) throw new StaffCreationError('auth', `Could not authenticate user.`, error);
+
+			// Checks if the email already has a staff
+			let existingStaff;
 			try {
-				existingUser = await locals.db.select().from(staff).where(eq(staff.email, email));
+				existingStaff = await locals.db.select().from(staff).where(eq(staff.email, email));
 			} catch (error) {
-				throw new UserCreationError('drizzle', `Could not check if user exists.`, error);
+				throw new StaffCreationError('drizzle', `Could not check if staff exists.`, error);
 			}
 
-			if (existingUser.length > 0) {
-				throw new UserCreationError('mail', `User with email ${email} already exists.`);
-			}
+			if (existingStaff.length > 0)
+				throw new StaffCreationError('mail', `Staff with email ${email} already exists.`);
 
 			let hashedPassword;
 			try {
 				hashedPassword = await hashPassword(password);
 			} catch (error) {
-				throw new UserCreationError('auth', 'Could not hash password.', error);
+				throw new StaffCreationError('auth', 'Could not hash password.', error);
 			}
 
-			const userId = randomUUID();
+			const staffId = randomUUID();
 
 			// Writes to the db, wrapped to ensure both actions succeed or fail together
 			// Runs transaction through tx package, if either fails, dbd.transaction fails
@@ -167,7 +168,7 @@ export const actions = {
 			try {
 				await locals.db.transaction(async (tx) => {
 					await tx.insert(staff).values({
-						id: userId,
+						id: staffId,
 						name,
 						email,
 						emailVerified: true,
@@ -177,30 +178,37 @@ export const actions = {
 
 					await tx.insert(account).values({
 						id: randomUUID(),
-						userId,
-						accountId: userId, // Must match userId for Better Auth credential login
+						userId: staffId,
+						accountId: staffId, // Must match userId for Better Auth credential login
 						providerId: 'credential',
 						password: hashedPassword,
 						createdAt: new Date(),
 						updatedAt: new Date()
 					});
 				});
+
+				await createLog(
+					locals.db,
+					locals.user.id,
+					locals.user.group,
+					'create_staff',
+					`ID: ${staffId}`
+				);
 			} catch (error) {
-				throw new UserCreationError('drizzle', `Could not save the new user.`, error);
+				throw new StaffCreationError('drizzle', `Could not save the new user.`, error);
 			}
 		}
 
-		if (!locals.user) {
+		if (!locals.user)
 			return fail(401, {
 				errors: { general: 'You must be signed in to create a new staff member.' }
 			});
-		}
 
-		if (locals.user.role !== 'owner' && locals.user.role !== 'admin') {
+		if (locals.user.role !== 'owner' && locals.user.role !== 'admin')
 			return fail(403, {
 				errors: { general: 'You do not have permission to create a new staff member.' }
 			});
-		}
+
 		const data = await request.formData();
 		const errors: Record<string, string> = {};
 
@@ -216,52 +224,35 @@ export const actions = {
 		console.log(group);
 
 		// Name checks
-		if (name === null) {
-			errors.name = 'Name is required.';
-		} else if (name.length < 2) {
-			errors.name = 'Name must be at least 2 characters.';
-		} else if (name.length > 100) {
-			errors.name = 'Name can be at most 100 characters.';
-		} else if (!/^[\p{L}\s'.-]+$/u.test(name)) {
+		if (name === null) errors.name = 'Name is required.';
+		else if (name.length < 2) errors.name = 'Name must be at least 2 characters.';
+		else if (name.length > 100) errors.name = 'Name can be at most 100 characters.';
+		else if (!/^[\p{L}\s'.-]+$/u.test(name))
 			errors.name = 'Name can only contain letters, spaces, apostrophes, dots and dashes.';
-		}
 
 		// Email checks
-		if (email === null) {
-			errors.email = 'Email is required.';
-		} else if (email.length > 254) {
-			errors.email = 'Email is too long.';
-		} else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+		if (email === null) errors.email = 'Email is required.';
+		else if (email.length > 254) errors.email = 'Email is too long.';
+		else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
 			errors.email = 'Please enter a valid email address.';
-		}
 
 		// Group check
-		if (locals.user.role === 'admin') {
-			group = locals.user.group;
-		} else if (group === null) {
-			errors.group = 'Group is required';
-		} else if (group.length > 60) {
-			errors.group = 'Group can at most be 60 characters';
-		}
+		if (locals.user.role === 'admin') group = locals.user.group;
+		else if (group === null) errors.group = 'Group is required';
+		else if (group.length > 60) errors.group = 'Group can at most be 60 characters';
 
 		// Password checks, contains same rules as the password rules in the settings page
-		if (password === null || repeatPassword === null) {
+		if (password === null || repeatPassword === null)
 			errors.password = 'Password and repeat password are required.';
-		} else if (password !== repeatPassword) {
-			errors.password = 'Passwords do not match.';
-		} else if (password.length < 8) {
-			errors.password = 'Password must be at least 8 characters long.';
-		} else if (password.length > 100) {
+		else if (password !== repeatPassword) errors.password = 'Passwords do not match.';
+		else if (password.length < 8) errors.password = 'Password must be at least 8 characters long.';
+		else if (password.length > 100)
 			errors.password = 'Password can be at most 100 characters long.';
-		} else if (groupRules.filter((r) => r.test(password)).length < 3) {
+		else if (groupRules.filter((r) => r.test(password)).length < 3)
 			errors.password = 'Password needs to fulfill 3 of the 4 rules';
-		}
 
-		if (locals.user.role === 'owner' && newStaffRole === 'admin') {
-			role = 'admin';
-		} else {
-			role = 'supporter';
-		}
+		if (locals.user.role === 'owner' && newStaffRole === 'admin') role = 'admin';
+		else role = 'supporter';
 
 		if (
 			Object.keys(errors).length > 0 ||
@@ -269,18 +260,15 @@ export const actions = {
 			email === null ||
 			group === null ||
 			password === null
-		) {
+		)
 			return fail(400, { errors });
-		}
 
 		try {
-			await createUser(email, name, role, group, password);
+			await createStaff(email, name, role, group, password);
 		} catch (error) {
-			if (error instanceof UserCreationError) {
-				if (error.code === 'mail') {
-					errors.email = `User with ${email} already exists`;
-					return fail(400, { errors });
-				}
+			if (error instanceof StaffCreationError && error.code === 'mail') {
+				errors.email = `User with ${email} already exists`;
+				return fail(400, { errors });
 			}
 			errors.general = 'Could not create user';
 			return fail(500, { errors });

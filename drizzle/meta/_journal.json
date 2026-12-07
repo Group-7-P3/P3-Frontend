@@ -15,6 +15,41 @@
       "when": 1796214310679,
       "tag": "0001_staff_group_fk",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796289461113,
+      "tag": "0002_create_product_group",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796295261867,
+      "tag": "0003_additional_subscription_attributes",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796295465933,
+      "tag": "0004_renamed_external_reference",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796297205127,
+      "tag": "0005_fixed_auto_renew",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796300092480,
+      "tag": "0006_fixed_several_mistakes",
+      "breakpoints": true
     }
   ]
 }

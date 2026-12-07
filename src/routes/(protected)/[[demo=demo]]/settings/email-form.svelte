@@ -207,7 +207,7 @@
 							''}
 					</div>
 				{/if}
-				<Button type="submit" class="w-full">Apply new email</Button>
+				<Button type="submit" class="w-full">Apply Email</Button>
 			</Field.Group>
 		</Field.Set>
 	</form>

@@ -1141,7 +1141,7 @@ ORDER BY s.expires_at ASC;`;
 								></span>
 								Running...
 							{:else}
-								<Play size={14} /> Run query
+								<Play size={14} /> Run Query
 							{/if}
 						</Button>
 					</div>

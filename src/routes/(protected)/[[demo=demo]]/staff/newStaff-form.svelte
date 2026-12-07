@@ -230,7 +230,7 @@
 		</Button>
 
 		<DialogHeader>
-			<DialogTitle class="text-center text-2xl">Create a new staff member</DialogTitle>
+			<DialogTitle class="text-center text-2xl">Create New Staff Member</DialogTitle>
 		</DialogHeader>
 		<Field.Group>
 			<Field.Set>
@@ -399,7 +399,7 @@
 										{#if successMessage}
 											<p class="text-center text-green-500">{successMessage}</p>
 										{/if}
-										<Button type="submit" class="w-full">Create staff account</Button>
+										<Button type="submit" class="w-full">Create Staff Account</Button>
 									</Field.Group>
 									<!-- Password rules -->
 									<Field.Group class="basis-1/3">
