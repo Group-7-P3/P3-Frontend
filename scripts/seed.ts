@@ -41,7 +41,6 @@ async function main() {
 
 	// Clear existing data (in reverse order of dependencies)
 	console.log('🧹 Cleaning existing data...');
-	await db.delete(schema.invoice);
 	await db.delete(schema.log);
 	await db.delete(schema.activity);
 	await db.delete(schema.subscriptionToProduct);
