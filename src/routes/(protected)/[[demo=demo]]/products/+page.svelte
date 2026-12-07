@@ -26,7 +26,7 @@
 	const formattedProducts: ProductRow[] = $derived(
 		data.products.map((p) => ({
 			...p,
-			status: snakeToTitleCase(p.status),
+			status: p.archived ? 'Archived' : snakeToTitleCase(p.status),
 			type: p.type ? snakeToTitleCase(p.type) : null
 		}))
 	);

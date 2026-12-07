@@ -27,4 +27,5 @@ export type DataTableActionType = {
 	onClick: (row: RowData) => void;
 	icon?: LucideIcon;
 	disabled?: (row: RowData) => boolean;
+	hide?: (row: RowData) => boolean;
 };

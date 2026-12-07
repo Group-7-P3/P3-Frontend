@@ -243,5 +243,52 @@ export const actions: Actions = {
 			.where(eq(schema.subscription.licenseKey, subscription.licenseKey));
 
 		return { success: true };
+	},
+	unarchiveSubscription: async ({ request, locals }) => {
+		const staff = locals.user;
+		if (!locals.session || !staff) {
+			return fail(401, { message: 'You must be signed in to unarchive subscriptions.' });
+		}
+		if (staff.role === 'supporter') {
+			return fail(403, { message: 'You do not have permission to unarchive subscriptions.' });
+		}
+
+		const formData = await request.formData();
+		const rawLicenseKey = formData.get('licenseKey');
+		if (
+			typeof rawLicenseKey !== 'string' ||
+			!/^[1-9]\d*$/.test(rawLicenseKey) ||
+			!Number.isSafeInteger(Number(rawLicenseKey))
+		) {
+			return fail(400, { message: 'Please provide a valid license key.' });
+		}
+
+		const subscriptionConditions = [
+			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.autoRenew, false),
+			eq(schema.subscription.archived, true),
+			expiresWithinNextMonth()
+		];
+		if (staff.group !== 'INNOVAID') {
+			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
+		}
+
+		const [subscription] = await locals.db
+			.select({ licenseKey: schema.subscription.licenseKey })
+			.from(schema.subscription)
+			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.where(and(...subscriptionConditions))
+			.limit(1);
+
+		if (!subscription) {
+			return fail(404, { message: 'Subscription not found.' });
+		}
+
+		await locals.db
+			.update(schema.subscription)
+			.set({ archived: false })
+			.where(eq(schema.subscription.licenseKey, subscription.licenseKey));
+
+		return { success: true };
 	}
 };

@@ -2,7 +2,7 @@
 	import { enhance } from '$app/forms';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
-	import { Archive, HandCoins, Send } from '@lucide/svelte';
+	import { Archive, ArchiveX, HandCoins, Send } from '@lucide/svelte';
 	import type { PageData } from './$types';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import { toast } from 'svelte-sonner';
@@ -10,11 +10,14 @@
 	let { data }: { data: PageData } = $props();
 	const columns = ['licenseKey', 'customerId', 'type', 'status', 'createdAt', 'expiresAt'];
 	let isArchiveDialogOpen = $state(false);
+	let isUnarchiveDialogOpen = $state(false);
 	let invoiceForm: HTMLFormElement;
 	let invoiceLicenseKey: HTMLInputElement;
 	let invoiceStatus: HTMLInputElement;
 	let archiveForm: HTMLFormElement;
 	let archiveLicenseKey: HTMLInputElement;
+	let unarchiveForm: HTMLFormElement;
+	let unarchiveLicenseKey: HTMLInputElement;
 
 	function getLicenseKey(row: unknown) {
 		if (
@@ -54,6 +57,17 @@
 		isArchiveDialogOpen = true;
 	}
 
+	function openUnarchiveDialog(row: unknown) {
+		const licenseKey = getLicenseKey(row);
+		if (licenseKey === undefined) {
+			toast.error('Could not identify the subscription to archive.');
+			return;
+		}
+
+		unarchiveLicenseKey.value = String(licenseKey);
+		isUnarchiveDialogOpen = true;
+	}
+
 	/*
 	 * formattedSubs changes data.subs to uppercase
 	 */
@@ -61,7 +75,7 @@
 		data.subscriptions.map((sub) => ({
 			...sub,
 			type: snakeToTitleCase(sub.type),
-			status: snakeToTitleCase(sub.status)
+			status: sub.archived ? 'Archived' : snakeToTitleCase(sub.status)
 		}))
 	);
 </script>
@@ -133,7 +147,25 @@
 			key: 'archive',
 			label: 'Archive',
 			onClick: openArchiveDialog,
-			icon: Archive
+			icon: Archive,
+			hide: (row) =>
+				typeof row === 'object' &&
+				row !== null &&
+				'archived' in row &&
+				typeof row.archived === 'boolean' &&
+				row.archived === false
+		},
+		{
+			key: 'unarchive',
+			label: 'Unarchive',
+			onClick: openUnarchiveDialog,
+			icon: ArchiveX,
+			hide: (row) =>
+				typeof row === 'object' &&
+				row !== null &&
+				'archived' in row &&
+				typeof row.archived === 'boolean' &&
+				row.archived === true
 		}
 	]}
 />
@@ -192,12 +224,37 @@
 	<input bind:this={archiveLicenseKey} type="hidden" name="licenseKey" />
 </form>
 
+<form
+	bind:this={unarchiveForm}
+	method="POST"
+	action="?/unarchiveSubscription"
+	class="hidden"
+	use:enhance={() =>
+		async ({ result, update }) => {
+			await update();
+			if (result.type === 'success') {
+				toast.success('Subscription unarchived.');
+			} else if (result.type === 'failure') {
+				const message =
+					result.data &&
+					typeof result.data === 'object' &&
+					'message' in result.data &&
+					typeof result.data.message === 'string'
+						? result.data.message
+						: 'Could not unarchive subscription.';
+				toast.error(message);
+			}
+		}}
+>
+	<input bind:this={unarchiveLicenseKey} type="hidden" name="licenseKey" />
+</form>
+
 <AlertDialog.Root open={isArchiveDialogOpen}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Are you absolutely sure?</AlertDialog.Title>
 			<AlertDialog.Description>
-				This action cannot be undone. This will archive the subscription.
+				Are you sure you want to perform this action? This will archive the subscription.
 			</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
@@ -212,6 +269,34 @@
 				onclick={() => {
 					isArchiveDialogOpen = false;
 					archiveForm.requestSubmit();
+				}}
+			>
+				Continue
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>
+
+<AlertDialog.Root open={isUnarchiveDialogOpen}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Are you absolutely sure?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Are you sure you want to perform this action? This will unarchive the subscription.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel
+				onclick={() => {
+					isUnarchiveDialogOpen = false;
+				}}
+			>
+				Cancel
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				onclick={() => {
+					isUnarchiveDialogOpen = false;
+					unarchiveForm.requestSubmit();
 				}}
 			>
 				Continue

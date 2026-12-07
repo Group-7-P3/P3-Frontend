@@ -20,6 +20,7 @@
 		'createdAt',
 		'updatedAt',
 		'expiresAt',
+		'status',
 		'autoRenew',
 		'devices',
 		'managedBy'
@@ -32,7 +33,12 @@
 		data.subscriptions.map((sub) => ({
 			...sub,
 			type: wordsToTitleCase(sub.type),
-			autoRenew: wordsToTitleCase(sub.autoRenew.toString())
+			autoRenew: wordsToTitleCase(sub.autoRenew.toString()),
+			status: sub.archived
+				? 'Archived'
+				: new Date(sub.expiresAt).getTime() < Date.now()
+					? 'Inactive'
+					: 'Active'
 		}))
 	);
 

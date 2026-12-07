@@ -26,7 +26,7 @@
 	<DropdownMenu.Content>
 		<DropdownMenu.Group>
 			<DropdownMenu.Label>Actions</DropdownMenu.Label>
-			{#each actions as action (action.key)}
+			{#each actions.filter((a) => (a.hide ? a.hide(row) : true)) as action (action.key)}
 				<DropdownMenu.Item
 					onclick={() => action.onClick?.(row)}
 					disabled={action.disabled?.(row) ?? false}
