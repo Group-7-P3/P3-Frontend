@@ -22,13 +22,14 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const filter = url.searchParams.get('filter') ?? '';
 	const sortParam = url.searchParams.get('sort');
 	const showArchived = url.searchParams.get('showArchived') === 'true';
-	const sort = (sortParam && sortParam !== 'none' ? sortParam : '') as
+	const sort = (sortParam && sortParam !== 'none' ? sortParam : 'status') as
 		| 'licenseKey'
 		| 'customerId'
 		| 'type'
 		| 'status'
 		| 'devices'
 		| 'createdAt'
+		| 'invoiceCreatedAt'
 		| 'updatedAt'
 		| 'expiresAt'
 		| 'managedBy';
@@ -41,6 +42,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			createdAt: schema.invoice.createdAt
 		})
 		.from(schema.invoice)
+		.innerJoin(schema.subscription, eq(schema.invoice.licenseKey, schema.subscription.licenseKey))
+		.where(
+			gte(schema.invoice.createdAt, sql`${schema.subscription.expiresAt} - INTERVAL '1 month'`)
+		)
 		.orderBy(schema.invoice.licenseKey, desc(schema.invoice.createdAt), desc(schema.invoice.id))
 		.as('latest_invoice');
 
@@ -61,9 +66,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				ilike(sql`${schema.subscription.licenseKey}::text`, pattern),
 				ilike(sql`${schema.subscription.customerId}::text`, pattern),
 				ilike(sql`${schema.subscription.type}::text`, pattern),
-				// ilike(sql`${schema.subscription.createdAt}::text`, pattern),
-				// ilike(sql`${schema.subscription.updatedAt}::text`, pattern),
-				// ilike(sql`${schema.subscription.expiresAt}::text`, pattern),
 				ilike(schema.user.managedBy, pattern)
 			)
 		);
@@ -77,16 +79,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
 
 	const statusFilter = params.get('status');
-	if (statusFilter === 'archived') {
-		conditions.push(eq(schema.subscription.archived, true));
-	} else if (statusFilter === 'none' || statusFilter === 'sent' || statusFilter === 'paid') {
+	if (statusFilter === 'archived') conditions.push(eq(schema.subscription.archived, true));
+	else if (statusFilter === 'sent' || statusFilter === 'paid')
 		conditions.push(
 			eq(schema.subscription.archived, false),
 			eq(latestInvoice.status, statusFilter)
 		);
-	} else if (!showArchived) {
-		conditions.push(eq(schema.subscription.archived, false));
-	}
+	else if (!showArchived) conditions.push(eq(schema.subscription.archived, false));
 
 	for (const [column, key] of [
 		[schema.subscription.createdAt, 'createdAt'],
@@ -107,9 +106,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
   WHERE ${schema.subscriptionToProduct.licenseKey} = ${schema.subscription.licenseKey}
 )`;
 
-	const statusSort = sql<string>`CASE
-		WHEN ${schema.subscription.archived} THEN 'Archived'
-		ELSE initcap(${latestInvoice.status}::text)
+	const statusSort = sql<number>`CASE
+		WHEN ${schema.subscription.archived} THEN 3
+		WHEN ${latestInvoice.status} IS NULL THEN 0
+		WHEN ${latestInvoice.status} = 'sent' THEN 1
+		WHEN ${latestInvoice.status} = 'paid' THEN 2
+		ELSE 3
 	END`;
 
 	const sortColumn =
@@ -119,8 +121,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				customerId: schema.subscription.customerId,
 				type: schema.subscription.type,
 				status: statusSort,
-				devices: devicesCount, // new
+				devices: devicesCount,
 				createdAt: schema.subscription.createdAt,
+				invoiceCreatedAt: latestInvoice.createdAt,
 				updatedAt: schema.subscription.updatedAt,
 				expiresAt: schema.subscription.expiresAt,
 				managedBy: schema.user.managedBy
@@ -135,11 +138,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 			devices: devicesCount,
 			managedBy: schema.user.managedBy,
 			status: latestInvoice.status,
-			createdAt: latestInvoice.createdAt
+			invoiceCreatedAt: latestInvoice.createdAt
 		})
 		.from(schema.subscription)
 		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
-		.innerJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
+		.leftJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
 		.where(where)
 		.orderBy(orderBy)
 		.limit(pageSize)
@@ -149,7 +152,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.select({ total: count() })
 		.from(schema.subscription)
 		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
-		.innerJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
+		.leftJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
 		.where(where);
 
 	return {
@@ -167,12 +170,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 export const actions: Actions = {
 	createInvoice: async ({ request, locals }) => {
 		const staff = locals.user;
-		if (!locals.session || !staff) {
+		if (!locals.session || !staff)
 			return fail(401, { message: 'You must be signed in to create invoices.' });
-		}
-		if (staff.role === 'supporter') {
+
+		if (staff.role === 'supporter')
 			return fail(403, { message: 'You do not have permission to create invoices.' });
-		}
 
 		const formData = await request.formData();
 		const rawLicenseKey = formData.get('licenseKey');
@@ -181,12 +183,11 @@ export const actions: Actions = {
 			typeof rawLicenseKey !== 'string' ||
 			!/^[1-9]\d*$/.test(rawLicenseKey) ||
 			!Number.isSafeInteger(Number(rawLicenseKey))
-		) {
+		)
 			return fail(400, { message: 'Please provide a valid license key.' });
-		}
-		if (rawStatus !== 'sent' && rawStatus !== 'paid') {
+
+		if (rawStatus !== 'sent' && rawStatus !== 'paid')
 			return fail(400, { message: 'Please provide a valid invoice status.' });
-		}
 
 		const subscriptionConditions = [
 			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
@@ -194,9 +195,8 @@ export const actions: Actions = {
 			eq(schema.subscription.archived, false),
 			expiresWithinNextMonth()
 		];
-		if (staff.group !== 'INNOVAID') {
+		if (staff.group !== 'INNOVAID')
 			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
-		}
 
 		const [subscription] = await locals.db
 			.select({ licenseKey: schema.subscription.licenseKey })
@@ -205,9 +205,7 @@ export const actions: Actions = {
 			.where(and(...subscriptionConditions))
 			.limit(1);
 
-		if (!subscription) {
-			return fail(404, { message: 'Subscription not found.' });
-		}
+		if (!subscription) return fail(404, { message: 'Subscription not found.' });
 
 		await locals.db
 			.insert(schema.invoice)
@@ -217,12 +215,11 @@ export const actions: Actions = {
 	},
 	archiveSubscription: async ({ request, locals }) => {
 		const staff = locals.user;
-		if (!locals.session || !staff) {
+		if (!locals.session || !staff)
 			return fail(401, { message: 'You must be signed in to archive subscriptions.' });
-		}
-		if (staff.role === 'supporter') {
+
+		if (staff.role === 'supporter')
 			return fail(403, { message: 'You do not have permission to archive subscriptions.' });
-		}
 
 		const formData = await request.formData();
 		const rawLicenseKey = formData.get('licenseKey');
@@ -230,9 +227,8 @@ export const actions: Actions = {
 			typeof rawLicenseKey !== 'string' ||
 			!/^[1-9]\d*$/.test(rawLicenseKey) ||
 			!Number.isSafeInteger(Number(rawLicenseKey))
-		) {
+		)
 			return fail(400, { message: 'Please provide a valid license key.' });
-		}
 
 		const subscriptionConditions = [
 			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
@@ -240,9 +236,8 @@ export const actions: Actions = {
 			eq(schema.subscription.archived, false),
 			expiresWithinNextMonth()
 		];
-		if (staff.group !== 'INNOVAID') {
+		if (staff.group !== 'INNOVAID')
 			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
-		}
 
 		const [subscription] = await locals.db
 			.select({ licenseKey: schema.subscription.licenseKey })
@@ -251,9 +246,7 @@ export const actions: Actions = {
 			.where(and(...subscriptionConditions))
 			.limit(1);
 
-		if (!subscription) {
-			return fail(404, { message: 'Subscription not found.' });
-		}
+		if (!subscription) return fail(404, { message: 'Subscription not found.' });
 
 		await locals.db
 			.update(schema.subscription)
@@ -264,12 +257,11 @@ export const actions: Actions = {
 	},
 	unarchiveSubscription: async ({ request, locals }) => {
 		const staff = locals.user;
-		if (!locals.session || !staff) {
+		if (!locals.session || !staff)
 			return fail(401, { message: 'You must be signed in to unarchive subscriptions.' });
-		}
-		if (staff.role === 'supporter') {
+
+		if (staff.role === 'supporter')
 			return fail(403, { message: 'You do not have permission to unarchive subscriptions.' });
-		}
 
 		const formData = await request.formData();
 		const rawLicenseKey = formData.get('licenseKey');
@@ -277,9 +269,8 @@ export const actions: Actions = {
 			typeof rawLicenseKey !== 'string' ||
 			!/^[1-9]\d*$/.test(rawLicenseKey) ||
 			!Number.isSafeInteger(Number(rawLicenseKey))
-		) {
+		)
 			return fail(400, { message: 'Please provide a valid license key.' });
-		}
 
 		const subscriptionConditions = [
 			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
@@ -287,9 +278,8 @@ export const actions: Actions = {
 			eq(schema.subscription.archived, true),
 			expiresWithinNextMonth()
 		];
-		if (staff.group !== 'INNOVAID') {
+		if (staff.group !== 'INNOVAID')
 			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
-		}
 
 		const [subscription] = await locals.db
 			.select({ licenseKey: schema.subscription.licenseKey })
@@ -298,9 +288,7 @@ export const actions: Actions = {
 			.where(and(...subscriptionConditions))
 			.limit(1);
 
-		if (!subscription) {
-			return fail(404, { message: 'Subscription not found.' });
-		}
+		if (!subscription) return fail(404, { message: 'Subscription not found.' });
 
 		await locals.db
 			.update(schema.subscription)

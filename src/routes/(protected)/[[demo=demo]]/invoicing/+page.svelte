@@ -8,7 +8,15 @@
 	import { toast } from 'svelte-sonner';
 
 	let { data }: { data: PageData } = $props();
-	const columns = ['licenseKey', 'customerId', 'type', 'status', 'createdAt', 'expiresAt'];
+	const columns = [
+		'licenseKey',
+		'customerId',
+		'type',
+		'status',
+		// 'invoiceCreatedAt',
+		'createdAt',
+		'expiresAt'
+	];
 	let isArchiveDialogOpen = $state(false);
 	let isUnarchiveDialogOpen = $state(false);
 	let invoiceForm: HTMLFormElement;
@@ -75,7 +83,8 @@
 		data.subscriptions.map((sub) => ({
 			...sub,
 			type: snakeToTitleCase(sub.type),
-			status: sub.archived ? 'Archived' : snakeToTitleCase(sub.status)
+			status: sub.archived ? 'Archived' : sub.status ? snakeToTitleCase(sub.status) : 'None',
+			invoiceCreatedAt: sub.invoiceCreatedAt ?? '—'
 		}))
 	);
 </script>

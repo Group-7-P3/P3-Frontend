@@ -352,7 +352,7 @@
 				</div>
 			{:else}
 				<p class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-					No subscriptions found for this user.
+					No products found for this subscription.
 				</p>
 			{/if}
 		</Card.Content>

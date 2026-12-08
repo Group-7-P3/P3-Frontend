@@ -105,7 +105,7 @@ export const log = pgTable('log', {
 
 export const invoice = pgTable('invoice', {
 	id: serial('id').primaryKey(),
-	status: invoiceType('status').notNull().default('none'),
+	status: invoiceType('status').notNull(),
 	createdAt: timestamp('created_at').notNull().defaultNow(),
 	licenseKey: integer('license_key')
 		.notNull()
