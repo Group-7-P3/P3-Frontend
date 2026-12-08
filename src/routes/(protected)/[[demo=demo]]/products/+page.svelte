@@ -2,14 +2,14 @@
 	import NewProductGroupFormDialog from './newProductGroup-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '$lib/client.ts';
 
 	// A toggle for the dialog box
 	let open = $state(false);
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 
 	// Find the session and get the user's role
 	const session = authClient.useSession();

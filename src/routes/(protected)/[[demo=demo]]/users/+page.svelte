@@ -1,13 +1,13 @@
 <script lang="ts">
 	import NewUserFormDialog from './newUser-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';
 	import { wordsToTitleCase } from '#lib/utils.ts';
 	import { resolve } from '$app/paths';
 
 	let open = $state(false);
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 
 	// Find the session, and get the users role
 	const role = $derived(data.staff.role);

@@ -2,13 +2,13 @@
 	import NewSubscriptionFormDialog from './newSubscription-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { wordsToTitleCase } from '#lib/utils.ts';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 
 	// A toggle for the dialog box
 	let open = $state(false);
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 
 	const role = $derived(data.staff.role);
 

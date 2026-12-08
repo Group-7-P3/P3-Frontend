@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
@@ -17,8 +17,7 @@
 	import { toast } from 'svelte-sonner';
 	import BackButton from '#lib/components/ui/back-button.svelte';
 
-	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
-		$props();
+	let { data, form }: PageProps = $props();
 
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
 	let editUserId = $state('');

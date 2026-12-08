@@ -1,10 +1,10 @@
 <script lang="ts">
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 	import { logTypes, severityTypes } from '#lib/types.ts';
 
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 	const columns = ['id', 'by', 'group', 'severity', 'type', 'createdAt', 'message'];
 
 	const formattedLogs = $derived(

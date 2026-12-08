@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
@@ -19,8 +19,7 @@
 	import { enhance } from '$app/forms';
 	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 
-	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
-		$props();
+	let { data, form }: PageProps = $props();
 
 	// svelte-ignore state_referenced_locally
 	const currentUser = data.staffUser;

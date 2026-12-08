@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import * as Select from '$lib/components/ui/select/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
@@ -17,7 +17,7 @@
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
 	import BackButton from '#lib/components/ui/back-button.svelte';
 
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 	let product = $derived(data.product);
 	let selectedStatus = $derived(product.status);
 	let dialogOpen = $state(false);
