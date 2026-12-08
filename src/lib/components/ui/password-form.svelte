@@ -16,6 +16,8 @@
 	// Rules for new passwords, uses regex to determine if strings include for example a number.
 	import { createClientLog, groupRules } from '#lib/utils.ts';
 
+	let { staff = null } = $props();
+
 	const session = authClient.useSession();
 
 	let confirmDialogOpen = $state(false);
@@ -48,19 +50,15 @@
 	const newPasswordOk = $derived(lengthOk && groupOk);
 	const passwordRepeatOk = $derived(newPassword !== '' && newPassword === newRepeatPassword);
 
+	const isOwnPasswordChange = $derived(staff === null);
+
 	// Keeps track of whether the password form is ok. Like if all requirements are met and that the passwords are correctly repeated.
-	const passwordFormOk = $derived(
-		newPasswordOk && passwordRepeatOk && password !== '' && !passwordRejected
-	);
+	const passwordFormOk = $derived(newPasswordOk && passwordRepeatOk && (!isOwnPasswordChange || (password !== '' && !passwordRejected)));
 
 	// Keeps track of the error status on each input field. Like whether the new password meets the requirements or whether the current password is correct.
 	const newPasswordError = $derived((newPasswordTouched || passwordSubmitted) && !newPasswordOk);
-	const repeatPasswordError = $derived(
-		(newRepeatPasswordTouched || passwordSubmitted) && !passwordRepeatOk
-	);
-	const passwordError = $derived(
-		(passwordTouched || passwordSubmitted) && (password === '' || passwordRejected)
-	);
+	const repeatPasswordError = $derived((newRepeatPasswordTouched || passwordSubmitted) && !passwordRepeatOk);
+	const passwordError = $derived(isOwnPasswordChange && (passwordTouched || passwordSubmitted) && (password === '' || passwordRejected));
 
 	// Keeps track of whether password rules status should be shown (colors, red/green)
 	const showPasswordRulesStatus = $derived(newPassword !== '' || passwordSubmitted);
@@ -113,11 +111,20 @@
 		passwordChanged = false;
 		passwordFormError = '';
 
-		const { error } = await authClient.changePassword({
-			newPassword,
-			currentPassword: password,
-			revokeOtherSessions: true
-		});
+		let error;
+
+		if (staff) {
+			({ error } = await authClient.admin.setUserPassword({
+				newPassword,
+				userId: staff.id
+			}));
+		} else {
+			({ error } = await authClient.changePassword({
+				newPassword,
+				currentPassword: password,
+				revokeOtherSessions: true
+			}));
+		}
 
 		// If an error occurs, mark the password as rejected or save the error message, then return
 		if (error) {
@@ -136,7 +143,7 @@
 			$session.data.user.group,
 			'changed_password',
 			page.data.isDemo,
-			'Self'
+			staff ? staff.name : 'Self'
 		);
 
 		// If all succeeds, mark the password as changed and reset the form.
@@ -168,31 +175,33 @@
 <Card.Root class="basis-7/12 px-6">
 	<form onsubmit={handlePasswordSubmit}>
 		<Field.Set>
-			<Field.Legend>Change password</Field.Legend>
+			<Field.Legend>{staff ? `Change password for ${staff.name}` : 'Change password'}</Field.Legend>
 			<div class="flex gap-6">
 				<Field.Group class="basis-2/3">
-					<Field.Field>
-						<Field.Label for="password">Current password</Field.Label>
-						<Input
-							id="password"
-							bind:value={password}
-							type="password"
-							autocomplete="off"
-							onblur={() => (passwordTouched = true)}
-							// Set passwordTouched to true when the user leaves the input field.
-							oninput={() => {
-								passwordRejected = false;
-								passwordFormError = '';
-							}}
-							// Set passwordRejected to false and passwordFormError to empty when the user inputs something in the field.
-							aria-invalid={passwordError}
-						/>
-						{#if passwordError}
-							<Field.Error>
-								{password === '' ? 'Please enter your current password' : 'Invalid password'}
-							</Field.Error>
-						{/if}
-					</Field.Field>
+				{#if !staff}
+						<Field.Field>
+							<Field.Label for="password">Current password</Field.Label>
+							<Input
+								id="password"
+								bind:value={password}
+								type="password"
+								autocomplete="off"
+								onblur={() => (passwordTouched = true)}
+								// Set passwordTouched to true when the user leaves the input field.
+								oninput={() => {
+									passwordRejected = false;
+									passwordFormError = '';
+								}}
+								// Set passwordRejected to false and passwordFormError to empty when the user inputs something in the field.
+								aria-invalid={passwordError}
+							/>
+							{#if passwordError}
+								<Field.Error>
+									{password === '' ? 'Please enter your current password' : 'Invalid password'}
+								</Field.Error>
+							{/if}
+						</Field.Field>
+					{/if}
 					<Field.Field>
 						<Field.Label for="newPassword">New password</Field.Label>
 						<Input
@@ -225,7 +234,7 @@
 					</Field.Field>
 					{#if passwordChanged}
 						<div class="rounded-md border border-green-600 p-2 text-green-600">
-							Your password has been changed
+							{staff ? `${staff.name}'s` : 'Your'} password has been changed
 						</div>
 					{/if}
 					{#if passwordFormError}
@@ -275,7 +284,7 @@
 	<AlertDialog.Content>
 		<AlertDialog.Header>
 			<AlertDialog.Title>Confirm password change?</AlertDialog.Title>
-			<AlertDialog.Description>This action will change your password.</AlertDialog.Description>
+			<AlertDialog.Description>This action will change {staff ? `${staff.name}'s` : 'your'} password.</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>

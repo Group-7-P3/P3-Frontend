@@ -11,6 +11,10 @@
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { createClientLog } from '#lib/utils.ts';
 
+	import { invalidateAll } from '$app/navigation';
+
+	let { staff = null } = $props();
+
 	// Gets information on the current session.
 	const session = authClient.useSession();
 
@@ -47,10 +51,10 @@
 	// Keeps track of the normalized version of the newEmail.
 	let normalizedNewEmail = $derived(normalizeEmail(newEmail));
 
+	const isOwnEmailChange = $derived(staff === null);
+	
 	// Keeps track of whether the new email is the same as the one the user is already using.
-	const sameEmailError = $derived(
-		normalizedNewEmail === normalizeEmail($session.data?.user.email ?? '')
-	);
+	const sameEmailError = $derived(normalizedNewEmail === normalizeEmail(staff?.email ?? $session.data?.user.email ?? ''));
 
 	// Keeps track of whether the repeated email is correct.
 	const emailRepeatOk = $derived(
@@ -59,14 +63,18 @@
 
 	// Keeps track of whether the email form is ok. Like if the password is correct and that the emails are correctly repeated.
 	const emailFormOk = $derived(
-		emailRepeatOk && emailPassword !== '' && !emailPasswordRejected && !sameEmailError
+		emailRepeatOk &&
+			(!isOwnEmailChange || (emailPassword !== '' && !emailPasswordRejected)) &&
+			!sameEmailError
 	);
 
 	// Keeps track of the error status on each input field. Like whether the repeated email is correct or whether the current password is correct.
 	const newEmailError = $derived((newEmailTouched || emailSubmitted) && normalizedNewEmail === '');
 	const repeatEmailError = $derived((newRepeatEmailTouched || emailSubmitted) && !emailRepeatOk);
 	const emailPasswordError = $derived(
-		(emailPasswordTouched || emailSubmitted) && (emailPassword === '' || emailPasswordRejected)
+		isOwnEmailChange &&
+			(emailPasswordTouched || emailSubmitted) &&
+			(emailPassword === '' || emailPasswordRejected)
 	);
 
 	/**
@@ -101,6 +109,13 @@
 		emailPendingTo = '';
 		emailError = '';
 
+		if (staff) {
+			cancel();
+
+			void changeStaffEmail();
+			return;
+		}
+
 		// Runs after the server has answered the password check
 		return async ({ result }) => {
 			if (!$session.data) return;
@@ -113,13 +128,15 @@
 				return;
 			}
 
+			const pendingEmail = normalizedNewEmail;
+
 			const { error } = await authClient.changeEmail({
-				newEmail: normalizedNewEmail
+				newEmail: pendingEmail
 			});
 
 			// If an error occurs, save the message and return;
 			if (error) {
-				emailError = error?.message ?? '';
+				emailError = error?.message ?? 'Something went wrong. Please try again';
 				return;
 			}
 
@@ -130,37 +147,72 @@
 				page.data.isDemo,
 				'Self'
 			);
-			emailPendingTo = normalizedNewEmail;
+			emailPendingTo = pendingEmail;
 			resetEmailForm();
 		};
 	};
+
+	let emailChanged = $state(false);
+
+	async function changeStaffEmail() {
+		if (!$session.data || !staff) return;
+
+		emailChanged = false;
+		const { error } = await authClient.admin.updateUser({
+			userId: staff.id,
+			data: {
+				email: normalizedNewEmail
+			}
+		});
+
+		// If an error occurs, save the message and return;
+		if (error) {
+			emailError = error?.message ?? 'Something went wrong. Please try again';
+			return;
+		}
+
+		await createClientLog(
+			$session.data.user.id,
+			$session.data.user.group,
+			'changed_email',
+			page.data.isDemo,
+			staff.name
+		);
+
+		emailChanged = true;
+		resetEmailForm();
+
+		await invalidateAll();
+	}
 </script>
 
 <Card.Root class="basis-5/12 px-6">
 	<form method="POST" action="?/verifyPassword" use:enhance={handleEmailSubmit}>
 		<Field.Set>
-			<Field.Legend>Change email</Field.Legend>
+			<Field.Legend>{staff ? `Change email for ${staff.name}` : 'Change email'}</Field.Legend>
 			<Field.Group>
-				<Field.Field>
-					<Field.Label for="emailPassword">Current password</Field.Label>
-					<Input
-						id="emailPassword"
-						name="password"
-						bind:value={emailPassword}
-						type="password"
-						autocomplete="off"
-						onblur={() => (emailPasswordTouched = true)}
-						// Set emailPasswordTouched to true when the user leaves the input field.
-						oninput={() => (emailPasswordRejected = false)}
-						// Set emailPasswordRejected to false when the user inputs something in the field.
-						aria-invalid={emailPasswordError}
-					/>
-					{#if emailPasswordError}
-						<Field.Error>
-							{emailPassword === '' ? 'Please enter your current password' : 'Invalid password'}
-						</Field.Error>
-					{/if}
-				</Field.Field>
+				{#if !staff}
+					<Field.Field>
+						<Field.Label for="emailPassword">Current password</Field.Label>
+						<Input
+							id="emailPassword"
+							name="password"
+							bind:value={emailPassword}
+							type="password"
+							autocomplete="off"
+							onblur={() => (emailPasswordTouched = true)}
+							// Set emailPasswordTouched to true when the user leaves the input field.
+							oninput={() => (emailPasswordRejected = false)}
+							// Set emailPasswordRejected to false when the user inputs something in the field.
+							aria-invalid={emailPasswordError}
+						/>
+						{#if emailPasswordError}
+							<Field.Error>
+								{emailPassword === '' ? 'Please enter your current password' : 'Invalid password'}
+							</Field.Error>
+						{/if}
+					</Field.Field>
+				{/if}
 				<Field.Field>
 					<Field.Label for="newEmail">New email</Field.Label>
 					<Input
@@ -182,7 +234,9 @@
 						<Field.Error>{emailError}</Field.Error>
 					{/if}
 					{#if sameEmailError}
-						<Field.Error>The new email must be different from your current email</Field.Error>
+						<Field.Error>
+							The new email must be different from {staff ? `${staff.name}'s` : 'your'} current email
+						</Field.Error>
 					{/if}
 				</Field.Field>
 				<Field.Field>
@@ -201,10 +255,15 @@
 						<Field.Error>Emails must match</Field.Error>
 					{/if}
 				</Field.Field>
+				{#if emailChanged && staff}
+					<div class="rounded-md border border-green-600 p-2 text-green-600">
+						{staff.name}'s email has been changed.
+					</div>
+				{/if}
 				{#if emailPendingTo !== ''}
 					<div class="rounded-md border border-orange-400 p-2 text-orange-400">
-						To finalize your email change press the link that has been sent to {emailPendingTo ??
-							''}
+						To finalize {staff ? `${staff.name}'s` : 'your'} email change press the link that has been
+						sent to {emailPendingTo ?? ''}
 					</div>
 				{/if}
 				<Button type="submit" class="w-full">Apply Email</Button>

@@ -82,7 +82,7 @@
 		defaultHref={resolve('/(protected)/[[demo=demo]]/users', { demo: data.demo })}
 	/>
 
-	<div class="grid grid-cols-1 gap-3 md:grid-cols-5">
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-5">
 		<!-- Left Box: View Details -->
 		<Card.Root class="md:col-span-2">
 			<Card.Header>
