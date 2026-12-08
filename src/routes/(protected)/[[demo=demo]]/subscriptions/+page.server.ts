@@ -164,18 +164,20 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please enter a valid numeric user ID.' });
 		}
 
-		const existingUsers = await locals.db
+		const [existingUser] = await locals.db
 			.select()
 			.from(schema.user)
 			.where(eq(schema.user.id, Number(userId)));
-
-		const existingUser = existingUsers[0];
 
 		if (!existingUser) {
 			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
 		}
 
-		if (locals.user?.role === 'admin' && locals.user?.group !== existingUser.managedBy) {
+		if (
+			locals.user.role !== 'owner' &&
+			locals.user.group !== existingUser.managedBy &&
+			locals.user.group !== 'INNOVAID'
+		) {
 			return fail(403, {
 				message: 'You can only create subscriptions for users in your own group.'
 			});

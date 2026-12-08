@@ -48,7 +48,7 @@
 		defaultHref={resolve('/(protected)/[[demo=demo]]/products', { demo: data.demo })}
 	/>
 
-	<div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+	<div class="grid grid-cols-1 gap-6 md:grid-cols-3">
 		<!------------------------------ Product Statistics ------------------------------>
 		<Card.Root class="md:col-span-1">
 			<Card.Header>
