@@ -63,7 +63,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
-		if (!locals.user) return;
+		const staff = locals.user;
+		if (!locals.session || !staff) return fail(403, { message: 'Unauthorized' });
 		const licenseKey = Number(params.licenseKey);
 
 		const formData = await request.formData();
@@ -89,7 +90,7 @@ export const actions: Actions = {
 			.set({ userId: newId })
 			.where(eq(subscriptionTable.licenseKey, licenseKey));
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_subscription');
+		await createLog(locals.db, staff.id, staff.group, 'update_subscription');
 
 		return { succes: true };
 	}

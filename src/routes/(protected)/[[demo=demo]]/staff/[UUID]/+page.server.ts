@@ -58,7 +58,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
-		if (!locals.user) return;
+		const staff = locals.user;
+		if (!staff) return;
 		const staffId = String(params.UUID);
 		const formData = await request.formData();
 
@@ -99,7 +100,7 @@ export const actions: Actions = {
 				.where(eq(staffTable.id, staffId));
 		});
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_staff');
+		await createLog(locals.db, staff.id, staff.group, 'update_staff');
 
 		return { success: true };
 	}

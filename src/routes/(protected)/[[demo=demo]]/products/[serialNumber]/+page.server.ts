@@ -1,6 +1,6 @@
 import * as schema from '$lib/server/db/schema';
 import { eq, and } from 'drizzle-orm';
-import { error } from '@sveltejs/kit';
+import { error, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { createLog } from '#lib/server-utils.ts';
 
@@ -32,7 +32,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
-		if (!locals.user) return;
+		const staff = locals.user;
+		if (!locals.session || !staff) return fail(403, { message: 'Unauthorized' });
+
 		const formData = await request.formData();
 		const status = formData.get('status') as 'active' | 'inactive' | 'archived';
 		const targetScope = formData.get('targetScope') as string;
@@ -54,7 +56,7 @@ export const actions: Actions = {
 					)
 				);
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'update_product');
+		await createLog(locals.db, staff.id, staff.group, 'update_product');
 
 		return { success: true };
 	}

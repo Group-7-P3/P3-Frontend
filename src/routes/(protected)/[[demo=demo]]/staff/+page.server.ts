@@ -5,7 +5,6 @@ import { dayBound, stringCheck, stringCheckTrim } from '#lib/utils.ts';
 import { fail } from '@sveltejs/kit';
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'node:crypto';
-import { staff, account } from '$lib/server/db/auth.schema.ts';
 import { groupRules } from '#lib/utils.ts';
 import { and, asc, count, desc, eq, ilike, inArray, ne, or, gte, lte } from 'drizzle-orm';
 import { roles, type Role } from '#lib/types.ts';
@@ -140,12 +139,16 @@ export const actions = {
 			group: string,
 			password: string
 		) {
-			if (!locals.user) throw new StaffCreationError('auth', `Could not authenticate user.`, error);
+			const staff = locals.user;
+			if (!staff) throw new StaffCreationError('auth', `Could not authenticate user.`, error);
 
 			// Checks if the email already has a staff
 			let existingStaff;
 			try {
-				existingStaff = await locals.db.select().from(staff).where(eq(staff.email, email));
+				existingStaff = await locals.db
+					.select()
+					.from(schema.staff)
+					.where(eq(schema.staff.email, email));
 			} catch (error) {
 				throw new StaffCreationError('drizzle', `Could not check if staff exists.`, error);
 			}
@@ -167,7 +170,7 @@ export const actions = {
 			// and doesn't commit anything to the db
 			try {
 				await locals.db.transaction(async (tx) => {
-					await tx.insert(staff).values({
+					await tx.insert(schema.staff).values({
 						id: staffId,
 						name,
 						email,
@@ -176,7 +179,7 @@ export const actions = {
 						group
 					});
 
-					await tx.insert(account).values({
+					await tx.insert(schema.account).values({
 						id: randomUUID(),
 						userId: staffId,
 						accountId: staffId, // Must match userId for Better Auth credential login
@@ -187,13 +190,7 @@ export const actions = {
 					});
 				});
 
-				await createLog(
-					locals.db,
-					locals.user.id,
-					locals.user.group,
-					'create_staff',
-					`ID: ${staffId}`
-				);
+				await createLog(locals.db, staff.id, staff.group, 'create_staff', `ID: ${staffId}`);
 			} catch (error) {
 				throw new StaffCreationError('drizzle', `Could not save the new user.`, error);
 			}

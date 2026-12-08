@@ -3,6 +3,7 @@ import { and, asc, count, desc, eq, getTableColumns, ilike, or, sql, gte, lte } 
 import { error, fail } from '@sveltejs/kit';
 import type { PageServerLoad, Actions } from './$types';
 import { dayBound } from '#lib/utils.ts';
+import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staff = locals.user;
@@ -111,9 +112,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 export const actions: Actions = {
 	createUser: async ({ request, locals }) => {
 		const staff = locals.user;
-		if (!staff || (staff.role !== 'owner' && staff.role !== 'admin')) {
+		if (!staff || (staff.role !== 'owner' && staff.role !== 'admin'))
 			return fail(403, { message: 'You do not have permission to create users.' });
-		}
 
 		const formData = await request.formData();
 		const rawId = String(formData.get('id') ?? '').trim();
@@ -166,6 +166,8 @@ export const actions: Actions = {
 				managedBy: validStaffGroup.group
 			});
 		}
+
+		await createLog(locals.db, staff.id, staff.group, 'create_user');
 
 		return { success: true };
 	}
