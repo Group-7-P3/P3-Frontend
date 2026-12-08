@@ -12,6 +12,8 @@
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
+	import EmailForm from '#lib/components/ui/email-form.svelte';
+	import PasswordForm from '#lib/components/ui/password-form.svelte';
 	import { resolve } from '$app/paths';
 	import BackButton from '#lib/components/ui/back-button.svelte';
 	import { enhance } from '$app/forms';
@@ -69,7 +71,6 @@
 		formElement?.requestSubmit();
 	}
 
-	let staff = $derived(data.staff);
 	let showableStaffUUID = $derived(staff.id.slice(0, 8) + '. . .');
 </script>
 
@@ -84,7 +85,7 @@
 	/>
 
 	<div class="container mx-auto space-y-6 p-6">
-		<div class="grid grid-cols-1 gap-3 md:grid-cols-5">
+		<div class="grid grid-cols-1 gap-6 md:grid-cols-5">
 			<!-- Staff information -->
 			<Card.Root class="md:col-span-2">
 				<Card.Header>
@@ -257,6 +258,13 @@
 					<Button type="button" variant="outline" onclick={openConfirmDialog}>Confirm Edits</Button>
 				</Card.Footer>
 			</Card.Root>
+
+			<div class="md:col-span-5">
+				<div class="flex gap-6">
+					<EmailForm {staff}/>
+					<PasswordForm {staff}/>
+				</div>
+			</div>
 		</div>
 	</div>
 </div>
