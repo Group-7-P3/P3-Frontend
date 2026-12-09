@@ -25,6 +25,13 @@
 	let newType = $state('Choose a type');
 	let newSubscriptionRenewal = $state('Select subscription renewal');
 
+	function resetSubscriptionForm() {
+		newCustomerId = '';
+		newUserId = '';
+		newType = 'Choose a type';
+		newSubscriptionRenewal = 'Select subscription renewal';
+	}
+
 	function formTouched() {
 		return (
 			newCustomerId.trim() !== '' ||
@@ -47,6 +54,7 @@
 		if (formTouched()) {
 			dialogOpen = true;
 		} else {
+			resetSubscriptionForm();
 			open = false;
 		}
 	}
@@ -61,7 +69,7 @@
 	>
 		<form
 			method="POST"
-			action="/subscriptions?/createSubscription"
+			action="?/createSubscription"
 			class="flex flex-col gap-4"
 			use:enhance={() => {
 				return async ({ result, update }) => {
@@ -116,6 +124,7 @@
 							type="button"
 							class={buttonVariants({ variant: 'destructive' })}
 							onclick={() => {
+								resetSubscriptionForm();
 								dialogOpen = false;
 								open = false;
 							}}
