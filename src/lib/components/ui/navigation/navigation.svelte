@@ -23,8 +23,7 @@
 	const isActive = (path: string) => {
 		const target = path ? `${base}${path}` : base || '/';
 		return (
-			page.url.pathname === target ||
-			(path !== '' && page.url.pathname.startsWith(`${target}/`))
+			page.url.pathname === target || (path !== '' && page.url.pathname.startsWith(`${target}/`))
 		);
 	};
 </script>
@@ -67,7 +66,7 @@
 										{#snippet child({ props })}
 											<a href={resolve(`${base}/users`)} {...props}>
 												<Users />
-												<span>Users</span>
+												<span>End Users</span>
 											</a>
 										{/snippet}
 									</Sidebar.MenuButton>
@@ -75,7 +74,7 @@
 							{/snippet}
 						</Tooltip.Trigger>
 						<Tooltip.Content side="right" hidden={sidebar.state !== 'collapsed'}>
-							<p>Users</p>
+							<p>End Users</p>
 						</Tooltip.Content>
 					</Tooltip.Root>
 				</Sidebar.MenuItem>

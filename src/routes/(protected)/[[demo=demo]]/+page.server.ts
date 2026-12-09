@@ -5,7 +5,7 @@ import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
 
 type TimestampColumn =
-	| typeof schema.user.createdAt
+	| typeof schema.endUser.createdAt
 	| typeof schema.subscription.createdAt
 	| typeof schema.product.createdAt;
 
@@ -35,7 +35,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 
 		return {
 			// Users managed by the group
-			user: isAll ? undefined : eq(schema.user.managedBy, group),
+			user: isAll ? undefined : eq(schema.endUser.managedBy, group),
 
 			// Subscriptions owned by a user the group manages
 			subscription: isAll
@@ -43,11 +43,11 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 				: exists(
 						locals.db
 							.select({ one: sql`1` })
-							.from(schema.user)
+							.from(schema.endUser)
 							.where(
 								and(
-									eq(schema.user.id, schema.subscription.userId),
-									eq(schema.user.managedBy, group)
+									eq(schema.endUser.id, schema.subscription.userId),
+									eq(schema.endUser.managedBy, group)
 								)
 							)
 					),
@@ -63,11 +63,11 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 								schema.subscription,
 								eq(schema.subscriptionToProduct.licenseKey, schema.subscription.licenseKey)
 							)
-							.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+							.innerJoin(schema.endUser, eq(schema.subscription.userId, schema.endUser.id))
 							.where(
 								and(
 									eq(schema.subscriptionToProduct.serialNumber, schema.product.serialNumber),
-									eq(schema.user.managedBy, group)
+									eq(schema.endUser.managedBy, group)
 								)
 							)
 					),
@@ -149,16 +149,16 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 				)
 			),
 		locals.db
-			.select({ createdAt: schema.user.createdAt })
-			.from(schema.user)
-			.where(and(lte(schema.user.createdAt, endDate), scope.user)),
+			.select({ createdAt: schema.endUser.createdAt })
+			.from(schema.endUser)
+			.where(and(lte(schema.endUser.createdAt, endDate), scope.user)),
 		locals.db
 			.select({ sn: schema.product.serialNumber, createdAt: schema.product.createdAt })
 			.from(schema.product)
 			.where(and(lte(schema.product.createdAt, endDate), scope.product)),
 		locals.db
-			.select(periodCounts(schema.user.createdAt, cutoffs))
-			.from(schema.user)
+			.select(periodCounts(schema.endUser.createdAt, cutoffs))
+			.from(schema.endUser)
 			.where(scope.user),
 		locals.db
 			.select(periodCounts(schema.subscription.createdAt, cutoffs))

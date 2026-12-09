@@ -290,7 +290,7 @@
 
 								<!-- User ID -->
 								<div class="flex items-center justify-between border-b py-2 last:border-0">
-									<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+									<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
 									<dd class="group flex items-center gap-1 text-sm font-medium text-foreground">
 										<Button
 											variant="ghost"

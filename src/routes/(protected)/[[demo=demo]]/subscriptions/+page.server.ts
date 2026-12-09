@@ -20,7 +20,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
 
 	const conditions = [];
-	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
+	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.endUser.managedBy, staff.group));
 
 	const statusFilter = params.get('status');
 	const expiredSubscription = sql`(${schema.subscription.expiresAt}::timestamp AT TIME ZONE 'UTC') < CURRENT_TIMESTAMP`;
@@ -38,7 +38,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				// ilike(sql`${schema.subscription.createdAt}::text`, pattern),
 				// ilike(sql`${schema.subscription.updatedAt}::text`, pattern),
 				// ilike(sql`${schema.subscription.expiresAt}::text`, pattern),
-				ilike(schema.user.managedBy, pattern)
+				ilike(schema.endUser.managedBy, pattern)
 			)
 		);
 	}
@@ -52,7 +52,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (autoRenew !== undefined) conditions.push(eq(schema.subscription.autoRenew, autoRenew));
 
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
-	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
+	if (managedByFilter) conditions.push(eq(schema.endUser.managedBy, managedByFilter.name));
 
 	if (statusFilter === 'archived') {
 		conditions.push(eq(schema.subscription.archived, true));
@@ -98,7 +98,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				createdAt: schema.subscription.createdAt,
 				updatedAt: schema.subscription.updatedAt,
 				expiresAt: schema.subscription.expiresAt,
-				managedBy: schema.user.managedBy
+				managedBy: schema.endUser.managedBy
 			} as const
 		)[
 			sort as
@@ -119,10 +119,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.select({
 			...getTableColumns(schema.subscription),
 			devices: devicesCount,
-			managedBy: schema.user.managedBy
+			managedBy: schema.endUser.managedBy
 		})
 		.from(schema.subscription)
-		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+		.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 		.where(where)
 		.orderBy(orderBy)
 		.limit(pageSize)
@@ -131,7 +131,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const [{ total }] = await locals.db
 		.select({ total: count() })
 		.from(schema.subscription)
-		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+		.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 		.where(where);
 
 	return {
@@ -157,22 +157,24 @@ export const actions: Actions = {
 
 		const formData = await request.formData();
 
-		const userId = formData.get('newUserId') ?? '';
+		const endUserId = formData.get('newUserId') ?? '';
 		const customerId = formData.get('newCustomerId') ?? '';
 		const type = formData.get('newType') ?? '';
 		const subscriptionRenewal = formData.get('newSubscriptionRenewal') ?? '';
 
-		if (!userId || isNaN(Number(userId)) || Number(userId) <= 0) {
-			return fail(400, { message: 'Please enter a valid numeric user ID.' });
+		if (!endUserId || isNaN(Number(endUserId)) || Number(endUserId) <= 0) {
+			return fail(400, { message: 'Please enter a valid numeric End User ID.' });
 		}
 
 		const [existingUser] = await locals.db
 			.select()
-			.from(schema.user)
-			.where(eq(schema.user.id, Number(userId)));
+			.from(schema.endUser)
+			.where(eq(schema.endUser.id, Number(endUserId)));
 
 		if (!existingUser) {
-			return fail(400, { message: `There does not exist a user with the user id: ${userId}.` });
+			return fail(400, {
+				message: `There does not exist an End User with the End User id: ${endUserId}.`
+			});
 		}
 
 		if (
@@ -201,7 +203,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please select a subscription renewal.' });
 		}
 
-		const userIdNumber = Number(userId);
+		const endUserIdNumber = Number(endUserId);
 		const customerIdNumber = Number(customerId);
 
 		const createdAt = new Date();
@@ -216,7 +218,7 @@ export const actions: Actions = {
 
 		//--------------------------------------------------------------------------------------------
 		const newSubscription = {
-			userId: userIdNumber,
+			endUserId: endUserIdNumber,
 			customerId: customerIdNumber,
 			type: type as 'home' | 'home+' | 'pro' | 'pro+',
 			subscriptionRenewal,
@@ -232,7 +234,7 @@ export const actions: Actions = {
 			const [s] = await locals.db
 				.insert(schema.subscription)
 				.values({
-					userId: userIdNumber,
+					endUserId: endUserIdNumber,
 					customerId: customerIdNumber,
 					type: type as 'home' | 'home+' | 'pro' | 'pro+',
 					expiresAt: expiresAtString

@@ -37,7 +37,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// Group scoping applies to real staff only; the public demo shows everything
 	if (!locals.isDemo && staff && staff.group !== 'INNOVAID')
-		conditions.push(eq(schema.user.managedBy, staff.group));
+		conditions.push(eq(schema.endUser.managedBy, staff.group));
 
 	// Text search
 	const searchFilter = filter.trim();
@@ -48,7 +48,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				ilike(sql`${schema.product.serialNumber}::text`, pattern),
 				ilike(sql`${schema.product.status}::text`, pattern),
 				ilike(schema.productType.type, pattern),
-				ilike(schema.user.managedBy, pattern)
+				ilike(schema.endUser.managedBy, pattern)
 			)
 		);
 	}
@@ -61,16 +61,13 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (statusFilter === 'archived') {
 		conditions.push(eq(schema.product.archived, true));
 	} else if (statusFilter === 'active' || statusFilter === 'inactive') {
-		conditions.push(
-			eq(schema.product.archived, false),
-			eq(schema.product.status, statusFilter)
-		);
+		conditions.push(eq(schema.product.archived, false), eq(schema.product.status, statusFilter));
 	} else if (!showArchived) {
 		conditions.push(eq(schema.product.archived, false));
 	}
 
 	const managedBy = groups.find((g) => g.name === params.get('managedBy'));
-	if (managedBy) conditions.push(eq(schema.user.managedBy, managedBy.name));
+	if (managedBy) conditions.push(eq(schema.endUser.managedBy, managedBy.name));
 
 	const productType = productTypes.find((pt) => pt.type === params.get('type'));
 	if (productType) conditions.push(eq(schema.productType.type, productType.type));
@@ -100,7 +97,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				type: schema.productType.type,
 				createdAt: schema.product.createdAt,
 				updatedAt: schema.product.updatedAt,
-				managedBy: schema.user.managedBy
+				managedBy: schema.endUser.managedBy
 			} as const
 		)[sort as 'serialNumber' | 'status' | 'type' | 'createdAt' | 'updatedAt' | 'managedBy'] ??
 		schema.product.serialNumber;
@@ -116,7 +113,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		locals.db
 			.selectDistinct({
 				...getTableColumns(schema.product),
-				managedBy: schema.user.managedBy,
+				managedBy: schema.endUser.managedBy,
 				type: schema.productType.type,
 				statusSort
 			})
@@ -129,7 +126,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				schema.subscription,
 				eq(schema.subscriptionToProduct.licenseKey, schema.subscription.licenseKey)
 			)
-			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 			.leftJoin(schema.productType, productTypeJoin) // Changed to leftJoin
 			.where(where)
 			.orderBy(orderBy)
@@ -146,7 +143,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				schema.subscription,
 				eq(schema.subscriptionToProduct.licenseKey, schema.subscription.licenseKey)
 			)
-			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 			.leftJoin(schema.productType, productTypeJoin) // Keep joins identical
 			.where(where)
 	]);

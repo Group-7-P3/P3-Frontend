@@ -16,13 +16,13 @@
 	const role = $derived(data.staff.role);
 	const staffGroup = $derived(data.staff.group ?? '');
 
-	let userId = $state('');
+	let EnduserId = $state('');
 	let managedBy = $state('');
 	let dialogOpen = $state(false);
 
 	function formTouched() {
 		const distributorChanged = role === 'owner' && managedBy.trim() !== '';
-		return String(userId ?? '').trim() !== '' || distributorChanged;
+		return String(EnduserId ?? '').trim() !== '' || distributorChanged;
 	}
 
 	// Omit "are you sure?" dialog box, if form is not touched, and the escape key is pressed.
@@ -57,15 +57,15 @@
 			use:enhance={() => {
 				return async ({ result, update }) => {
 					if (result.type === 'success') {
-						toast.success('User has been created');
+						toast.success('End User has been created');
 						open = false;
 
-						userId = '';
+						EnduserId = '';
 						managedBy = '';
 
 						await update();
 					} else if (result.type === 'failure') {
-						toast.error((result.data?.message as string) ?? 'Failed to create user.');
+						toast.error((result.data?.message as string) ?? 'Failed to create End User.');
 					}
 				};
 			}}
@@ -84,20 +84,20 @@
 				<span class="sr-only">Close</span>
 			</Button>
 			<DialogHeader>
-				<DialogTitle class="text-center text-2xl">Create a new user</DialogTitle>
+				<DialogTitle class="text-center text-2xl">Create a new End User</DialogTitle>
 			</DialogHeader>
 
 			<Field.Set>
 				<Field.Group class="gap-4">
 					<!------ Field 1: User ID ------>
 					<Field.Field class="gap-1">
-						<Field.Label for="userID">User ID</Field.Label>
+						<Field.Label for="userID">End User ID</Field.Label>
 						<Input
 							type="number"
 							id="userID"
 							name="id"
-							placeholder="Write a new user ID"
-							bind:value={userId}
+							placeholder="Write a new End User ID"
+							bind:value={EnduserId}
 						/>
 					</Field.Field>
 
@@ -118,7 +118,7 @@
 
 					<!------ Sumbit ------>
 					{#if role === 'owner' || role === 'admin'}
-						<Button type="submit">Create a new user</Button>
+						<Button type="submit">Create a new End User</Button>
 					{/if}
 				</Field.Group>
 			</Field.Set>
@@ -145,7 +145,7 @@
 				onclick={() => {
 					dialogOpen = false;
 					open = false;
-					userId = '';
+					EnduserId = '';
 					managedBy = '';
 				}}
 			>

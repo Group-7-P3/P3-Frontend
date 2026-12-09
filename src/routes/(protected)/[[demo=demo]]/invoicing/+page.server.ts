@@ -50,7 +50,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.as('latest_invoice');
 
 	const conditions = [];
-	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
+	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.endUser.managedBy, staff.group));
 
 	conditions.push(eq(schema.subscription.autoRenew, false));
 	conditions.push(expiresWithinNextMonth());
@@ -66,7 +66,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				ilike(sql`${schema.subscription.licenseKey}::text`, pattern),
 				ilike(sql`${schema.subscription.customerId}::text`, pattern),
 				ilike(sql`${schema.subscription.type}::text`, pattern),
-				ilike(schema.user.managedBy, pattern)
+				ilike(schema.endUser.managedBy, pattern)
 			)
 		);
 	}
@@ -76,7 +76,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (type) conditions.push(eq(schema.subscription.type, type));
 
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
-	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
+	if (managedByFilter) conditions.push(eq(schema.endUser.managedBy, managedByFilter.name));
 
 	const statusFilter = params.get('status');
 	if (statusFilter === 'archived') conditions.push(eq(schema.subscription.archived, true));
@@ -126,7 +126,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				invoiceCreatedAt: latestInvoice.createdAt,
 				updatedAt: schema.subscription.updatedAt,
 				expiresAt: schema.subscription.expiresAt,
-				managedBy: schema.user.managedBy
+				managedBy: schema.endUser.managedBy
 			} as const
 		)[sort] ?? schema.subscription.licenseKey;
 
@@ -136,12 +136,12 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.select({
 			...getTableColumns(schema.subscription),
 			devices: devicesCount,
-			managedBy: schema.user.managedBy,
+			managedBy: schema.endUser.managedBy,
 			status: latestInvoice.status,
 			invoiceCreatedAt: latestInvoice.createdAt
 		})
 		.from(schema.subscription)
-		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+		.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 		.leftJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
 		.where(where)
 		.orderBy(orderBy)
@@ -151,7 +151,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const [{ total }] = await locals.db
 		.select({ total: count() })
 		.from(schema.subscription)
-		.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+		.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 		.leftJoin(latestInvoice, eq(schema.subscription.licenseKey, latestInvoice.licenseKey))
 		.where(where);
 
@@ -196,12 +196,12 @@ export const actions: Actions = {
 			expiresWithinNextMonth()
 		];
 		if (staff.group !== 'INNOVAID')
-			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
+			subscriptionConditions.push(eq(schema.endUser.managedBy, staff.group));
 
 		const [subscription] = await locals.db
 			.select({ licenseKey: schema.subscription.licenseKey })
 			.from(schema.subscription)
-			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 			.where(and(...subscriptionConditions))
 			.limit(1);
 
@@ -237,12 +237,12 @@ export const actions: Actions = {
 			expiresWithinNextMonth()
 		];
 		if (staff.group !== 'INNOVAID')
-			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
+			subscriptionConditions.push(eq(schema.endUser.managedBy, staff.group));
 
 		const [subscription] = await locals.db
 			.select({ licenseKey: schema.subscription.licenseKey })
 			.from(schema.subscription)
-			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 			.where(and(...subscriptionConditions))
 			.limit(1);
 
@@ -279,12 +279,12 @@ export const actions: Actions = {
 			expiresWithinNextMonth()
 		];
 		if (staff.group !== 'INNOVAID')
-			subscriptionConditions.push(eq(schema.user.managedBy, staff.group));
+			subscriptionConditions.push(eq(schema.endUser.managedBy, staff.group));
 
 		const [subscription] = await locals.db
 			.select({ licenseKey: schema.subscription.licenseKey })
 			.from(schema.subscription)
-			.innerJoin(schema.user, eq(schema.subscription.userId, schema.user.id))
+			.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 			.where(and(...subscriptionConditions))
 			.limit(1);
 
