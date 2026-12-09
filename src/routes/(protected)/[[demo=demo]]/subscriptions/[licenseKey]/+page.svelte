@@ -138,9 +138,9 @@
 
 				<Separator />
 
-				<!-- User ID -->
+				<!-- End User ID -->
 				<div class="flex items-center justify-between">
-					<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+					<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
 					<dd class="group font-mono text-sm font-medium text-foreground">
 						<Button
 							variant="ghost"
@@ -149,7 +149,7 @@
 							onclick={async (e) => {
 								e.stopPropagation();
 								try {
-									await navigator.clipboard.writeText(String(data.subscription.userId));
+									await navigator.clipboard.writeText(String(data.subscription.endUserId));
 									toast.success('Successfully copied to clipboard.');
 								} catch {
 									toast.error('Failed to copy to clipboard! Check browser permissions.');
@@ -158,7 +158,7 @@
 						>
 							<Copy class="h-3 w-3" />
 						</Button>
-						{data.subscription.userId}
+						{data.subscription.endUserId}
 						<Button
 							variant="outline"
 							size="icon-xs"
@@ -166,7 +166,7 @@
 								goto(
 									resolve('/(protected)/[[demo=demo]]/users/[id]', {
 										demo: data.demo,
-										id: String(data.subscription.userId)
+										id: String(data.subscription.endUserId)
 									})
 								);
 							}}
@@ -262,7 +262,7 @@
 					<dl class="grid gap-4">
 						<!-- User ID -->
 						<div class="flex items-center justify-between gap-4">
-							<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+							<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
 							<dd class="w-56">
 								<Field.Field>
 									<Input

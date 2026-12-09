@@ -51,7 +51,7 @@ async function main() {
 	await db.delete(schema.invoice);
 	await db.delete(schema.subscription);
 	await db.delete(schema.product);
-	await db.delete(schema.user);
+	await db.delete(schema.endUser);
 	await db.delete(schema.group);
 	await db.delete(schema.productType);
 
@@ -114,14 +114,14 @@ async function main() {
 		updatedAt: randomCopenhagenPast()
 	}));
 
-	const insertedUsers = await db.insert(schema.user).values(dummyUsers).returning();
+	const insertedUsers = await db.insert(schema.endUser).values(dummyUsers).returning();
 	console.log(`✅ Successfully seeded ${insertedUsers.length} users.`);
 
 	// Seed Subscriptions
 	console.log('💳 Inserting dummy subscriptions...');
 	const upcomingInvoiceSampleSize = 10;
 	const upcomingInvoiceLicenseKeys = new Set<number>();
-	const dummySubscriptions = insertedUsers.flatMap((user, userIndex) => {
+	const dummySubscriptions = insertedUsers.flatMap((endUser, userIndex) => {
 		const subCount = faker.number.int({ min: 1, max: 3 });
 
 		return Array.from({ length: subCount }).map((_, subscriptionIndex) => {
@@ -137,7 +137,7 @@ async function main() {
 			if (hasUpcomingInvoice) upcomingInvoiceLicenseKeys.add(licenseKey);
 
 			return {
-				userId: user.id,
+				endUserId: endUser.id,
 				customerId: faker.number.int({ min: 1000, max: 9999 }),
 				type: faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const),
 				licenseKey,

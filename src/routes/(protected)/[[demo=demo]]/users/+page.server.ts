@@ -21,11 +21,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const subscriptionCount = sql<number>`(
 		SELECT count(*)::int
 		FROM ${schema.subscription}
-		WHERE ${schema.subscription.userId} = ${schema.user.id}
+		WHERE ${schema.subscription.endUserId} = ${schema.endUser.id}
 	)`;
 
 	const conditions = [];
-	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
+	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.endUser.managedBy, staff.group));
 
 	const groups = await locals.db.select().from(schema.group);
 
@@ -35,8 +35,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		const pattern = `%${searchFilter}%`;
 		conditions.push(
 			or(
-				ilike(sql`${schema.user.id}::text`, pattern),
-				ilike(schema.user.managedBy, pattern),
+				ilike(sql`${schema.endUser.id}::text`, pattern),
+				ilike(schema.endUser.managedBy, pattern),
 				// ilike(sql`${schema.user.createdAt}::text`, pattern),
 				// ilike(sql`${schema.user.updatedAt}::text`, pattern),
 				ilike(sql`${subscriptionCount}::text`, pattern)
@@ -46,20 +46,20 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// Static filters
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
-	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
+	if (managedByFilter) conditions.push(eq(schema.endUser.managedBy, managedByFilter.name));
 
 	const statusFilter = params.get('status');
 	if (statusFilter === 'archived') {
-		conditions.push(eq(schema.user.archived, true));
+		conditions.push(eq(schema.endUser.archived, true));
 	} else if (statusFilter === 'active') {
-		conditions.push(eq(schema.user.archived, false));
+		conditions.push(eq(schema.endUser.archived, false));
 	} else if (!showArchived) {
-		conditions.push(eq(schema.user.archived, false));
+		conditions.push(eq(schema.endUser.archived, false));
 	}
 
 	for (const [column, key] of [
-		[schema.user.createdAt, 'createdAt'],
-		[schema.user.updatedAt, 'updatedAt']
+		[schema.endUser.createdAt, 'createdAt'],
+		[schema.endUser.updatedAt, 'updatedAt']
 	] as const) {
 		const from = dayBound(params.get(`${key}From`), false);
 		const to = dayBound(params.get(`${key}To`), true);
@@ -72,29 +72,29 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const sortColumn =
 		(
 			{
-				userId: schema.user.id,
-				status: sql<string>`CASE WHEN ${schema.user.archived} THEN 'Archived' ELSE 'Active' END`,
-				managedBy: schema.user.managedBy,
-				createdAt: schema.user.createdAt,
-				updatedAt: schema.user.updatedAt,
+				endUserId: schema.endUser.id,
+				status: sql<string>`CASE WHEN ${schema.endUser.archived} THEN 'Archived' ELSE 'Active' END`,
+				managedBy: schema.endUser.managedBy,
+				createdAt: schema.endUser.createdAt,
+				updatedAt: schema.endUser.updatedAt,
 				subscriptions: subscriptionCount
 			} as const
-		)[sort as 'userId' | 'status' | 'managedBy' | 'createdAt' | 'updatedAt' | 'subscriptions'] ??
-		schema.user.id;
+		)[sort as 'endUserId' | 'status' | 'managedBy' | 'createdAt' | 'updatedAt' | 'subscriptions'] ??
+		schema.endUser.id;
 
 	const orderBy = direction === 'desc' ? desc(sortColumn) : asc(sortColumn);
 
-	const users = await locals.db
+	const endUsers = await locals.db
 		.select({
-			...getTableColumns(schema.user),
+			...getTableColumns(schema.endUser),
 			subscriptions: subscriptionCount
 		})
-		.from(schema.user)
+		.from(schema.endUser)
 		.where(where)
 		.orderBy(orderBy)
 		.limit(pageSize)
 		.offset((page - 1) * pageSize);
-	const [{ total }] = await locals.db.select({ total: count() }).from(schema.user).where(where);
+	const [{ total }] = await locals.db.select({ total: count() }).from(schema.endUser).where(where);
 
 	// Get distributor from the actual staff groups that exist
 	const staffGroups = await locals.db
@@ -107,7 +107,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.filter((val): val is string => Boolean(val));
 
 	return {
-		users,
+		endUsers,
 		total,
 		page,
 		pageSize,
@@ -160,25 +160,25 @@ export const actions: Actions = {
 
 			const numericId = Number(rawId);
 			const existing = await locals.db
-				.select({ id: schema.user.id })
-				.from(schema.user)
-				.where(eq(schema.user.id, numericId));
+				.select({ id: schema.endUser.id })
+				.from(schema.endUser)
+				.where(eq(schema.endUser.id, numericId));
 
 			if (existing.length > 0) {
-				return fail(400, { message: `User ID ${numericId} already exists.` });
+				return fail(400, { message: `End User ID ${numericId} already exists.` });
 			}
 
-			await locals.db.insert(schema.user).values({
+			await locals.db.insert(schema.endUser).values({
 				id: numericId,
 				managedBy: validStaffGroup.group
 			});
 		} else {
-			await locals.db.insert(schema.user).values({
+			await locals.db.insert(schema.endUser).values({
 				managedBy: validStaffGroup.group
 			});
 		}
 
-		await createLog(locals.db, staff.id, staff.group, 'create_user');
+		await createLog(locals.db, staff.id, staff.group, 'create_endUser');
 
 		return { success: true };
 	}

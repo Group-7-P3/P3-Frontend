@@ -15,7 +15,7 @@
 	const columns = [
 		'licenseKey',
 		'customerId',
-		'userId',
+		'endUserId',
 		'type',
 		'createdAt',
 		'updatedAt',

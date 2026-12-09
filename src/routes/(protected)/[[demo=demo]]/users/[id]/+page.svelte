@@ -37,11 +37,11 @@
 			return true;
 		}
 		if (!/^\d+$/.test(trimmed) || Number(trimmed) <= 0) {
-			clientError = 'User ID must be a number';
+			clientError = 'End User ID must be a number';
 			return false;
 		}
 		if (Number(trimmed) === data.user.id) {
-			clientError = 'New User ID cannot be the same';
+			clientError = 'New End User ID cannot be the same';
 			return false;
 		}
 		clientError = null;
@@ -71,7 +71,7 @@
 </script>
 
 <svelte:head>
-	<title>User {data.user.id}</title>
+	<title>End User {data.user.id}</title>
 </svelte:head>
 
 <div class="w-full space-y-6 text-left">
@@ -86,13 +86,13 @@
 		<Card.Root class="md:col-span-2">
 			<Card.Header>
 				<Card.Title>
-					User: {data.user.id}
+					End User: {data.user.id}
 				</Card.Title>
 			</Card.Header>
 			<Card.Content class="space-y-2">
-				<!-- Row 1: User ID -->
+				<!-- Row 1: End User ID -->
 				<div class="group flex items-center justify-between border-b py-2 last:border-0">
-					<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+					<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
 					<dd class="flex items-center gap-2 font-mono text-sm font-medium text-foreground">
 						<Button
 							variant="ghost"
@@ -159,7 +159,7 @@
 		<!-- Right Box: Edit Form -->
 		<Card.Root class="md:col-span-3">
 			<Card.Header>
-				<Card.Title>Edit User</Card.Title>
+				<Card.Title>Edit End User</Card.Title>
 			</Card.Header>
 			<Card.Content>
 				<form
@@ -174,7 +174,7 @@
 					<dl class="grid gap-4">
 						<!-- Row 1: User ID ) -->
 						<div class="flex items-center justify-between gap-4">
-							<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+							<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
 							<dd class="w-56">
 								<Field.Field>
 									<Input
@@ -186,7 +186,7 @@
 										oninput={() => {
 											if (clientError) validateUserId();
 										}}
-										placeholder="Enter new User ID"
+										placeholder="Enter new End User ID"
 									/>
 									{#if userIdError}
 										<Field.Error>{userIdError}</Field.Error>
@@ -324,7 +324,7 @@
 				</div>
 			{:else}
 				<p class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-					No subscriptions found for this user.
+					No subscriptions found for this End User.
 				</p>
 			{/if}
 		</Card.Content>
@@ -335,8 +335,8 @@
 <AlertDialog.Root bind:open={confirmDialogOpen}>
 	<AlertDialog.Content>
 		<AlertDialog.Header>
-			<AlertDialog.Title>Confirm user changes?</AlertDialog.Title>
-			<AlertDialog.Description>This action will update the user.</AlertDialog.Description>
+			<AlertDialog.Title>Confirm End User changes?</AlertDialog.Title>
+			<AlertDialog.Description>This action will update the End User.</AlertDialog.Description>
 		</AlertDialog.Header>
 		<AlertDialog.Footer>
 			<AlertDialog.Cancel type="button">Cancel</AlertDialog.Cancel>

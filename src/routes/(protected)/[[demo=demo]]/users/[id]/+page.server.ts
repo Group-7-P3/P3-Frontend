@@ -1,6 +1,6 @@
 import type { PageServerLoad } from './$types';
 import * as schema from '$lib/server/db/schema';
-import { user as userTable, subscription } from '$lib/server/db/schema';
+import { endUser as userTable, subscription } from '$lib/server/db/schema';
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
 import { createLog } from '#lib/server-utils.ts';
@@ -9,19 +9,19 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 	const userId = Number(params.id);
 
 	if (isNaN(userId)) {
-		throw error(400, 'Invalid user ID');
+		throw error(400, 'Invalid End User ID');
 	}
 	// Fetch the user matching the route id
 	const [user] = await locals.db.select().from(userTable).where(eq(userTable.id, userId));
 
 	if (!user) {
-		error(404, 'User not found');
+		error(404, 'endUser not found');
 	}
 	// Fetch all subscriptions linked to the user
 	const subscriptions = await locals.db
 		.select()
 		.from(subscription)
-		.where(eq(subscription.userId, userId));
+		.where(eq(subscription.endUserId, userId));
 
 	//Query all unique `group` names from the 'staff' table
 	const staffGroups = await locals.db
@@ -70,11 +70,11 @@ export const actions: Actions = {
 				await tx.update(userTable).set({ id: newId, managedBy }).where(eq(userTable.id, currentId));
 				await tx
 					.update(subscription)
-					.set({ userId: newId })
-					.where(eq(subscription.userId, currentId));
+					.set({ endUserId: newId })
+					.where(eq(subscription.endUserId, currentId));
 			});
 
-			await createLog(locals.db, staff.id, staff.group, 'update_user');
+			await createLog(locals.db, staff.id, staff.group, 'update_endUser');
 
 			redirect(303, `/users/${newId}`);
 		}

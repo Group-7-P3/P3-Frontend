@@ -12,18 +12,18 @@
 	// Find the session, and get the users role
 	const role = $derived(data.staff.role);
 
-	const columns = ['userId', 'createdAt', 'updatedAt', 'subscriptions', 'status', 'managedBy'];
+	const columns = ['id', 'createdAt', 'updatedAt', 'subscriptions', 'status', 'managedBy'];
 
 	const formattedUsers = $derived(
-		data.users.map((user) => ({
+		data.endUsers.map((user) => ({
 			...user,
-			userId: user.id,
+			EnduserId: user.id,
 			status: user.archived ? 'Archived' : 'Active',
 			managedBy: wordsToTitleCase(user.managedBy)
 		}))
 	);
 
-	type UserRecord = (typeof data.users)[number];
+	type UserRecord = (typeof data.endUsers)[number];
 
 	/**
 	 * This very small function is just a link when clicking a row in the user table.
@@ -36,7 +36,7 @@
 </script>
 
 <svelte:head>
-	<title>Users</title>
+	<title>End Users</title>
 </svelte:head>
 
 <DataTable
@@ -50,9 +50,9 @@
 	direction={data.direction}
 	route="/(protected)/[[demo=demo]]/users"
 	onRowClick={handleRowClick}
-	title="Users"
+	title="End Users"
 	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
-	addLabel="Create User"
+	addLabel="Create End User"
 	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
