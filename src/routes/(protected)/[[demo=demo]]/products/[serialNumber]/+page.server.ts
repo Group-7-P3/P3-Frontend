@@ -36,7 +36,7 @@ export const actions: Actions = {
 		if (!locals.session || !staff) return fail(403, { message: 'Unauthorized' });
 
 		const formData = await request.formData();
-		const status = formData.get('status') as 'active' | 'inactive' | 'archived';
+		const status = formData.get('status') as 'active' | 'inactive';
 		const targetScope = formData.get('targetScope') as string;
 		const newLicenseKey = formData.get('newLicenseKey') as string | null;
 

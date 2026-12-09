@@ -1,4 +1,10 @@
-import { logTypes, productStatusTypes, severityTypes, subscriptionTypes } from '#lib/types.ts';
+import {
+	invoiceStatusTypes,
+	logTypes,
+	productStatusTypes,
+	severityTypes,
+	subscriptionTypes
+} from '#lib/types.ts';
 import { relations } from 'drizzle-orm';
 import {
 	pgTable,
@@ -17,6 +23,7 @@ export const subscriptionType = pgEnum('subscription_type', subscriptionTypes);
 export const productStatus = pgEnum('product_status', productStatusTypes);
 export const severityType = pgEnum('severity_type', severityTypes);
 export const logType = pgEnum('log_type', logTypes);
+export const invoiceType = pgEnum('invoice_type', invoiceStatusTypes);
 
 export const user = pgTable(
 	'user',
@@ -27,7 +34,8 @@ export const user = pgTable(
 			.default('INNOVAID')
 			.references(() => group.name),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+		archived: boolean('archived').notNull().default(false)
 	},
 	(table) => [index('user_managed_by_idx').on(table.managedBy)]
 );
@@ -46,7 +54,8 @@ export const subscription = pgTable(
 		expiresAt: date('expires_at').notNull(),
 		autoRenew: boolean('auto_renew').notNull().default(false),
 		paymentProvider: text('payment_provider'),
-		externalPaymentReference: text('external_payment_reference')
+		externalPaymentReference: text('external_payment_reference'),
+		archived: boolean('archived').notNull().default(false)
 	},
 	(table) => [index('subscription_user_id_idx').on(table.userId)]
 );
@@ -55,7 +64,8 @@ export const product = pgTable('product', {
 	serialNumber: integer('serial_number').primaryKey(),
 	status: productStatus('status').notNull().default('inactive'),
 	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
-	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow()
+	updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+	archived: boolean('archived').notNull().default(false)
 });
 
 export const activity = pgTable(
@@ -91,6 +101,15 @@ export const log = pgTable('log', {
 	type: logType('type').notNull(),
 	message: text('message'),
 	createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull()
+});
+
+export const invoice = pgTable('invoice', {
+	id: serial('id').primaryKey(),
+	status: invoiceType('status').notNull(),
+	createdAt: timestamp('created_at').notNull().defaultNow(),
+	licenseKey: integer('license_key')
+		.notNull()
+		.references(() => subscription.licenseKey, { onDelete: 'cascade' })
 });
 
 export const subscriptionToProduct = pgTable(

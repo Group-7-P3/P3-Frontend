@@ -4,10 +4,13 @@ import * as dotenv from 'dotenv';
 
 dotenv.config();
 
-const connectionString = process.env.DATABASE_URL;
+const isDemo = process.env.DB_TARGET === 'demo';
+const connectionString = isDemo ? process.env.DEMO_DATABASE_URL : process.env.DATABASE_URL;
 
 if (!connectionString) {
-	console.error('❌ DATABASE_URL is not set in environment variables.');
+	console.error(
+		`❌ ${isDemo ? 'DEMO_DATABASE_URL' : 'DATABASE_URL'} is not set in environment variables.`
+	);
 	process.exit(1);
 }
 
@@ -20,8 +23,9 @@ async function reset() {
 		await sql`DROP SCHEMA public CASCADE;`;
 		await sql`CREATE SCHEMA public;`;
 	} else {
-		console.log('🗑️ Resetting app data while preserving staff...');
-		await sql`TRUNCATE TABLE "log", "activity", "subscription_to_product", "subscription", "product", "user", "group", "product_type" RESTART IDENTITY CASCADE;`;
+		console.log(`🗑️ Resetting ${isDemo ? 'DEMO' : 'LIVE'} app data while preserving staff...`);
+		await sql`TRUNCATE TABLE "invoice", "log", "activity", "subscription_to_product", "subscription", "product", "user", "group", "product_type" RESTART IDENTITY CASCADE;`;
+		await sql`ALTER TABLE "invoice" ALTER COLUMN "status" DROP DEFAULT;`;
 	}
 	console.log('✅ Database reset successfully!');
 	await sql.end();

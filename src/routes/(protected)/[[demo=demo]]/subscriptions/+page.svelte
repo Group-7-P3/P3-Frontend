@@ -20,6 +20,7 @@
 		'createdAt',
 		'updatedAt',
 		'expiresAt',
+		'status',
 		'autoRenew',
 		'devices',
 		'managedBy'
@@ -32,7 +33,12 @@
 		data.subscriptions.map((sub) => ({
 			...sub,
 			type: wordsToTitleCase(sub.type),
-			autoRenew: wordsToTitleCase(sub.autoRenew.toString())
+			autoRenew: wordsToTitleCase(sub.autoRenew.toString()),
+			status: sub.archived
+				? 'Archived'
+				: new Date(sub.expiresAt).getTime() < Date.now()
+					? 'Inactive'
+					: 'Active'
 		}))
 	);
 
@@ -68,10 +74,21 @@
 		? () => (open = !open)
 		: undefined}
 	addLabel="Create subscription"
+	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
 		{ key: 'expiresAt', label: 'Expires At', type: 'date-range' },
+		{
+			key: 'status',
+			label: 'Status',
+			type: 'select',
+			options: [
+				{ value: 'active', label: 'Active' },
+				{ value: 'inactive', label: 'Inactive' },
+				{ value: 'archived', label: 'Archived' }
+			]
+		},
 		{
 			key: 'type',
 			label: 'Type',

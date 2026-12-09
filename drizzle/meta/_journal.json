@@ -50,6 +50,27 @@
       "when": 1796300092480,
       "tag": "0006_fixed_several_mistakes",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796636828822,
+      "tag": "0007_invoice",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796641726780,
+      "tag": "0008_archived",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796722677473,
+      "tag": "0009_status-none-removed",
+      "breakpoints": true
     }
   ]
 }

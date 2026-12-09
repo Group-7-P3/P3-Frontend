@@ -26,7 +26,7 @@
 	const formattedProducts: ProductRow[] = $derived(
 		data.products.map((p) => ({
 			...p,
-			status: snakeToTitleCase(p.status),
+			status: p.archived ? 'Archived' : snakeToTitleCase(p.status),
 			type: p.type ? snakeToTitleCase(p.type) : null
 		}))
 	);
@@ -59,6 +59,7 @@
 	title="Products"
 	onAddClick={role === 'owner' ? () => (open = !open) : undefined}
 	addLabel="Create Product Type"
+	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },

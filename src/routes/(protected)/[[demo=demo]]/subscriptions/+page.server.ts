@@ -15,12 +15,15 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const pageSize = Math.max(1, Number(url.searchParams.get('size')) || 10);
 	const filter = url.searchParams.get('filter') ?? '';
 	const sortParam = url.searchParams.get('sort');
+	const showArchived = url.searchParams.get('showArchived') === 'true';
 	const sort = sortParam && sortParam !== 'none' ? sortParam : '';
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
 
 	const conditions = [];
 	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.user.managedBy, staff.group));
 
+	const statusFilter = params.get('status');
+	const expiredSubscription = sql`(${schema.subscription.expiresAt}::timestamp AT TIME ZONE 'UTC') < CURRENT_TIMESTAMP`;
 	const groups = await locals.db.select().from(schema.group);
 
 	// Text search
@@ -51,6 +54,16 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const managedByFilter = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedByFilter) conditions.push(eq(schema.user.managedBy, managedByFilter.name));
 
+	if (statusFilter === 'archived') {
+		conditions.push(eq(schema.subscription.archived, true));
+	} else if (statusFilter === 'inactive') {
+		conditions.push(eq(schema.subscription.archived, false), expiredSubscription);
+	} else if (statusFilter === 'active') {
+		conditions.push(eq(schema.subscription.archived, false), sql`NOT (${expiredSubscription})`);
+	} else if (!showArchived) {
+		conditions.push(eq(schema.subscription.archived, false));
+	}
+
 	for (const [column, key] of [
 		[schema.subscription.createdAt, 'createdAt'],
 		[schema.subscription.updatedAt, 'updatedAt'],
@@ -76,6 +89,11 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				licenseKey: schema.subscription.licenseKey,
 				customerId: schema.subscription.customerId,
 				type: schema.subscription.type,
+				status: sql<string>`CASE
+					WHEN ${schema.subscription.archived} THEN 'Archived'
+					WHEN ${expiredSubscription} THEN 'Inactive'
+					ELSE 'Active'
+				END`,
 				devices: devicesCount, // new
 				createdAt: schema.subscription.createdAt,
 				updatedAt: schema.subscription.updatedAt,
@@ -87,6 +105,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				| 'licenseKey'
 				| 'customerId'
 				| 'type'
+				| 'status'
 				| 'devices'
 				| 'createdAt'
 				| 'updatedAt'

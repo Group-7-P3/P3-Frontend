@@ -24,11 +24,15 @@ function getCopenhagenDate(date: Date = new Date()): Date {
 	return new Date(copenhagenString);
 }
 
-// Generate a random date strictly between 2 year ago and now (Copenhagen timezone)
-function randomCopenhagenPast(): Date {
+// Generate a random date within the given number of months before now (Copenhagen timezone)
+function randomCopenhagenPast(monthsBack = 24): Date {
 	const now = new Date();
-	const past = new Date();
-	past.setFullYear(now.getFullYear() - 2);
+	const past = new Date(now);
+	const dayOfMonth = past.getDate();
+	past.setDate(1);
+	past.setMonth(past.getMonth() - monthsBack);
+	const lastDayOfMonth = new Date(past.getFullYear(), past.getMonth() + 1, 0).getDate();
+	past.setDate(Math.min(dayOfMonth, lastDayOfMonth));
 
 	const rawDate = faker.date.between({ from: past, to: now });
 	return getCopenhagenDate(rawDate);
@@ -44,6 +48,7 @@ async function main() {
 	await db.delete(schema.log);
 	await db.delete(schema.activity);
 	await db.delete(schema.subscriptionToProduct);
+	await db.delete(schema.invoice);
 	await db.delete(schema.subscription);
 	await db.delete(schema.product);
 	await db.delete(schema.user);
@@ -90,7 +95,8 @@ async function main() {
 
 		return {
 			serialNumber,
-			status: faker.helpers.arrayElement(['inactive', 'active', 'archived'] as const),
+			status: faker.helpers.arrayElement(['inactive', 'active'] as const),
+			archived: faker.datatype.boolean(1 / 3),
 			createdAt: randomCopenhagenPast(),
 			updatedAt: randomCopenhagenPast()
 		};
@@ -103,6 +109,7 @@ async function main() {
 	console.log('👤 Inserting dummy users...');
 	const dummyUsers = Array.from({ length: 100 }).map(() => ({
 		managedBy: faker.helpers.arrayElement(['INNOVAID', 'Italy', 'Norway'] as const),
+		archived: faker.datatype.boolean(1 / 3),
 		createdAt: randomCopenhagenPast(),
 		updatedAt: randomCopenhagenPast()
 	}));
@@ -112,25 +119,33 @@ async function main() {
 
 	// Seed Subscriptions
 	console.log('💳 Inserting dummy subscriptions...');
-	const dummySubscriptions = insertedUsers.flatMap((user) => {
+	const upcomingInvoiceSampleSize = 10;
+	const upcomingInvoiceLicenseKeys = new Set<number>();
+	const dummySubscriptions = insertedUsers.flatMap((user, userIndex) => {
 		const subCount = faker.number.int({ min: 1, max: 3 });
 
-		return Array.from({ length: subCount }).map(() => {
+		return Array.from({ length: subCount }).map((_, subscriptionIndex) => {
+			const hasUpcomingInvoice = userIndex < upcomingInvoiceSampleSize && subscriptionIndex === 0;
 			const createdAt = randomCopenhagenPast();
-			const durationDays = faker.number.int({ min: 30, max: 365 });
-			const expiresAt = new Date(createdAt);
+			const durationDays = hasUpcomingInvoice
+				? faker.number.int({ min: 1, max: 7 })
+				: faker.number.int({ min: 30, max: 365 });
+			const expiresAt = hasUpcomingInvoice ? new Date() : new Date(createdAt);
 			expiresAt.setDate(expiresAt.getDate() + durationDays);
 			const finalExpiresAt = getCopenhagenDate(expiresAt);
+			const licenseKey = faker.number.int({ min: 100000, max: 999999 });
+			if (hasUpcomingInvoice) upcomingInvoiceLicenseKeys.add(licenseKey);
 
 			return {
 				userId: user.id,
 				customerId: faker.number.int({ min: 1000, max: 9999 }),
 				type: faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const),
-				licenseKey: faker.number.int({ min: 100000, max: 999999 }),
+				licenseKey,
 				createdAt: createdAt,
 				updatedAt: createdAt,
 				expiresAt: finalExpiresAt.toISOString(),
-				autoRenew: faker.datatype.boolean(0.8)
+				autoRenew: hasUpcomingInvoice ? false : faker.datatype.boolean(0.8),
+				archived: hasUpcomingInvoice ? false : faker.datatype.boolean(1 / 3)
 			};
 		});
 	});
@@ -141,6 +156,23 @@ async function main() {
 		.returning();
 
 	console.log(`✅ Successfully seeded ${insertedSubscriptions.length} subscriptions.`);
+
+	// Seed Invoices
+	console.log('🧾 Inserting dummy invoices...');
+	const dummyInvoices = insertedSubscriptions
+		.filter((sub) => !sub.autoRenew)
+		.flatMap((sub) =>
+			Array.from({ length: faker.number.int({ min: 0, max: 3 }) }).map(() => ({
+				licenseKey: sub.licenseKey,
+				status: faker.helpers.arrayElement(['sent', 'paid'] as const),
+				createdAt: upcomingInvoiceLicenseKeys.has(sub.licenseKey)
+					? getCopenhagenDate()
+					: randomCopenhagenPast(1)
+			}))
+		);
+
+	const insertedInvoices = await db.insert(schema.invoice).values(dummyInvoices).returning();
+	console.log(`✅ Successfully seeded ${insertedInvoices.length} invoices.`);
 
 	// Seed Subscription-Product assignments
 	console.log('🔗 Linking products to subscriptions...');

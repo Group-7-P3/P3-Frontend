@@ -12,12 +12,13 @@
 	// Find the session, and get the users role
 	const role = $derived(data.staff.role);
 
-	const columns = ['userId', 'createdAt', 'updatedAt', 'subscriptions', 'managedBy'];
+	const columns = ['userId', 'createdAt', 'updatedAt', 'subscriptions', 'status', 'managedBy'];
 
 	const formattedUsers = $derived(
 		data.users.map((user) => ({
 			...user,
 			userId: user.id,
+			status: user.archived ? 'Archived' : 'Active',
 			managedBy: wordsToTitleCase(user.managedBy)
 		}))
 	);
@@ -52,9 +53,19 @@
 	title="Users"
 	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
 	addLabel="Create user"
+	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },
 		{ key: 'updatedAt', label: 'Updated At', type: 'date-range' },
+		{
+			key: 'status',
+			label: 'Status',
+			type: 'select',
+			options: [
+				{ value: 'active', label: 'Active' },
+				{ value: 'archived', label: 'Archived' }
+			]
+		},
 		{
 			key: 'managedBy',
 			label: 'Managed By',

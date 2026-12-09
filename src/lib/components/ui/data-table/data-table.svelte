@@ -17,7 +17,15 @@
 	import Button, { buttonVariants } from '../button/button.svelte';
 	import { cn } from 'cn';
 	import { Input } from '../input/index.js';
-	import { ChevronDown, Copy, Plus, Funnel, ChevronRight, ChevronLeft } from '@lucide/svelte';
+	import {
+		ChevronDown,
+		Copy,
+		Plus,
+		Funnel,
+		ChevronRight,
+		ChevronLeft,
+		Archive
+	} from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { navigating, page as currentPage } from '$app/state';
@@ -29,25 +37,14 @@
 	import { page as thisPage } from '$app/state';
 	import PopoverRangeCalendar from '../popover-range-calendar.svelte';
 	import { parseDate } from '@internationalized/date';
-
-	type PaginatedBase =
-		| '/(protected)/[[demo=demo]]/users'
-		| '/(protected)/[[demo=demo]]/products'
-		| '/(protected)/[[demo=demo]]/subscriptions'
-		| '/(protected)/[[demo=demo]]/staff'
-		| '/(protected)/[[demo=demo]]/logs';
-	type PaginatedRoute =
-		| `/(protected)/[[demo=demo]]/users?${string}`
-		| `/(protected)/[[demo=demo]]/products?${string}`
-		| `/(protected)/[[demo=demo]]/subscriptions?${string}`
-		| `/(protected)/[[demo=demo]]/staff?${string}`
-		| `/(protected)/[[demo=demo]]/logs?${string}`;
-	type DataTableFilters = {
-		key: string;
-		label: string;
-		type: 'date-range' | 'select';
-		options?: { label: string; value: string }[];
-	}[];
+	import DataTableActions from './data-table-actions.svelte';
+	import type {
+		DataTableActionType,
+		DataTableFilterType,
+		PaginatedBase,
+		PaginatedRoute
+	} from './data-table-types.js';
+	import Toggle from '../toggle/toggle.svelte';
 
 	type DataTableProps<TData extends RowData> = {
 		title?: string;
@@ -63,8 +60,10 @@
 		sort: string;
 		direction: 'asc' | 'desc';
 		route: PaginatedBase;
-		filters?: DataTableFilters;
+		filters?: DataTableFilterType[];
+		actions?: DataTableActionType[];
 		addLabel?: string;
+		showArchivedCheckbox?: boolean;
 	};
 
 	let {
@@ -82,7 +81,9 @@
 		direction,
 		route,
 		filters,
-		addLabel = 'Add new'
+		actions,
+		addLabel = 'Add new',
+		showArchivedCheckbox = false
 	}: DataTableProps<TData> = $props();
 	let isMounted = $derived(true);
 	let filtersOpen = $state(false);
@@ -142,55 +143,69 @@
 	}
 
 	const columnHelper = createColumnHelper<DataTableFeatures, TData>();
-	const cols = columnHelper.columns([
-		// svelte-ignore state_referenced_locally
-		...(onRowClick
-			? [
-					columnHelper.display({
-						id: 'open',
-						meta: {
-							class: 'mr-4 pr-4',
-							className: 'mr-4 pr-4'
-						},
-						cell: ({ row }) =>
-							renderComponent(DataTableOpenButton, {
-								// eslint-disable-next-line @typescript-eslint/no-explicit-any
-								row: row as any,
-								onClick: onRowClick as (row: RowData) => void,
-								'aria-label': 'Select row'
-							}),
-						enableSorting: false,
-						enableHiding: false
-					})
-				]
-			: []),
-		// svelte-ignore state_referenced_locally
-		...columns.map((col, i) => {
-			const label = camelToTitleCase(col);
-			const isTime = isTimestamp(col);
-
-			return columnHelper.accessor((row) => row[col as keyof TData], {
-				id: col,
-				enableHiding: i > 0,
-				header: ({ column }) => {
-					const sorted = column.getIsSorted();
-					const onclick = column.getToggleSortingHandler();
-
-					return renderComponent(DataTableButton, {
-						label,
-						sorted,
-						onclick
-					});
-				},
-				...(isTime && {
-					cell: ({ getValue }) =>
-						renderComponent(DataTableDate, {
-							value: getValue()
+	const cols = $derived(
+		columnHelper.columns([
+			...(onRowClick
+				? [
+						columnHelper.display({
+							id: 'open',
+							meta: {
+								class: 'mr-4 pr-4',
+								className: 'mr-4 pr-4'
+							},
+							cell: ({ row }) =>
+								renderComponent(DataTableOpenButton, {
+									// eslint-disable-next-line @typescript-eslint/no-explicit-any
+									row: row as any,
+									onClick: onRowClick as (row: RowData) => void,
+									'aria-label': 'Select row'
+								}),
+							enableSorting: false,
+							enableHiding: false
 						})
-				})
-			});
-		})
-	]);
+					]
+				: []),
+
+			...columns.map((col, i) => {
+				const label = camelToTitleCase(col);
+				const isTime = isTimestamp(col);
+
+				return columnHelper.accessor((row) => row[col as keyof TData], {
+					id: col,
+					enableHiding: i > 0,
+					header: ({ column }) => {
+						const sorted = column.getIsSorted();
+						const onclick = column.getToggleSortingHandler();
+
+						return renderComponent(DataTableButton, {
+							label,
+							sorted,
+							onclick
+						});
+					},
+					...(isTime && {
+						cell: ({ getValue }) =>
+							renderComponent(DataTableDate, {
+								value: getValue()
+							})
+					})
+				});
+			}),
+
+			...(actions
+				? [
+						columnHelper.display({
+							id: 'actions',
+							cell: ({ row }) =>
+								renderComponent(DataTableActions, {
+									row: row.original,
+									actions
+								})
+						})
+					]
+				: [])
+		])
+	);
 
 	const table = createTable({
 		features,
@@ -198,6 +213,7 @@
 		get data() {
 			return data;
 		},
+		// svelte-ignore state_referenced_locally
 		columns: cols,
 		state: {
 			get sorting() {
@@ -280,7 +296,11 @@
 											onValueChange={(v) => (draft[f.key] = v)}
 										>
 											<Select.Trigger class="w-full max-w-48">
-												<Select.Value placeholder={`Select a ${f.label.toLowerCase()}`} />
+												<Select.Value
+													placeholder={`Select ${
+														/^[aeiou]/i.test(f.label.trim()) ? 'an' : 'a'
+													} ${f.label.toLowerCase()}`}
+												/>
 											</Select.Trigger>
 											<Select.Content>
 												<Select.Group>
@@ -310,9 +330,6 @@
 						</Dialog.Footer>
 					</Dialog.Content>
 				</Dialog.Root>
-			{/if}
-			{#if onAddClick}
-				<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
 			{/if}
 		</div>
 		<div class="flex items-center gap-2">
@@ -356,6 +373,23 @@
 			</DropdownMenu.Root>
 		</div>
 	</div>
+	<div class="flex items-center gap-2">
+		{#if showArchivedCheckbox}
+			<Toggle
+				id="show-archived-checkbox"
+				name="show-archived-checkbox"
+				variant="outline"
+				pressed={currentPage.url.searchParams.get('showArchived') === 'true'}
+				onPressedChange={(pressed) => updateQuery({ showArchived: pressed ? 'true' : '' })}
+			>
+				<Archive class="group-aria-pressed/toggle:fill-foreground/40" />
+				Show Archived
+			</Toggle>
+		{/if}
+		{#if onAddClick}
+			<Button onclick={onAddClick}><Plus /> {addLabel}</Button>
+		{/if}
+	</div>
 	<div class="relative overflow-hidden rounded-md border" aria-busy={showLoading}>
 		{#if showLoading}
 			<div
@@ -393,7 +427,7 @@
 								<div class="flex min-h-8 items-center justify-between gap-2">
 									<span class="flex items-center gap-2 truncate">
 										<FlexRender {cell} />
-										{#if cell.column.id !== 'open'}
+										{#if cell.column.id !== 'open' && !cell.column.id.startsWith('actions')}
 											<Button
 												variant="ghost"
 												size="icon-xs"
