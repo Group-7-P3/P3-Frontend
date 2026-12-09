@@ -25,7 +25,7 @@ export const severityType = pgEnum('severity_type', severityTypes);
 export const logType = pgEnum('log_type', logTypes);
 export const invoiceType = pgEnum('invoice_type', invoiceStatusTypes);
 
-export const user = pgTable(
+export const endUser = pgTable(
 	'user',
 	{
 		id: serial('id').primaryKey(),
@@ -44,9 +44,9 @@ export const subscription = pgTable(
 	'subscription',
 	{
 		licenseKey: serial('license_key').primaryKey(),
-		userId: integer('user_id')
+		endUserId: integer('end_user_id')
 			.notNull()
-			.references(() => user.id, { onDelete: 'cascade' }),
+			.references(() => endUser.id, { onDelete: 'cascade' }),
 		customerId: integer('customer_id').notNull(),
 		type: subscriptionType('type').notNull().default('home'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
@@ -57,7 +57,7 @@ export const subscription = pgTable(
 		externalPaymentReference: text('external_payment_reference'),
 		archived: boolean('archived').notNull().default(false)
 	},
-	(table) => [index('subscription_user_id_idx').on(table.userId)]
+	(table) => [index('subscription_user_id_idx').on(table.endUserId)]
 );
 
 export const product = pgTable('product', {
@@ -128,16 +128,16 @@ export const subscriptionToProduct = pgTable(
 	]
 );
 
-export const userRelations = relations(user, ({ many }) => ({
+export const userRelations = relations(endUser, ({ many }) => ({
 	subscription: many(subscription, {
 		relationName: 'userToSubscriptions'
 	})
 }));
 
 export const subscriptionRelations = relations(subscription, ({ many, one }) => ({
-	user: one(user, {
-		fields: [subscription.userId],
-		references: [user.id],
+	user: one(endUser, {
+		fields: [subscription.endUserId],
+		references: [endUser.id],
 		relationName: 'userToSubscriptions'
 	}),
 	subscriptionToProduct: many(subscriptionToProduct)

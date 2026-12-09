@@ -14,7 +14,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		.select({
 			licenseKey: schema.subscription.licenseKey,
 			type: schema.subscription.type,
-			userId: schema.subscription.userId
+			userId: schema.subscription.endUserId
 		})
 		.from(schema.subscription)
 		.innerJoin(
