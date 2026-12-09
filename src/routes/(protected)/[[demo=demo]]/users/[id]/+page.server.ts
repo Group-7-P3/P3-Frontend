@@ -2,13 +2,16 @@ import type { PageServerLoad } from './$types';
 import * as schema from '$lib/server/db/schema';
 import { endUser as userTable, subscription } from '$lib/server/db/schema';
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
+import { resolve } from '$app/paths';
 import { asc, eq } from 'drizzle-orm';
 import { createLog } from '#lib/server-utils.ts';
+
+const MAX_USER_ID = 2_147_483_647;
 
 export const load: PageServerLoad = async ({ locals, params }) => {
 	const userId = Number(params.id);
 
-	if (isNaN(userId)) {
+	if (!Number.isSafeInteger(userId) || userId <= 0 || userId > MAX_USER_ID) {
 		throw error(400, 'Invalid End User ID');
 	}
 	// Fetch the user matching the route id
@@ -47,13 +50,21 @@ export const actions: Actions = {
 		const staff = locals.user;
 		if (!locals.session || !staff) return fail(403, { message: 'Unauthorized' });
 		const currentId = Number(params.id);
+		if (!Number.isSafeInteger(currentId) || currentId <= 0 || currentId > MAX_USER_ID) {
+			return fail(400, { error: 'Invalid End User ID' });
+		}
 		const formData = await request.formData();
 
 		const rawId = String(formData.get('userId') ?? '').trim();
 		const managedBy = String(formData.get('managedBy') ?? '').trim();
 		const newId = rawId === '' ? currentId : Number(rawId);
 
-		if (isNaN(newId) || newId <= 0) {
+		if (
+			(rawId !== '' && !/^\d+$/.test(rawId)) ||
+			!Number.isSafeInteger(newId) ||
+			newId <= 0 ||
+			newId > MAX_USER_ID
+		) {
 			return fail(400, { error: 'Please enter a valid User ID' });
 		}
 
@@ -68,15 +79,17 @@ export const actions: Actions = {
 
 			await locals.db.transaction(async (tx) => {
 				await tx.update(userTable).set({ id: newId, managedBy }).where(eq(userTable.id, currentId));
-				await tx
-					.update(subscription)
-					.set({ endUserId: newId })
-					.where(eq(subscription.endUserId, currentId));
 			});
 
 			await createLog(locals.db, staff.id, staff.group, 'update_endUser');
 
-			redirect(303, `/users/${newId}`);
+			redirect(
+				303,
+				resolve('/(protected)/[[demo=demo]]/users/[id]', {
+					demo: params.demo,
+					id: String(newId)
+				})
+			);
 		}
 		await locals.db.update(userTable).set({ managedBy }).where(eq(userTable.id, currentId));
 		return { succes: true };

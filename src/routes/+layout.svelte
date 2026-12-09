@@ -14,6 +14,8 @@
 	afterNavigate((navigation) => {
 		const { from, to } = navigation;
 
+		if (navHistory.consumeNextNavigationAsReplace()) return;
+
 		if (navHistory.isGoingBack) {
 			navHistory.isGoingBack = false;
 			if (from && to && from.url.pathname + from.url.search !== to.url.pathname + to.url.search) {

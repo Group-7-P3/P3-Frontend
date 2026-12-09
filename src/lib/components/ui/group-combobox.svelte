@@ -149,7 +149,6 @@
 						bind:value={newName}
 						form="createDistributorForm"
 					/>
-
 					{#if errors.distributor}
 						<Field.Error>{errors.distributor}</Field.Error>
 					{/if}

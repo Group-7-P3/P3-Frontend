@@ -46,7 +46,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 							.from(schema.endUser)
 							.where(
 								and(
-									eq(schema.endUser.id, schema.subscription.userId),
+									eq(schema.endUser.id, schema.subscription.endUserId),
 									eq(schema.endUser.managedBy, group)
 								)
 							)
@@ -63,7 +63,7 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 								schema.subscription,
 								eq(schema.subscriptionToProduct.licenseKey, schema.subscription.licenseKey)
 							)
-							.innerJoin(schema.endUser, eq(schema.subscription.userId, schema.endUser.id))
+							.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
 							.where(
 								and(
 									eq(schema.subscriptionToProduct.serialNumber, schema.product.serialNumber),
