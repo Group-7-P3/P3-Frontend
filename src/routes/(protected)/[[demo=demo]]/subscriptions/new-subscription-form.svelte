@@ -25,6 +25,13 @@
 	let newType = $state('Choose a type');
 	let newSubscriptionRenewal = $state('Select subscription renewal');
 
+	function resetSubscriptionForm() {
+		newCustomerId = '';
+		newUserId = '';
+		newType = 'Choose a type';
+		newSubscriptionRenewal = 'Select subscription renewal';
+	}
+
 	function formTouched() {
 		return (
 			newCustomerId.trim() !== '' ||
@@ -47,6 +54,7 @@
 		if (formTouched()) {
 			dialogOpen = true;
 		} else {
+			resetSubscriptionForm();
 			open = false;
 		}
 	}
@@ -61,7 +69,7 @@
 	>
 		<form
 			method="POST"
-			action="/subscriptions?/createSubscription"
+			action="?/createSubscription"
 			class="flex flex-col gap-4"
 			use:enhance={() => {
 				return async ({ result, update }) => {
@@ -116,6 +124,7 @@
 							type="button"
 							class={buttonVariants({ variant: 'destructive' })}
 							onclick={() => {
+								resetSubscriptionForm();
 								dialogOpen = false;
 								open = false;
 							}}
@@ -132,12 +141,14 @@
 					<Field.Field class="gap-1">
 						<Field.Label for="newUserId">User ID</Field.Label>
 						<Input type="text" id="newUserId" name="newUserId" bind:value={newUserId} />
+						<Field.Description>Enter the ID of an existing user who will own this subscription.</Field.Description>
 					</Field.Field>
 
 					<!------ Field 2: Customer ID ------>
 					<Field.Field class="gap-1">
 						<Field.Label for="newCustomerId">Customer ID</Field.Label>
 						<Input type="text" id="newCustomerId" name="newCustomerId" bind:value={newCustomerId} />
+						<Field.Description>Enter the Customer ID from the ERP system or webshop. This value cannot be validated by the application.</Field.Description>
 					</Field.Field>
 
 					<!------ Field 3: Type ------>

@@ -21,8 +21,13 @@
 	let newProductType = $state('');
 	const existingProductTypes = $derived(data.productTypes?.map((pt) => pt.type) ?? []);
 
+	function resetProductForm() {
+		newProductID = '';
+		newProductType = '';
+	}
+
 	function formTouched() {
-		return newProductID.trim() !== '' || newProductType.trim() !== '';
+		return String(newProductID).trim() !== '' || newProductType.trim() !== '';
 	}
 
 	// Omit "are you sure?" dialog box, if form is not touched, and the escape key is pressed.
@@ -52,7 +57,7 @@
 	>
 		<form
 			method="POST"
-			action="/products?/createProductGroup"
+			action="?/createProductGroup"
 			class="flex flex-col gap-4"
 			use:enhance={() => {
 				return async ({ result, update }) => {
@@ -85,41 +90,13 @@
 				<span class="sr-only">Close</span>
 			</Button>
 			<DialogHeader>
-				<DialogTitle class="text-center text-2xl">Create New Product Group</DialogTitle>
+				<DialogTitle class="text-center text-2xl">Create New Product Type</DialogTitle>
 			</DialogHeader>
-
-			<AlertDialog.Root bind:open={dialogOpen}>
-				<AlertDialog.Content>
-					<AlertDialog.Header>
-						<AlertDialog.Title>Proceed?</AlertDialog.Title>
-						<AlertDialog.Description>
-							Are you sure you want to close the form? <br />
-							All unsaved changes will be lost.
-						</AlertDialog.Description>
-					</AlertDialog.Header>
-					<AlertDialog.Footer>
-						<AlertDialog.Cancel type="button" onclick={() => (dialogOpen = false)}>
-							Cancel
-						</AlertDialog.Cancel>
-						<AlertDialog.Action
-							type="button"
-							class={buttonVariants({ variant: 'destructive' })}
-							onclick={() => {
-								dialogOpen = false;
-								open = false;
-							}}
-						>
-							Continue
-						</AlertDialog.Action>
-					</AlertDialog.Footer>
-				</AlertDialog.Content>
-			</AlertDialog.Root>
-
 			<Field.Set>
 				<Field.Group class="gap-4">
 					<!------ Field 1: For Type ------>
 					<Field.Field class="gap-1">
-						<Field.Label for="productType">Product Type</Field.Label>
+						<Field.Label for="productType">Product Name</Field.Label>
 						<Input
 							type="text"
 							id="productType"
@@ -129,7 +106,7 @@
 						/>
 						{#if existingProductTypes.length > 0}
 							<p class="text-xs text-muted-foreground">
-								Exisitng Types: {existingProductTypes.join(', ')}
+								Existing Types: {existingProductTypes.join(', ')}
 							</p>
 						{:else}
 							<p class="font-italic text-xs text-muted-foreground">
@@ -148,7 +125,6 @@
 							placeholder="Write a new product ID"
 							bind:value={newProductID}
 						/>
-						<input type="hidden" name="id" value={newProductID} />
 					</Field.Field>
 
 					<!------ Sumbit ------>
@@ -160,3 +136,31 @@
 		</form>
 	</DialogContent>
 </Dialog>
+
+<AlertDialog.Root bind:open={dialogOpen}>
+	<AlertDialog.Content>
+		<AlertDialog.Header>
+			<AlertDialog.Title>Proceed?</AlertDialog.Title>
+			<AlertDialog.Description>
+				Are you sure you want to close the form? <br />
+				All unsaved changes will be lost.
+			</AlertDialog.Description>
+		</AlertDialog.Header>
+		<AlertDialog.Footer>
+			<AlertDialog.Cancel type="button" onclick={() => (dialogOpen = false)}>
+				Cancel
+			</AlertDialog.Cancel>
+			<AlertDialog.Action
+				type="button"
+				class={buttonVariants({ variant: 'destructive' })}
+				onclick={() => {
+					resetProductForm();
+					dialogOpen = false;
+					open = false;
+				}}
+			>
+				Continue
+			</AlertDialog.Action>
+		</AlertDialog.Footer>
+	</AlertDialog.Content>
+</AlertDialog.Root>

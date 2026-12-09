@@ -238,6 +238,8 @@
 			updateQuery({ filter: value, page: '1' });
 		}, 250);
 	}
+
+	const hideableColumns = $derived(table.getAllColumns().filter((col) => col.getCanHide()));
 </script>
 
 <div class={cn('grid w-fit max-w-full gap-2', className)}>
@@ -360,15 +362,20 @@
 						</Button>
 					{/snippet}
 				</DropdownMenu.Trigger>
+
 				<DropdownMenu.Content align="end" class="w-max">
-					{#each table.getAllColumns().filter((col) => col.getCanHide()) as column (column.id)}
-						<DropdownMenu.CheckboxItem
-							class="capitalize"
-							bind:checked={() => column.getIsVisible(), (v) => column.toggleVisibility(!!v)}
-						>
-							{camelToTitleCase(column.id)}
-						</DropdownMenu.CheckboxItem>
-					{/each}
+					{#if hideableColumns.length <= 1}
+						<DropdownMenu.Item disabled>There are no columns to choose from.</DropdownMenu.Item>
+					{:else}
+						{#each hideableColumns as column (column.id)}
+							<DropdownMenu.CheckboxItem
+								class="capitalize"
+								bind:checked={() => column.getIsVisible(), (v) => column.toggleVisibility(!!v)}
+							>
+								{camelToTitleCase(column.id)}
+							</DropdownMenu.CheckboxItem>
+						{/each}
+					{/if}
 				</DropdownMenu.Content>
 			</DropdownMenu.Root>
 		</div>
