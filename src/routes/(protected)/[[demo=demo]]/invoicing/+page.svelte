@@ -12,10 +12,10 @@
 		'licenseKey',
 		'customerId',
 		'type',
-		'status',
 		// 'invoiceCreatedAt',
 		'createdAt',
-		'expiresAt'
+		'expiresAt',
+		'status'
 	];
 	let isArchiveDialogOpen = $state(false);
 	let isUnarchiveDialogOpen = $state(false);
