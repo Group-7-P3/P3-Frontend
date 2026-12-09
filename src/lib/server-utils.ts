@@ -8,6 +8,7 @@ export async function createLog(
 	type: LogType,
 	message?: string
 ) {
+	await db.insert(schema.group).values({ name: group }).onConflictDoNothing();
 	await db.insert(schema.log).values({
 		by,
 		group,

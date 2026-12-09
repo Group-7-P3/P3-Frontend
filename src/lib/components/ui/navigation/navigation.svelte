@@ -11,7 +11,8 @@
 		Database,
 		ScrollText,
 		Banknote,
-		UserRoundGroup
+		UserRoundGroup,
+		PackageQuestionMark
 	} from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { resolve } from '$app/paths';
@@ -204,6 +205,29 @@
 							<Tooltip.Trigger>
 								{#snippet child({ props: tooltipProps })}
 									<div {...tooltipProps}>
+										<Sidebar.MenuButton isActive={isActive('/product-types')}>
+											{#snippet child({ props })}
+												<a href={resolve(`${base}/product-types`)} {...props}>
+													<PackageQuestionMark />
+													<span>Product Types</span>
+												</a>
+											{/snippet}
+										</Sidebar.MenuButton>
+									</div>
+								{/snippet}
+							</Tooltip.Trigger>
+							<Tooltip.Content side="right" hidden={sidebar.state !== 'collapsed'}>
+								<p>Product Types</p>
+							</Tooltip.Content>
+						</Tooltip.Root>
+					</Sidebar.MenuItem>
+
+					<!-- Product Type Page Link -->
+					<Sidebar.MenuItem>
+						<Tooltip.Root>
+							<Tooltip.Trigger>
+								{#snippet child({ props: tooltipProps })}
+									<div {...tooltipProps}>
 										<Sidebar.MenuButton isActive={isActive('/distributor-groups')}>
 											{#snippet child({ props })}
 												<a href={resolve(`${base}/distributor-groups`)} {...props}>
@@ -220,6 +244,7 @@
 							</Tooltip.Content>
 						</Tooltip.Root>
 					</Sidebar.MenuItem>
+
 					<!-- SQL Page Link -->
 					<Sidebar.MenuItem>
 						<Tooltip.Root>
