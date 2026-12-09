@@ -232,7 +232,11 @@
 
 									<dd class="w-56">
 										<Field.Field class="gap-1">
-											<GroupCombobox groups={data.groups} bind:value={editGroup} />
+											<GroupCombobox
+												groups={data.groups}
+												bind:value={editGroup}
+												makeNewDistributor={false}
+											/>
 											<input type="hidden" name="group" value={editGroup} />
 										</Field.Field>
 									</dd>
