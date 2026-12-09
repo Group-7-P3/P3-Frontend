@@ -1,5 +1,6 @@
 import { fail, type Actions } from '@sveltejs/kit';
 import { auth } from '#lib/server/auth.ts';
+import { APIError } from 'better-auth/api';
 
 import { isValidTimeZone } from '#lib/utils/timezones.ts';
 
@@ -14,8 +15,11 @@ export const actions: Actions = {
                 headers: request.headers
             });
             return { success: true};
-        } catch {
-            return fail(400, { passwordIncorrect: true});
+        } catch (error) {
+            if (error instanceof APIError && error.body?.code === 'INVALID_PASSWORD') {
+                return fail(400, { passwordIncorrect: true });
+            }
+            throw error;
         }
     },
     saveCalendar: async ({ request, cookies }) => {

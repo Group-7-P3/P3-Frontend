@@ -20,6 +20,7 @@
 
 	// Keeps track of whether the form has been submitted.
 	let emailSubmitted = $state(false);
+	let emailSubmitting = $state(false);
 
 	// Keeps track of when form inputs have been touched.
 	let newEmailTouched = $state(false);
@@ -106,6 +107,7 @@
 			return;
 		}
 
+		emailSubmitting = true;
 		emailPendingTo = '';
 		emailError = '';
 
@@ -118,13 +120,23 @@
 
 		// Runs after the server has answered the password check
 		return async ({ result }) => {
-			if (!$session.data) return;
 			if (result.type === 'failure') {
-				emailPasswordRejected = true;
+				emailSubmitting = false;
+				if (result.data?.passwordIncorrect) {
+					emailPasswordRejected = true;
+				} else {
+					emailError = 'Something went wrong. Please try again';
+				}
 				return;
 			}
 			if (result.type !== 'success') {
+				emailSubmitting = false;
 				emailError = 'Something went wrong. Please try again';
+				return;
+			}
+			if (!$session.data) {
+				emailSubmitting = false;
+				emailError = 'Your session has expired. Please sign in again.';
 				return;
 			}
 
@@ -136,10 +148,14 @@
 
 			// If an error occurs, save the message and return;
 			if (error) {
+				emailSubmitting = false;
 				emailError = error?.message ?? 'Something went wrong. Please try again';
 				return;
 			}
 
+			emailPendingTo = pendingEmail;
+			emailSubmitting = false;
+			resetEmailForm();
 			await createClientLog(
 				$session.data.user.id,
 				$session.data.user.group,
@@ -147,15 +163,18 @@
 				page.data.isDemo,
 				'Self'
 			);
-			emailPendingTo = pendingEmail;
-			resetEmailForm();
 		};
 	};
 
 	let emailChanged = $state(false);
 
 	async function changeStaffEmail() {
-		if (!$session.data || !staff) return;
+		if (!staff) return;
+		if (!$session.data) {
+			emailSubmitting = false;
+			emailError = 'Your session has expired. Please sign in again.';
+			return;
+		}
 
 		emailChanged = false;
 		const { error } = await authClient.admin.updateUser({
@@ -167,9 +186,14 @@
 
 		// If an error occurs, save the message and return;
 		if (error) {
+			emailSubmitting = false;
 			emailError = error?.message ?? 'Something went wrong. Please try again';
 			return;
 		}
+
+		emailChanged = true;
+		emailSubmitting = false;
+		resetEmailForm();
 
 		await createClientLog(
 			$session.data.user.id,
@@ -178,9 +202,6 @@
 			page.data.isDemo,
 			staff.name
 		);
-
-		emailChanged = true;
-		resetEmailForm();
 
 		await invalidateAll();
 	}
@@ -199,7 +220,7 @@
 							name="password"
 							bind:value={emailPassword}
 							type="password"
-							autocomplete="off"
+							autocomplete="current-password"
 							onblur={() => (emailPasswordTouched = true)}
 							// Set emailPasswordTouched to true when the user leaves the input field.
 							oninput={() => (emailPasswordRejected = false)}
@@ -266,7 +287,9 @@
 						sent to {emailPendingTo ?? ''}
 					</div>
 				{/if}
-				<Button type="submit" class="w-full">Apply Email</Button>
+				<Button type="submit" class="w-full" disabled={emailSubmitting}>
+					{emailSubmitting ? 'Applying...' : 'Apply Email'}
+				</Button>
 			</Field.Group>
 		</Field.Set>
 	</form>
