@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
@@ -19,11 +19,11 @@
 	import { enhance } from '$app/forms';
 	import GroupCombobox from '$lib/components/ui/group-combobox.svelte';
 
-	let { data, form }: { data: PageData; form: { error?: string; success?: boolean } | null } =
-		$props();
+	let { data, form }: PageProps = $props();
 
 	// svelte-ignore state_referenced_locally
 	const currentUser = data.staffUser;
+	const staff = $derived(data.staff);
 
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
 	// svelte-ignore state_referenced_locally
@@ -84,7 +84,7 @@
 		defaultHref={resolve('/(protected)/[[demo=demo]]/staff', { demo: data.demo })}
 	/>
 
-	<div class="container mx-auto space-y-6 p-6">
+	<div class="container mx-auto space-y-6">
 		<div class="grid grid-cols-1 gap-6 md:grid-cols-5">
 			<!-- Staff information -->
 			<Card.Root class="md:col-span-2">
@@ -261,8 +261,8 @@
 
 			<div class="md:col-span-5">
 				<div class="flex gap-6">
-					<EmailForm {staff}/>
-					<PasswordForm {staff}/>
+					<EmailForm {staff} />
+					<PasswordForm {staff} />
 				</div>
 			</div>
 		</div>

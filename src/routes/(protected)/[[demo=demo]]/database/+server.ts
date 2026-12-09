@@ -32,7 +32,8 @@ function countRowsRead(node: PlanNode): number {
 }
 
 export const POST: RequestHandler = async ({ locals, request }) => {
-	if (locals.user?.role !== 'owner')
+	const staff = locals.user;
+	if (staff?.role !== 'owner')
 		return jsonResponse({ error: 'Only owners can execute SQL queries' }, 403);
 
 	let body: { query?: unknown };
@@ -61,7 +62,7 @@ export const POST: RequestHandler = async ({ locals, request }) => {
 		const result = await locals.db.execute(sql.raw(body.query));
 		const executionTimeMs = Math.round((performance.now() - startedAt) * 100) / 100;
 
-		await createLog(locals.db, locals.user.id, locals.user.group, 'ran_query');
+		await createLog(locals.db, staff.id, staff.group, 'ran_query');
 
 		return jsonResponse(
 			{

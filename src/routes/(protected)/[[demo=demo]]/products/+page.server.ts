@@ -150,9 +150,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	createProductGroup: async ({ request, locals }) => {
-		if (!locals.session || locals.user?.role !== 'owner') {
-			return fail(403, { message: 'Unauthorized' });
-		}
+		const staff = locals.user;
+		if (!locals.session || staff?.role !== 'owner') return fail(403, { message: 'Unauthorized' });
 
 		const formData = await request.formData();
 
@@ -163,7 +162,7 @@ export const actions: Actions = {
 			formData.get('ID');
 		const rawType = formData.get('type')?.toString().trim();
 
-		console.log('Recived:', { rawId, rawType });
+		console.log('Received:', { rawId, rawType });
 
 		if (!rawId || isNaN(Number(rawId)) || Number(rawId) <= 0) {
 			return fail(400, { message: 'Please enter a valid numeric ID.' });
@@ -194,13 +193,7 @@ export const actions: Actions = {
 				id,
 				type
 			});
-			await createLog(
-				locals.db,
-				locals.user.id,
-				locals.user.group,
-				'create_product_group',
-				`ID: ${id}`
-			);
+			await createLog(locals.db, staff.id, staff.group, 'create_product_group', `ID: ${id}`);
 			return { success: true };
 		} catch (err) {
 			console.error('Failed to create product type:', err);

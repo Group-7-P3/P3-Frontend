@@ -130,7 +130,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 export const actions: Actions = {
 	createSubscription: async ({ request, locals }) => {
-		if (!locals.session || !locals.user || locals.user?.role === 'supporter') {
+		const staff = locals.user;
+
+		if (!locals.session || !staff || staff.role === 'supporter') {
 			return fail(403, { message: 'Unauthorized' });
 		}
 
@@ -155,9 +157,9 @@ export const actions: Actions = {
 		}
 
 		if (
-			locals.user.role !== 'owner' &&
-			locals.user.group !== existingUser.managedBy &&
-			locals.user.group !== 'INNOVAID'
+			staff.role !== 'owner' &&
+			staff.group !== existingUser.managedBy &&
+			staff.group !== 'INNOVAID'
 		) {
 			return fail(403, {
 				message: 'You can only create subscriptions for users in your own group.'
@@ -220,8 +222,8 @@ export const actions: Actions = {
 
 			await createLog(
 				locals.db,
-				locals.user.id,
-				locals.user.group,
+				staff.id,
+				staff.group,
 				'create_subscription',
 				`License: ${s.licenseKey}`
 			);

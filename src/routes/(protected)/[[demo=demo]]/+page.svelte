@@ -11,13 +11,13 @@
 	import { Button } from '#lib/components/ui/button/index.ts';
 	import type { DateRange } from 'bits-ui';
 	import { today, CalendarDate, type DateValue } from '@internationalized/date';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
 	import { snakeToTitleCase } from '#lib/utils.ts';
 	import { updateQueryParams } from '#lib/utils/url.ts';
 	import StatCard from '#lib/components/ui/stat-card.svelte';
 
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 
 	let todayInZone = $derived(today(data.timeZone));
 	// svelte-ignore state_referenced_locally

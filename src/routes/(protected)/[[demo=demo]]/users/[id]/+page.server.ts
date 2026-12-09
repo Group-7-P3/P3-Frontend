@@ -44,7 +44,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
-		if (!locals.user) return;
+		const staff = locals.user;
+		if (!locals.session || !staff) return fail(403, { message: 'Unauthorized' });
 		const currentId = Number(params.id);
 		const formData = await request.formData();
 
@@ -73,7 +74,7 @@ export const actions: Actions = {
 					.where(eq(subscription.userId, currentId));
 			});
 
-			await createLog(locals.db, locals.user.id, locals.user.group, 'update_user');
+			await createLog(locals.db, staff.id, staff.group, 'update_user');
 
 			redirect(303, `/users/${newId}`);
 		}

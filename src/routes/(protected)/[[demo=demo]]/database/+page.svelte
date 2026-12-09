@@ -13,9 +13,9 @@
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { resolve } from '$app/paths';
-	import type { PageData } from './$types';
+	import type { PageProps } from './$types';
 
-	let { data }: { data: PageData } = $props();
+	let { data }: PageProps = $props();
 
 	type TableSchema = {
 		name: string;
