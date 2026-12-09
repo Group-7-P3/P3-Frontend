@@ -132,7 +132,7 @@
 	//#region Users Chart
 	let userChartType: 'total' | 'new' = $state('total');
 	const userChartConfig = {
-		total: { label: 'Total Users', color: '#648fff' },
+		total: { label: 'Total End Users', color: '#648fff' },
 		new: { label: 'New Signups', color: '#00cc99' }
 	};
 
@@ -311,7 +311,7 @@
 <!-- Statistic cards -->
 <div class="m-0 flex w-full max-w-7xl gap-6">
 	<StatCard
-		title="New Users"
+		title="New End Users"
 		description={`For ${data.staffGroup === 'INNOVAID' ? 'Everyone' : data.staffGroup}`}
 		href={resolve('/(protected)/[[demo=demo]]/users', { demo: data.demo })}
 		day={data.stats.users.day}

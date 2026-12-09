@@ -354,7 +354,11 @@
 										{#if group === 'INNOVAID'}
 											<Field.Field class="gap-1">
 												<Field.Label>Choose Distributor group</Field.Label>
-												<GroupCombobox groups={data.groups} bind:value={newStaffDistributor} />
+												<GroupCombobox
+													groups={data.groups}
+													bind:value={newStaffDistributor}
+													makeNewDistributor={true}
+												/>
 												<input
 													type="hidden"
 													name="newStaffDistributor"

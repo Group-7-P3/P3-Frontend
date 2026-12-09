@@ -139,7 +139,7 @@
 				<Field.Group class="gap-4">
 					<!------ Field 1: User ID ------>
 					<Field.Field class="gap-1">
-						<Field.Label for="newUserId">User ID</Field.Label>
+						<Field.Label for="newUserId">End User ID</Field.Label>
 						<Input type="text" id="newUserId" name="newUserId" bind:value={newUserId} />
 						<Field.Description>Enter the ID of an existing user who will own this subscription.</Field.Description>
 					</Field.Field>

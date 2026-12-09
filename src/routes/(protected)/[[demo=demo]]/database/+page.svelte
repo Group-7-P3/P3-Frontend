@@ -38,7 +38,7 @@
 	 * Used for highlighting and intellisense.
 	 */
 	const tables: TableSchema[] = [
-		{ name: 'user', columns: ['id', 'customer_id', 'managed_by', 'created_at', 'updated_at'] },
+		{ name: 'end_user', columns: ['id', 'customer_id', 'managed_by', 'created_at', 'updated_at'] },
 		{
 			name: 'staff',
 			columns: [
@@ -58,7 +58,7 @@
 			name: 'subscription',
 			columns: [
 				'license_key',
-				'user_id',
+				'end_user_id',
 				'type',
 				'max_devices',
 				'created_at',
@@ -148,7 +148,7 @@
   s.type,
   s.expires_at
 FROM "user" AS u
-JOIN subscription AS s ON s.user_id = u.id
+JOIN subscription AS s ON s.end_user_id = u.id
 WHERE s.expires_at >= CURRENT_DATE
 ORDER BY s.expires_at ASC;`;
 	let query = $state(initialQuery);
