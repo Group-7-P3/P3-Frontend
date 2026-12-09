@@ -150,14 +150,13 @@
 						form="createDistributorForm"
 					/>
 
+					{#if errors.distributor}
+						<Field.Error>{errors.distributor}</Field.Error>
+					{/if}
 					<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
 						<Button type="button" variant="outline" onclick={cancelCreate}>Cancel</Button>
 						<Button type="submit" form="createDistributorForm">Create</Button>
 					</div>
-
-					{#if errors.distributor}
-						<Field.Error>{errors.distributor}</Field.Error>
-					{/if}
 				</Popover.Content>
 			</Popover.Root>
 		</form>

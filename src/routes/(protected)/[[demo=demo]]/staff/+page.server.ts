@@ -345,7 +345,11 @@ export const actions = {
 
 		try {
 			await createDistributor(distributorGroup);
-		} catch {
+		} catch (error) {
+			if (error instanceof DistributorCreationError && error.code === 'drizzle') {
+				errors.distributor = `${distributorGroup} already exists`;
+				return fail(400, { errors });
+			}
 			errors.general = 'Could not create user';
 			return fail(500, { errors });
 		}
