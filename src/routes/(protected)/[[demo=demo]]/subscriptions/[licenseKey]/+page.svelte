@@ -261,8 +261,8 @@
 				>
 					<dl class="grid gap-4">
 						<!-- User ID -->
-						<div class="flex items-center justify-between gap-4">
-							<dt class="text-sm font-normal text-muted-foreground">User ID</dt>
+						<div class="flex items-start justify-between gap-4">
+							<dt class="text-sm font-normal text-muted-foreground mt-2">User ID</dt>
 							<dd class="w-56">
 								<Field.Field>
 									<Input
@@ -274,11 +274,12 @@
 										oninput={() => {
 											if (clientError) validateUserId();
 										}}
-										placeholder="Enter new User ID"
+										placeholder="Enter new End User ID"
 									/>
 									{#if userIdError}
 										<Field.Error>{userIdError}</Field.Error>
 									{/if}
+									<Field.Description>The subscription is owned by the user specified here. The user must already exist in the system.</Field.Description>
 								</Field.Field>
 							</dd>
 						</div>
