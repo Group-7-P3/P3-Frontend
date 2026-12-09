@@ -275,5 +275,84 @@ export const actions = {
 			success: true,
 			message: `New staff member ${name} created successfully.`
 		};
+	},
+	createDistributor: async ({ locals, request }) => {
+		type DistributorCreationErrorCode = 'drizzle' | 'auth';
+
+		class DistributorCreationError extends Error {
+			code: DistributorCreationErrorCode;
+
+			constructor(code: DistributorCreationErrorCode, message: string, cause?: unknown) {
+				super(message, { cause });
+				this.name = 'distributorCreationErrorCode';
+				this.code = code;
+			}
+		}
+		if (!locals.user) {
+			return fail(401, {
+				errors: { general: 'You must be signed in to create a new staff member.' }
+			});
+		}
+
+		if (locals.user.role !== 'owner') {
+			return fail(403, {
+				errors: { general: 'You do not have permission to create a new distributor group' }
+			});
+		}
+
+		const data = await request.formData();
+		const errors: Record<string, string> = {};
+		const distributorGroup = stringCheckTrim(data.get('newDistributorGroup'));
+
+		// Tal bogstaver max 50 tegn
+		if (distributorGroup === null) {
+			errors.distributor = "Can't be empty";
+		} else if (distributorGroup.length > 50) {
+			errors.distributor = 'Distributor name is too long.';
+		} else if (!/^[\p{L}\d]+(?: [\p{L}\d]+)*$/u.test(distributorGroup)) {
+			errors.distributor = 'Use only letters, numbers and single spaces.';
+		}
+
+		if (Object.keys(errors).length > 0 || distributorGroup === null) {
+			return fail(400, { errors });
+		}
+
+		async function createDistributor(newGroup: string) {
+			// Check if group exists
+			let groups;
+			try {
+				groups = await locals.db.select().from(schema.group);
+				const groupNames = groups.map((group) => group.name);
+				if (groupNames.includes(newGroup)) {
+					throw new Error();
+				}
+			} catch (error) {
+				throw new DistributorCreationError('drizzle', `Distributor already exists.`, error);
+			}
+
+			// Writes to the db, wrapped to ensure both actions succeed or fail together
+			// Runs transaction through tx package, if either fails, dbd.transaction fails
+			// and doesn't commit anything to the db
+
+			const newGroupObject = { name: newGroup };
+
+			try {
+				await locals.db.insert(schema.group).values(newGroupObject).returning();
+			} catch (error) {
+				throw new DistributorCreationError('drizzle', `Could not save new group.`, error);
+			}
+		}
+
+		try {
+			await createDistributor(distributorGroup);
+		} catch {
+			errors.general = 'Could not create user';
+			return fail(500, { errors });
+		}
+
+		return {
+			success: true,
+			message: `New distributor: ${distributorGroup} has been created successfully.`
+		};
 	}
 } satisfies Actions;
