@@ -17,7 +17,7 @@
 	const formattedUsers = $derived(
 		data.endUsers.map((user) => ({
 			...user,
-			EnduserId: user.id,
+			endUserId: user.id,
 			status: user.archived ? 'Archived' : 'Active',
 			managedBy: wordsToTitleCase(user.managedBy)
 		}))

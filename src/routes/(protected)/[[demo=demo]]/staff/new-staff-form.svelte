@@ -142,7 +142,7 @@
 		// If the form submission was successful, resets the form, displays a success message and refreshes the staff list.
 		if (result.type === 'success') {
 			resetStaffForm();
-			open = !open;
+			open = false;
 			successMessage = (result.data?.message as string) ?? 'User created successfully.';
 			toast.success(successMessage);
 			errors = {};
@@ -150,26 +150,20 @@
 		}
 	}
 
-	function formTouched() {
-		if (
-			newStaffNameTouched === true ||
-			newStaffEmailTouched === true ||
-			newStaffPasswordTouched === true ||
-			newRepeatStaffPasswordTouched === true ||
-			newStaffDistributorGroupTouched === true
-		) {
-			return true;
-		} else {
-			return false;
-		}
-	}
+	let formTouched = $derived(
+		newStaffNameTouched ||
+			newStaffEmailTouched ||
+			newStaffPasswordTouched ||
+			newRepeatStaffPasswordTouched ||
+			newStaffDistributorGroupTouched
+	);
 
 	// Defines the cancelButton element, so it can be autofocused.
 	let cancelButton = $state<HTMLButtonElement | null>(null);
 
 	// Omit "are you sure?" dialog box, if form is not touched, and the escape key is pressed.
 	function handleCloseDialogEscape(event: KeyboardEvent) {
-		if (formTouched()) {
+		if (formTouched) {
 			event.preventDefault();
 			dialogOpen = true;
 		}
@@ -177,11 +171,12 @@
 
 	// Omit "are you sure?" dialog box, if form is not touched, and form is closed using close button.
 	function handleCloseDialogClick() {
-		if (formTouched()) {
+		if (formTouched) {
 			dialogOpen = true;
-		} else {
-			open = false;
+			return;
 		}
+
+		open = false;
 	}
 
 	// Resets the form when the dialog is closed.
@@ -353,7 +348,7 @@
 										<!-- INNOVAID only, input group for new staff -->
 										{#if group === 'INNOVAID'}
 											<Field.Field class="gap-1">
-												<Field.Label>Choose Distributor group</Field.Label>
+												<Field.Label>Choose Distributor Group</Field.Label>
 												<GroupCombobox
 													groups={data.groups}
 													bind:value={newStaffDistributor}
