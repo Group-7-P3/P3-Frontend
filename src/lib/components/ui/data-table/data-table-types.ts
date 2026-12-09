@@ -4,6 +4,7 @@ import type { RowData } from '@tanstack/svelte-table';
 export type PaginatedBase =
 	| '/(protected)/[[demo=demo]]/users'
 	| '/(protected)/[[demo=demo]]/products'
+	| '/(protected)/[[demo=demo]]/product-types'
 	| '/(protected)/[[demo=demo]]/subscriptions'
 	| '/(protected)/[[demo=demo]]/staff'
 	| '/(protected)/[[demo=demo]]/logs'
@@ -11,6 +12,7 @@ export type PaginatedBase =
 export type PaginatedRoute =
 	| `/(protected)/[[demo=demo]]/users?${string}`
 	| `/(protected)/[[demo=demo]]/products?${string}`
+	| `/(protected)/[[demo=demo]]/product-types?${string}`
 	| `/(protected)/[[demo=demo]]/subscriptions?${string}`
 	| `/(protected)/[[demo=demo]]/staff?${string}`
 	| `/(protected)/[[demo=demo]]/logs?${string}`
