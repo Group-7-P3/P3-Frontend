@@ -46,7 +46,10 @@ export const subscription = pgTable(
 		licenseKey: serial('license_key').primaryKey(),
 		endUserId: integer('end_user_id')
 			.notNull()
-			.references(() => endUser.id, { onDelete: 'cascade' }),
+			.references(() => endUser.id, {
+				onDelete: 'cascade',
+				onUpdate: 'cascade'
+			}),
 		customerId: integer('customer_id').notNull(),
 		type: subscriptionType('type').notNull().default('home'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),

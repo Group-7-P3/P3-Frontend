@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DataTable from '$lib/components/ui/data-table/data-table.svelte';
 	import type { PageProps } from './$types';
-	import NewStaffFormDialog from './newStaff-form.svelte';
+	import NewStaffFormDialog from './new-staff-form.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { snakeToTitleCase } from '#lib/utils.ts';

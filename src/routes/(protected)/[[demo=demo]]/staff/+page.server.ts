@@ -50,8 +50,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				ilike(schema.staff.id, pattern),
 				ilike(schema.staff.name, pattern),
 				ilike(schema.staff.email, pattern),
-				// ilike(sql`${schema.staff.createdAt}::text`, pattern),
-				// ilike(sql`${schema.staff.updatedAt}::text`, pattern),
 				ilike(schema.staff.role, pattern),
 				ilike(schema.staff.group, pattern)
 			)

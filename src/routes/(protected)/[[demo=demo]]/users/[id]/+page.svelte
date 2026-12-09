@@ -17,6 +17,7 @@
 	import Badge from '#lib/components/ui/badge/badge.svelte';
 	import { toast } from 'svelte-sonner';
 	import BackButton from '#lib/components/ui/back-button.svelte';
+	import { navHistory } from '$lib/history.svelte';
 
 	let { data, form }: PageProps = $props();
 
@@ -28,6 +29,7 @@
 	let formElement = $state<HTMLFormElement | null>(null);
 	let confirmDialogOpen = $state(false);
 	let userIdError = $derived(clientError ?? form?.error ?? null);
+	const maxUserId = 2_147_483_647;
 
 	// Validates the userId by checking is the new userId is a nonnegative number
 	function validateUserId(): boolean {
@@ -36,11 +38,17 @@
 			clientError = null;
 			return true;
 		}
-		if (!/^\d+$/.test(trimmed) || Number(trimmed) <= 0) {
-			clientError = 'End User ID must be a number';
+		const userId = Number(trimmed);
+		if (
+			!/^\d+$/.test(trimmed) ||
+			!Number.isSafeInteger(userId) ||
+			userId <= 0 ||
+			userId > maxUserId
+		) {
+			clientError = `End User ID must be between 1 and ${maxUserId}`;
 			return false;
 		}
-		if (Number(trimmed) === data.user.id) {
+		if (userId === data.user.id) {
 			clientError = 'New End User ID cannot be the same';
 			return false;
 		}
@@ -167,6 +175,7 @@
 					method="POST"
 					use:enhance={() =>
 						async ({ result, update }) => {
+							if (result.type === 'redirect') navHistory.markNextNavigationAsReplace();
 							await update();
 							if (result.type === 'success') clearForm();
 						}}

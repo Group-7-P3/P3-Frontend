@@ -12,6 +12,7 @@ const STORAGE_KEY = 'nav-history';
 class NavigationHistory {
 	stack = $state<HistoryEntry[]>([]);
 	isGoingBack = false;
+	private replaceNextNavigation = false;
 
 	get previous(): HistoryEntry | undefined {
 		return this.stack.at(-1);
@@ -39,6 +40,16 @@ class NavigationHistory {
 	truncate(count: number) {
 		this.stack.splice(count);
 		this.save();
+	}
+
+	markNextNavigationAsReplace() {
+		this.replaceNextNavigation = true;
+	}
+
+	consumeNextNavigationAsReplace(): boolean {
+		const shouldReplace = this.replaceNextNavigation;
+		this.replaceNextNavigation = false;
+		return shouldReplace;
 	}
 
 	async goBack() {
