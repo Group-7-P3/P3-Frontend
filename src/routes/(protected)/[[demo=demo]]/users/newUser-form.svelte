@@ -99,6 +99,7 @@
 							placeholder="Write a new user ID"
 							bind:value={userId}
 						/>
+						<Field.Description>Leave blank to automatically assign a user ID.</Field.Description>
 					</Field.Field>
 
 					<!------ Field 2: Distributor ------>
