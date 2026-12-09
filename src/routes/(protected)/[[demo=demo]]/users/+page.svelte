@@ -52,7 +52,7 @@
 	onRowClick={handleRowClick}
 	title="Users"
 	onAddClick={role === 'owner' || role === 'admin' ? () => (open = !open) : undefined}
-	addLabel="Create user"
+	addLabel="Create User"
 	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },

@@ -1,4 +1,3 @@
-import { fail, type Actions } from '@sveltejs/kit';
 import * as schema from '#lib/server/db/schema.ts';
 import { error } from '@sveltejs/kit';
 import {
@@ -16,11 +15,10 @@ import {
 } from 'drizzle-orm';
 import type { PageServerLoad } from './$types';
 import { dayBound } from '#lib/utils.ts';
-import { createLog } from '#lib/server-utils.ts';
 
 export const load: PageServerLoad = async ({ locals, url }) => {
 	const staff = locals.user;
-	if (!locals.isDemo && !staff) error(401, 'You must be signed in to view products');
+	if (!staff) error(401, 'You must be signed in to view products');
 
 	const params = url.searchParams;
 	const page = Math.max(1, Number(params.get('page')) || 1);
@@ -61,10 +59,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (statusFilter === 'archived') {
 		conditions.push(eq(schema.product.archived, true));
 	} else if (statusFilter === 'active' || statusFilter === 'inactive') {
-		conditions.push(
-			eq(schema.product.archived, false),
-			eq(schema.product.status, statusFilter)
-		);
+		conditions.push(eq(schema.product.archived, false), eq(schema.product.status, statusFilter));
 	} else if (!showArchived) {
 		conditions.push(eq(schema.product.archived, false));
 	}
@@ -162,58 +157,4 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		groups,
 		productTypes
 	};
-};
-
-export const actions: Actions = {
-	createProductGroup: async ({ request, locals }) => {
-		const staff = locals.user;
-		if (!locals.session || staff?.role !== 'owner') return fail(403, { message: 'Unauthorized' });
-
-		const formData = await request.formData();
-
-		const rawId =
-			formData.get('id') ??
-			formData.get('productID') ??
-			formData.get('newProductID') ??
-			formData.get('ID');
-		const rawType = formData.get('type')?.toString().trim();
-
-		console.log('Received:', { rawId, rawType });
-
-		if (!rawId || isNaN(Number(rawId)) || Number(rawId) <= 0) {
-			return fail(400, { message: 'Please enter a valid numeric ID.' });
-		}
-
-		if (!rawType) {
-			return fail(400, { message: 'Please enter a group name.' });
-		}
-
-		const id = Number(rawId);
-		const type = rawType?.toString().trim();
-
-		if (!type) {
-			return fail(400, { message: 'Please enter a group name.' });
-		}
-
-		const existing = await locals.db
-			.select()
-			.from(schema.productType)
-			.where(eq(schema.productType.id, id));
-
-		if (existing.length > 0) {
-			return fail(400, { message: `Product Type with ID ${id} already exists` });
-		}
-
-		try {
-			await locals.db.insert(schema.productType).values({
-				id,
-				type
-			});
-			await createLog(locals.db, staff.id, staff.group, 'create_product_group', `ID: ${id}`);
-			return { success: true };
-		} catch (err) {
-			console.error('Failed to create product type:', err);
-			return fail(500, { message: 'Could not create product group (ID might exist already).' });
-		}
-	}
 };
