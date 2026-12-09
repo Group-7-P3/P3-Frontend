@@ -52,7 +52,7 @@
 	onRowClick={handleRowClick}
 	/* Add new staff member button, conditional to if user has auth to do so, check for auth */
 	onAddClick={role === 'owner' ? () => (open = !open) : undefined}
-	addLabel="Create staff"
+	addLabel="Create Staff"
 	title="Staff"
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },

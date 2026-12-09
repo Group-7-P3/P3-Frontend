@@ -1,5 +1,5 @@
 <script lang="ts">
-	import NewSubscriptionFormDialog from './newSubscription-form.svelte';
+	import NewSubscriptionFormDialog from './new-subscription-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import { wordsToTitleCase } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
@@ -73,7 +73,7 @@
 	onAddClick={role === 'owner' || role === 'admin' || role === 'supporter'
 		? () => (open = !open)
 		: undefined}
-	addLabel="Create subscription"
+	addLabel="Create Subscription"
 	showArchivedCheckbox
 	filters={[
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' },

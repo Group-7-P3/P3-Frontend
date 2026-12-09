@@ -24,16 +24,17 @@
 
 	const statusOptions = [
 		{ value: 'active', label: 'Active' },
-		{ value: 'inactive', label: 'Inactive' }
+		{ value: 'inactive', label: 'Inactive' },
+		{ value: 'archived', label: 'Archived' }
 	];
 
-	let selectedScope = $state('all');
+	let selectedScope = $state('all subscriptions');
 
 	const licenseOptions = $derived([
-		{ value: 'all', label: 'All' },
+		{ value: 'all', label: 'all subscriptions' },
 		...data.subscriptions.map((sub) => ({
 			value: String(sub.licenseKey),
-			label: String(sub.licenseKey)
+			label: sub.licenseKey
 		}))
 	]);
 </script>
@@ -115,7 +116,7 @@
 					</dd>
 				</div>
 
-				<!-- Subscripers -->
+				<!-- Subscribers -->
 			</Card.Content>
 		</Card.Root>
 
@@ -144,12 +145,7 @@
 						<dt class="text-sm font-normal text-muted-foreground">Choose License key</dt>
 						<dd class="text-sm font-normal text-foreground">
 							<Field.Field>
-								<Select.Root
-									type="single"
-									name="targetScope"
-									items={licenseOptions}
-									bind:value={selectedScope}
-								>
+								<Select.Root type="single" name="targetScope" bind:value={selectedScope}>
 									<Select.Trigger class="w-full max-w-48">
 										<Select.Value />
 									</Select.Trigger>
@@ -169,12 +165,7 @@
 					<div class="flex items-center justify-between border-b py-2 last:border-0">
 						<dt class="text-sm font-normal text-muted-foreground">Activity Status</dt>
 						<dd class="text-sm font-medium text-foreground">
-							<Select.Root
-								type="single"
-								name="status"
-								items={statusOptions}
-								bind:value={selectedStatus}
-							>
+							<Select.Root type="single" name="status" bind:value={selectedStatus}>
 								<Select.Trigger class="w-full max-w-48">
 									<Select.Value />
 								</Select.Trigger>
@@ -199,8 +190,8 @@
 									name="newLicenseKey"
 									type="text"
 									placeholder={selectedScope === 'all'
-										? 'Not Available For Type "All"'
-										: 'New License Key...'}
+										? 'Not available for all subscriptions'
+										: 'Write new license key here'}
 									disabled={selectedScope === 'all'}
 								/>
 							</Field.Field>
@@ -338,7 +329,7 @@
 					</div>
 				{:else}
 					<p class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-						No subscriptions found for this product.
+						No subscriptions found for this user.
 					</p>
 				{/if}
 			</Card.Content>
