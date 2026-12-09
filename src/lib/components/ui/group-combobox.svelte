@@ -150,9 +150,8 @@
 						form="createDistributorForm"
 					/>
 
-					<div class="flex justify-between">
-						<Button variant="outline" onclick={cancelCreate}>Cancel</Button>
-
+					<div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+						<Button type="button" variant="outline" onclick={cancelCreate}>Cancel</Button>
 						<Button type="submit" form="createDistributorForm">Create</Button>
 					</div>
 
