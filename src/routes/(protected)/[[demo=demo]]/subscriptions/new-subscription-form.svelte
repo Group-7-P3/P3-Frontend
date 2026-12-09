@@ -61,7 +61,7 @@
 	>
 		<form
 			method="POST"
-			action="/subscriptions?/createSubscription"
+			action="?/createSubscription"
 			class="flex flex-col gap-4"
 			use:enhance={() => {
 				return async ({ result, update }) => {
