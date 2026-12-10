@@ -43,7 +43,7 @@ export const auth = betterAuth({
 	emailVerification: {
 		expiresIn: 60 * 15, // 15 minutes
 		sendVerificationEmail: async ({ user, url }) => {
-			sendMail({
+			await sendMail({
 				to: user.email,
 				subject: 'Verify email',
 				text:
@@ -98,7 +98,7 @@ export const auth = betterAuth({
 			if (whatChanged === 'email' && !newEmail) return;
 
 			// Send mail to current email
-			sendMail({
+			await sendMail({
 				to: currentEmail,
 				subject: 'Notice of ' + whatChanged + ' change',
 				text:
@@ -132,12 +132,12 @@ export const auth = betterAuth({
 					: `.<br><strong>Email:</strong> ${currentEmail}`;
 
 			// Send email to boss
-			sendMail({
+			await sendMail({
 				to: bossEmail.email,
 				subject: 'Notice of ' + whatChanged + ' change - ' + currentEmail,
 				text:
 					'<p>Hello,</p>' +
-					`<p>A staff member has requested to change their ${whatChanged}${ternary}</p>` +
+					`<p>A staff member has changed their ${whatChanged}${ternary}</p>` +
 					`<p>No action is needed unless the change is unexpected.</p>`
 			});
 		})
