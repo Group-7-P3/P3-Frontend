@@ -1,6 +1,6 @@
 {
-  "id": "47260be1-4534-4d00-b8df-fa2cc7b272f1",
-  "prevId": "44d8ce13-0b50-4046-a441-f3bd0fb0bc05",
+  "id": "1ab7aefa-d863-4131-b4cb-f8678f2b1e7c",
+  "prevId": "ccb7c414-9dcd-4f4e-ad3a-d86552e3df28",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -28,8 +28,8 @@
           "notNull": true,
           "default": 0
         },
-        "managedBy": {
-          "name": "managedBy",
+        "managed_by": {
+          "name": "managed_by",
           "type": "text",
           "primaryKey": false,
           "notNull": true,
@@ -37,7 +37,21 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "activity_managed_by_group_name_fk": {
+          "name": "activity_managed_by_group_name_fk",
+          "tableFrom": "activity",
+          "columnsFrom": [
+            "managed_by"
+          ],
+          "tableTo": "group",
+          "columnsTo": [
+            "name"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
       "compositePrimaryKeys": {
         "activity_activity_time_pk": {
           "name": "activity_activity_time_pk",
@@ -47,6 +61,83 @@
           ]
         }
       },
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.user": {
+      "name": "user",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "managed_by": {
+          "name": "managed_by",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'INNOVAID'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "archived": {
+          "name": "archived",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        }
+      },
+      "indexes": {
+        "user_managed_by_idx": {
+          "name": "user_managed_by_idx",
+          "columns": [
+            {
+              "expression": "managed_by",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "with": {},
+          "method": "btree",
+          "concurrently": false
+        }
+      },
+      "foreignKeys": {
+        "user_managed_by_group_name_fk": {
+          "name": "user_managed_by_group_name_fk",
+          "tableFrom": "user",
+          "columnsFrom": [
+            "managed_by"
+          ],
+          "tableTo": "group",
+          "columnsTo": [
+            "name"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -65,6 +156,59 @@
       },
       "indexes": {},
       "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.invoice": {
+      "name": "invoice",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "status": {
+          "name": "status",
+          "type": "invoice_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "license_key": {
+          "name": "license_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "invoice_license_key_subscription_license_key_fk": {
+          "name": "invoice_license_key_subscription_license_key_fk",
+          "tableFrom": "invoice",
+          "columnsFrom": [
+            "license_key"
+          ],
+          "tableTo": "subscription",
+          "columnsTo": [
+            "license_key"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "cascade"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -114,8 +258,8 @@
           "primaryKey": false,
           "notNull": false
         },
-        "createdAt": {
-          "name": "createdAt",
+        "created_at": {
+          "name": "created_at",
           "type": "timestamp with time zone",
           "primaryKey": false,
           "notNull": true,
@@ -123,7 +267,21 @@
         }
       },
       "indexes": {},
-      "foreignKeys": {},
+      "foreignKeys": {
+        "log_group_group_name_fk": {
+          "name": "log_group_group_name_fk",
+          "tableFrom": "log",
+          "columnsFrom": [
+            "group"
+          ],
+          "tableTo": "group",
+          "columnsTo": [
+            "name"
+          ],
+          "onUpdate": "no action",
+          "onDelete": "no action"
+        }
+      },
       "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
@@ -161,6 +319,13 @@
           "primaryKey": false,
           "notNull": true,
           "default": "now()"
+        },
+        "archived": {
+          "name": "archived",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
         }
       },
       "indexes": {},
@@ -200,14 +365,21 @@
       "name": "subscription",
       "schema": "",
       "columns": {
-        "license_key": {
-          "name": "license_key",
+        "id": {
+          "name": "id",
           "type": "serial",
           "primaryKey": true,
           "notNull": true
         },
-        "user_id": {
-          "name": "user_id",
+        "license_key": {
+          "name": "license_key",
+          "type": "varchar(19)",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "UPPER(regexp_replace(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16), '(.{4})(?!$)', '\\1-', 'g'))"
+        },
+        "end_user_id": {
+          "name": "end_user_id",
           "type": "integer",
           "primaryKey": false,
           "notNull": true
@@ -246,8 +418,27 @@
           "primaryKey": false,
           "notNull": true
         },
-        "auto-renew": {
-          "name": "auto-renew",
+        "auto_renew": {
+          "name": "auto_renew",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "payment_provider": {
+          "name": "payment_provider",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "external_payment_reference": {
+          "name": "external_payment_reference",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "archived": {
+          "name": "archived",
           "type": "boolean",
           "primaryKey": false,
           "notNull": true,
@@ -259,7 +450,7 @@
           "name": "subscription_user_id_idx",
           "columns": [
             {
-              "expression": "customer_id",
+              "expression": "end_user_id",
               "isExpression": false,
               "asc": true,
               "nulls": "last"
@@ -272,22 +463,30 @@
         }
       },
       "foreignKeys": {
-        "subscription_user_id_user_id_fk": {
-          "name": "subscription_user_id_user_id_fk",
+        "subscription_end_user_id_user_id_fk": {
+          "name": "subscription_end_user_id_user_id_fk",
           "tableFrom": "subscription",
           "columnsFrom": [
-            "user_id"
+            "end_user_id"
           ],
           "tableTo": "user",
           "columnsTo": [
             "id"
           ],
-          "onUpdate": "no action",
+          "onUpdate": "cascade",
           "onDelete": "cascade"
         }
       },
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
+      "uniqueConstraints": {
+        "subscription_license_key_unique": {
+          "name": "subscription_license_key_unique",
+          "columns": [
+            "license_key"
+          ],
+          "nullsNotDistinct": false
+        }
+      },
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false
@@ -298,7 +497,7 @@
       "columns": {
         "license_key": {
           "name": "license_key",
-          "type": "integer",
+          "type": "varchar",
           "primaryKey": false,
           "notNull": true
         },
@@ -363,76 +562,6 @@
           ]
         }
       },
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
-    "public.user": {
-      "name": "user",
-      "schema": "",
-      "columns": {
-        "id": {
-          "name": "id",
-          "type": "serial",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "managed_by": {
-          "name": "managed_by",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "'INNOVAID'"
-        },
-        "created_at": {
-          "name": "created_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        },
-        "updated_at": {
-          "name": "updated_at",
-          "type": "timestamp with time zone",
-          "primaryKey": false,
-          "notNull": true,
-          "default": "now()"
-        }
-      },
-      "indexes": {
-        "user_managed_by_idx": {
-          "name": "user_managed_by_idx",
-          "columns": [
-            {
-              "expression": "managed_by",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "with": {},
-          "method": "btree",
-          "concurrently": false
-        }
-      },
-      "foreignKeys": {
-        "user_managed_by_group_name_fk": {
-          "name": "user_managed_by_group_name_fk",
-          "tableFrom": "user",
-          "columnsFrom": [
-            "managed_by"
-          ],
-          "tableTo": "group",
-          "columnsTo": [
-            "name"
-          ],
-          "onUpdate": "no action",
-          "onDelete": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
       "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
@@ -832,22 +961,29 @@
     }
   },
   "enums": {
+    "public.invoice_type": {
+      "name": "invoice_type",
+      "schema": "public",
+      "values": [
+        "sent",
+        "paid"
+      ]
+    },
     "public.log_type": {
       "name": "log_type",
       "schema": "public",
       "values": [
-        "create_user",
-        "update_user",
-        "create_product",
+        "create_endUser",
+        "update_endUser",
         "update_product",
         "create_staff",
         "update_staff",
-        "delete_staff",
         "create_subscription",
         "update_subscription",
         "ran_query",
         "changed_password",
-        "changed_email"
+        "changed_email",
+        "create_product_group"
       ]
     },
     "public.product_status": {
@@ -855,8 +991,7 @@
       "schema": "public",
       "values": [
         "inactive",
-        "active",
-        "archived"
+        "active"
       ]
     },
     "public.severity_type": {

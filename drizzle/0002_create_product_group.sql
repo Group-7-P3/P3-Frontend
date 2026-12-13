@@ -1,1 +1,0 @@
-ALTER TYPE "public"."log_type" ADD VALUE 'create_product_group';

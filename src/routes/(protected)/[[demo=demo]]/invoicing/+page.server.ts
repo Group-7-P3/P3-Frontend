@@ -190,7 +190,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please provide a valid invoice status.' });
 
 		const subscriptionConditions = [
-			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.licenseKey, rawLicenseKey),
 			eq(schema.subscription.autoRenew, false),
 			eq(schema.subscription.archived, false),
 			expiresWithinNextMonth()
@@ -231,7 +231,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please provide a valid license key.' });
 
 		const subscriptionConditions = [
-			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.licenseKey, rawLicenseKey),
 			eq(schema.subscription.autoRenew, false),
 			eq(schema.subscription.archived, false),
 			expiresWithinNextMonth()
@@ -273,7 +273,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please provide a valid license key.' });
 
 		const subscriptionConditions = [
-			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.licenseKey, rawLicenseKey),
 			eq(schema.subscription.autoRenew, false),
 			eq(schema.subscription.archived, true),
 			expiresWithinNextMonth()

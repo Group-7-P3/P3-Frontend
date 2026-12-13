@@ -13,6 +13,7 @@
 	const role = $derived(data.staff.role);
 
 	const columns = [
+		'id',
 		'licenseKey',
 		'customerId',
 		'endUserId',

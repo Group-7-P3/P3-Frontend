@@ -48,11 +48,11 @@ export const actions: Actions = {
 		if (targetScope && targetScope !== 'all' && newLicenseKey && newLicenseKey !== targetScope)
 			await locals.db
 				.update(schema.subscriptionToProduct)
-				.set({ licenseKey: Number(newLicenseKey) })
+				.set({ licenseKey: newLicenseKey })
 				.where(
 					and(
 						eq(schema.subscriptionToProduct.serialNumber, Number(params.serialNumber)),
-						eq(schema.subscriptionToProduct.licenseKey, Number(targetScope))
+						eq(schema.subscriptionToProduct.licenseKey, targetScope)
 					)
 				);
 

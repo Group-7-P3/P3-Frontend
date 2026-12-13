@@ -36,7 +36,7 @@
 		"db:reset:demo": "cross-env DB_TARGET=demo tsx scripts/reset-db.ts --preserve-staff && pnpm db:push:demo",
 		"db:reset:staff": "pnpm db:reset:staff:live && pnpm db:reset:staff:demo",
 		"db:reset:staff:live": "tsx scripts/reset-db.ts && pnpm db:push:live",
-		"db:reset:staff:demo": "cross-env DB_TARGET=demo tsx scripts/reset-db.ts && pnpm db:push:live",
+		"db:reset:staff:demo": "cross-env DB_TARGET=demo tsx scripts/reset-db.ts && pnpm db:push:demo",
 		"auth:schema": "auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes"
 	},
 	"devDependencies": {

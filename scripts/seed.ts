@@ -120,7 +120,8 @@ async function main() {
 	// Seed Subscriptions
 	console.log('💳 Inserting dummy subscriptions...');
 	const upcomingInvoiceSampleSize = 10;
-	const upcomingInvoiceLicenseKeys = new Set<number>();
+	const upcomingInvoiceLicenseKeys = new Set<string>();
+	const usedLicenseKeys = new Set<string>();
 	const dummySubscriptions = insertedUsers.flatMap((endUser, userIndex) => {
 		const subCount = faker.number.int({ min: 1, max: 3 });
 
@@ -133,7 +134,16 @@ async function main() {
 			const expiresAt = hasUpcomingInvoice ? new Date() : new Date(createdAt);
 			expiresAt.setDate(expiresAt.getDate() + durationDays);
 			const finalExpiresAt = getCopenhagenDate(expiresAt);
-			const licenseKey = faker.number.int({ min: 100000, max: 999999 });
+			let licenseKey: string;
+			do {
+				licenseKey = faker.string
+					.uuid()
+					.replace(/-/g, '')
+					.slice(0, 16)
+					.toUpperCase()
+					.replace(/(.{4})(?=.)/g, '$1-');
+			} while (usedLicenseKeys.has(licenseKey));
+			usedLicenseKeys.add(licenseKey);
 			if (hasUpcomingInvoice) upcomingInvoiceLicenseKeys.add(licenseKey);
 
 			return {
