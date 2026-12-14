@@ -120,30 +120,47 @@ async function main() {
 	// Seed Subscriptions
 	console.log('💳 Inserting dummy subscriptions...');
 	const upcomingInvoiceSampleSize = 10;
-	const upcomingInvoiceLicenseKeys = new Set<number>();
+	const upcomingInvoiceLicenseKeys = new Set<string>();
+	const usedLicenseKeys = new Set<string>();
 	const dummySubscriptions = insertedUsers.flatMap((endUser, userIndex) => {
 		const subCount = faker.number.int({ min: 1, max: 3 });
 
 		return Array.from({ length: subCount }).map((_, subscriptionIndex) => {
-			const hasUpcomingInvoice = userIndex < upcomingInvoiceSampleSize && subscriptionIndex === 0;
+			const type = faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const);
+			const isFreeSubscription = type === 'home' || type === 'pro';
+			const hasUpcomingInvoice =
+				!isFreeSubscription && userIndex < upcomingInvoiceSampleSize && subscriptionIndex === 0;
 			const createdAt = randomCopenhagenPast();
-			const durationDays = hasUpcomingInvoice
-				? faker.number.int({ min: 1, max: 7 })
-				: faker.number.int({ min: 30, max: 365 });
-			const expiresAt = hasUpcomingInvoice ? new Date() : new Date(createdAt);
-			expiresAt.setDate(expiresAt.getDate() + durationDays);
-			const finalExpiresAt = getCopenhagenDate(expiresAt);
-			const licenseKey = faker.number.int({ min: 100000, max: 999999 });
+			let expiresAt: string | null = null;
+			if (!isFreeSubscription) {
+				const durationDays = hasUpcomingInvoice
+					? faker.number.int({ min: 1, max: 7 })
+					: faker.number.int({ min: 30, max: 365 });
+				const expirationDate = hasUpcomingInvoice ? new Date() : new Date(createdAt);
+				expirationDate.setDate(expirationDate.getDate() + durationDays);
+				expiresAt = getCopenhagenDate(expirationDate).toISOString();
+			}
+
+			let licenseKey: string;
+			do {
+				licenseKey = faker.string
+					.uuid()
+					.replace(/-/g, '')
+					.slice(0, 16)
+					.toUpperCase()
+					.replace(/(.{4})(?=.)/g, '$1-');
+			} while (usedLicenseKeys.has(licenseKey));
+			usedLicenseKeys.add(licenseKey);
 			if (hasUpcomingInvoice) upcomingInvoiceLicenseKeys.add(licenseKey);
 
 			return {
 				endUserId: endUser.id,
 				customerId: faker.number.int({ min: 1000, max: 9999 }),
-				type: faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const),
+				type,
 				licenseKey,
 				createdAt: createdAt,
 				updatedAt: createdAt,
-				expiresAt: finalExpiresAt.toISOString(),
+				expiresAt,
 				autoRenew: hasUpcomingInvoice ? false : faker.datatype.boolean(0.8),
 				archived: hasUpcomingInvoice ? false : faker.datatype.boolean(1 / 3)
 			};
@@ -160,7 +177,7 @@ async function main() {
 	// Seed Invoices
 	console.log('🧾 Inserting dummy invoices...');
 	const dummyInvoices = insertedSubscriptions
-		.filter((sub) => !sub.autoRenew)
+		.filter((sub) => sub.expiresAt !== null && !sub.autoRenew)
 		.flatMap((sub) =>
 			Array.from({ length: faker.number.int({ min: 0, max: 3 }) }).map(() => ({
 				licenseKey: sub.licenseKey,

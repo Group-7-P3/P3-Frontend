@@ -10,7 +10,6 @@
 	import { enhance } from '$app/forms';
 	import * as Field from '$lib/components/ui/field/index.js';
 	import Input from '$lib/components/ui/input/input.svelte';
-	import * as Select from '$lib/components/ui/select/index.js';
 	import DataTableDate from '$lib/components/ui/data-table/data-table-date.svelte';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
@@ -18,13 +17,18 @@
 	import { toast } from 'svelte-sonner';
 	import BackButton from '#lib/components/ui/back-button.svelte';
 	import { navHistory } from '$lib/history.svelte';
+	import GroupCombobox from '#lib/components/ui/group-combobox.svelte';
 
 	let { data, form }: PageProps = $props();
 
 	// Local form state initialized from data so editing doesn't mutate the left display card prematurely
 	let editUserId = $state('');
-	let editDistributor = $derived(data.user.managedBy ?? '');
 	let clientError = $state<string | null>(null);
+
+	let role = $derived(data.staff.role);
+	let staffGroup = $derived(data.staff.group ?? '');
+	// svelte-ignore state_referenced_locally
+	let managedBy = $state(data.user.managedBy ?? '');
 
 	let formElement = $state<HTMLFormElement | null>(null);
 	let confirmDialogOpen = $state(false);
@@ -65,7 +69,6 @@
 	// Clears the userId dialog box and the distributor dropdown
 	function clearForm() {
 		editUserId = '';
-		editDistributor = data.user.managedBy ?? '';
 		clientError = null;
 	}
 
@@ -74,7 +77,6 @@
 		confirmDialogOpen = false;
 		formElement?.requestSubmit();
 		editUserId = '';
-		editDistributor = data.user.managedBy ?? '';
 	}
 </script>
 
@@ -210,18 +212,15 @@
 						<div class="flex items-center justify-between gap-4">
 							<dt class="text-sm font-normal text-muted-foreground">Distributor</dt>
 							<dd class="w-56">
-								<Select.Root type="single" name="managedBy" bind:value={editDistributor}>
-									<Select.Trigger class="w-full">
-										<Select.Value placeholder="Select distributor" />
-									</Select.Trigger>
-									<Select.Content>
-										{#each data.distributors as distributors (distributors)}
-											<Select.Item value={distributors} label={distributors}>
-												{distributors}
-											</Select.Item>
-										{/each}
-									</Select.Content>
-								</Select.Root>
+								<Field.Field>
+									{#if role === 'admin'}
+										<Input type="text" id="managedBy" value={staffGroup} disabled />
+										<input type="hidden" name="managedBy" value={staffGroup} />
+									{:else}
+										<GroupCombobox groups={data.groups} bind:value={managedBy} />
+										<input type="hidden" name="managedBy" value={managedBy} />
+									{/if}
+								</Field.Field>
 							</dd>
 						</div>
 					</dl>

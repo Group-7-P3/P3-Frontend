@@ -1,5 +1,5 @@
 import * as schema from '$lib/server/db/schema';
-import { and, between, count, eq, exists, gte, lte, sql, sum } from 'drizzle-orm';
+import { and, between, count, eq, exists, gte, isNull, lte, or, sql, sum } from 'drizzle-orm';
 import { today, parseDate } from '@internationalized/date';
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
@@ -144,7 +144,10 @@ export const load: PageServerLoad = async ({ locals, url, parent }) => {
 			.where(
 				and(
 					lte(schema.subscription.createdAt, endDate),
-					gte(schema.subscription.expiresAt, startDateStr),
+					or(
+						isNull(schema.subscription.expiresAt),
+						gte(schema.subscription.expiresAt, startDateStr)
+					),
 					scope.subscription
 				)
 			),

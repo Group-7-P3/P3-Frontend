@@ -5,10 +5,11 @@ import {
 	severityTypes,
 	subscriptionTypes
 } from '#lib/types.ts';
-import { relations } from 'drizzle-orm';
+import { relations, sql } from 'drizzle-orm';
 import {
 	pgTable,
 	pgEnum,
+	check,
 	serial,
 	integer,
 	text,
@@ -16,7 +17,8 @@ import {
 	timestamp,
 	primaryKey,
 	index,
-	boolean
+	boolean,
+	varchar
 } from 'drizzle-orm/pg-core';
 
 export const subscriptionType = pgEnum('subscription_type', subscriptionTypes);
@@ -43,7 +45,13 @@ export const endUser = pgTable(
 export const subscription = pgTable(
 	'subscription',
 	{
-		licenseKey: serial('license_key').primaryKey(),
+		id: serial('id').primaryKey(),
+		licenseKey: varchar('license_key', { length: 19 })
+			.notNull()
+			.unique()
+			.default(
+				sql`UPPER(regexp_replace(substr(replace(gen_random_uuid()::text, '-', ''), 1, 16), '(.{4})(?!$)', '\\1-', 'g'))`
+			),
 		endUserId: integer('end_user_id')
 			.notNull()
 			.references(() => endUser.id, {
@@ -54,13 +62,19 @@ export const subscription = pgTable(
 		type: subscriptionType('type').notNull().default('home'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-		expiresAt: date('expires_at').notNull(),
+		expiresAt: date('expires_at'),
 		autoRenew: boolean('auto_renew').notNull().default(false),
 		paymentProvider: text('payment_provider'),
 		externalPaymentReference: text('external_payment_reference'),
 		archived: boolean('archived').notNull().default(false)
 	},
-	(table) => [index('subscription_user_id_idx').on(table.endUserId)]
+	(table) => [
+		index('subscription_user_id_idx').on(table.endUserId),
+		check(
+			'subscription_plus_requires_expiration',
+			sql`${table.type} NOT IN ('home+', 'pro+') OR ${table.expiresAt} IS NOT NULL`
+		)
+	]
 );
 
 export const product = pgTable('product', {
@@ -110,7 +124,7 @@ export const invoice = pgTable('invoice', {
 	id: serial('id').primaryKey(),
 	status: invoiceType('status').notNull(),
 	createdAt: timestamp('created_at').notNull().defaultNow(),
-	licenseKey: integer('license_key')
+	licenseKey: varchar('license_key')
 		.notNull()
 		.references(() => subscription.licenseKey, { onDelete: 'cascade' })
 });
@@ -118,7 +132,7 @@ export const invoice = pgTable('invoice', {
 export const subscriptionToProduct = pgTable(
 	'subscription_to_product',
 	{
-		licenseKey: integer('license_key')
+		licenseKey: varchar('license_key')
 			.notNull()
 			.references(() => subscription.licenseKey, { onDelete: 'cascade' }),
 		serialNumber: integer('serial_number')

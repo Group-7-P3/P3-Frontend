@@ -92,7 +92,7 @@
 				<span class="sr-only">Close</span>
 			</Button>
 			<DialogHeader>
-				<DialogTitle class="text-center text-2xl">Create New Product Type</DialogTitle>
+				<DialogTitle class="text-center text-2xl">Create New Distributor Group</DialogTitle>
 			</DialogHeader>
 			<Field.Set>
 				<Field.Group class="gap-4">

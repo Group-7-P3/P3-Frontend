@@ -23,7 +23,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	if (staff.group !== 'INNOVAID') conditions.push(eq(schema.endUser.managedBy, staff.group));
 
 	const statusFilter = params.get('status');
-	const expiredSubscription = sql`(${schema.subscription.expiresAt}::timestamp AT TIME ZONE 'UTC') < CURRENT_TIMESTAMP`;
+	const expiredSubscription = sql`(${schema.subscription.expiresAt} IS NOT NULL AND (${schema.subscription.expiresAt}::timestamp AT TIME ZONE 'UTC') < CURRENT_TIMESTAMP)`;
 	const groups = await locals.db.select().from(schema.group);
 
 	// Text search

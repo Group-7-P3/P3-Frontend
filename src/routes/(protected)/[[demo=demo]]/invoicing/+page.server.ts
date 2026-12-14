@@ -87,6 +87,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		);
 	else if (!showArchived) conditions.push(eq(schema.subscription.archived, false));
 
+	conditions.push(or(eq(schema.subscription.type, 'home+'), eq(schema.subscription.type, 'pro+')));
+
 	for (const [column, key] of [
 		[schema.subscription.createdAt, 'createdAt'],
 		[schema.subscription.updatedAt, 'updatedAt'],
@@ -190,7 +192,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please provide a valid invoice status.' });
 
 		const subscriptionConditions = [
-			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.licenseKey, rawLicenseKey),
 			eq(schema.subscription.autoRenew, false),
 			eq(schema.subscription.archived, false),
 			expiresWithinNextMonth()
@@ -231,7 +233,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please provide a valid license key.' });
 
 		const subscriptionConditions = [
-			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.licenseKey, rawLicenseKey),
 			eq(schema.subscription.autoRenew, false),
 			eq(schema.subscription.archived, false),
 			expiresWithinNextMonth()
@@ -273,7 +275,7 @@ export const actions: Actions = {
 			return fail(400, { message: 'Please provide a valid license key.' });
 
 		const subscriptionConditions = [
-			eq(schema.subscription.licenseKey, Number(rawLicenseKey)),
+			eq(schema.subscription.licenseKey, rawLicenseKey),
 			eq(schema.subscription.autoRenew, false),
 			eq(schema.subscription.archived, true),
 			expiresWithinNextMonth()

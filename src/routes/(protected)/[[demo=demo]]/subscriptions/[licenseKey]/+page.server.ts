@@ -8,11 +8,12 @@ import { error, fail, type Actions } from '@sveltejs/kit';
 import { asc, eq } from 'drizzle-orm';
 import * as schema from '$lib/server/db/schema';
 import { createLog } from '#lib/server-utils.ts';
+import { isNotEmptyStr } from '#lib/utils.ts';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
-	const licenseKey = Number(params.licenseKey);
+	const licenseKey = params.licenseKey;
 
-	if (isNaN(licenseKey)) {
+	if (!isNotEmptyStr(licenseKey)) {
 		throw error(400, 'Invalid license key');
 	}
 
@@ -65,7 +66,9 @@ export const actions: Actions = {
 	default: async ({ request, params, locals }) => {
 		const staff = locals.user;
 		if (!locals.session || !staff) return fail(403, { message: 'Unauthorized' });
-		const licenseKey = Number(params.licenseKey);
+		const licenseKey = params.licenseKey;
+		if (!licenseKey || !isNotEmptyStr(licenseKey))
+			return fail(400, { error: 'Invalid License Key' });
 
 		const formData = await request.formData();
 

@@ -1,1 +1,0 @@
-ALTER TABLE "subscription" RENAME COLUMN "external_reference" TO "external_payment_reference";

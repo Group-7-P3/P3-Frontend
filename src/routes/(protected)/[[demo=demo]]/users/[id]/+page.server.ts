@@ -3,45 +3,37 @@ import * as schema from '$lib/server/db/schema';
 import { endUser as userTable, subscription } from '$lib/server/db/schema';
 import { error, fail, redirect, type Actions } from '@sveltejs/kit';
 import { resolve } from '$app/paths';
-import { asc, eq } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
 import { createLog } from '#lib/server-utils.ts';
 
 const MAX_USER_ID = 2_147_483_647;
 
 export const load: PageServerLoad = async ({ locals, params }) => {
+	const staff = locals.user;
+	if (!staff) throw error(403, 'Unauthorized');
 	const userId = Number(params.id);
 
-	if (!Number.isSafeInteger(userId) || userId <= 0 || userId > MAX_USER_ID) {
+	if (!Number.isSafeInteger(userId) || userId <= 0 || userId > MAX_USER_ID)
 		throw error(400, 'Invalid End User ID');
-	}
+
 	// Fetch the user matching the route id
 	const [user] = await locals.db.select().from(userTable).where(eq(userTable.id, userId));
 
-	if (!user) {
-		error(404, 'endUser not found');
-	}
+	if (!user) throw error(404, 'endUser not found');
+
 	// Fetch all subscriptions linked to the user
 	const subscriptions = await locals.db
 		.select()
 		.from(subscription)
 		.where(eq(subscription.endUserId, userId));
 
-	//Query all unique `group` names from the 'staff' table
-	const staffGroups = await locals.db
-		.selectDistinct({ value: schema.staff.group })
-		.from(schema.staff)
-		.orderBy(asc(schema.staff.group));
-
-	//Map the `{ value: string }` query rows into a flat `string[]` array
-	// and filter out any empty values before passing to the Svelte page.
-	const distributors = staffGroups
-		.map((row) => row.value)
-		.filter((val): val is string => Boolean(val));
+	const groups = await locals.db.select().from(schema.group);
 
 	return {
 		user,
 		subscriptions,
-		distributors
+		groups,
+		staff
 	};
 };
 

@@ -102,9 +102,9 @@
 			for (const sub of data.subscriptions) {
 				const createdAtDate = new Date(sub.createdAt);
 				const subCreatedStr = createdAtDate.toISOString().split('T')[0];
-				const subExpiresStr = String(sub.expiresAt).split('T')[0];
+				const subExpiresStr = sub.expiresAt ? String(sub.expiresAt).split('T')[0] : null;
 
-				if (dayStr >= subCreatedStr && dayStr <= subExpiresStr) {
+				if (dayStr >= subCreatedStr && (subExpiresStr === null || dayStr <= subExpiresStr)) {
 					if (counts[sub.type] !== undefined) {
 						counts[sub.type]++;
 					}

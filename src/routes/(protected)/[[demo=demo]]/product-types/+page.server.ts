@@ -31,7 +31,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				ilike(sql`${schema.product.serialNumber}::text`, pattern),
 				ilike(sql`${schema.product.status}::text`, pattern),
 				ilike(schema.productType.type, pattern),
-				ilike(schema.user.managedBy, pattern)
+				ilike(schema.endUser.managedBy, pattern)
 			)
 		);
 	}
