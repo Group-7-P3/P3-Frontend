@@ -8,9 +8,7 @@
 	import { Label } from '$lib/components/ui/label/index.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
 	import { page } from '$app/state';
-
-	// Keeps track of whether the form has been saved.
-	let calendarSaved = $state(false);
+	import { toast } from 'svelte-sonner';
 
 	// Keeps track of the inputs in the form.
 	let selectedDateFormat = $state(page.data.dateFormat);
@@ -26,13 +24,11 @@
 	 * Runs when the calendar form is submitted.
 	 */
 	const handleCalendarSubmit: SubmitFunction = () => {
-		calendarSaved = false;
-
 		// The form's 'action="?/saveCalendar"' does the actual changes
 
-		return async ({ result, update }) => {
-			calendarSaved = result.type === 'success' && result.data?.success === true;
+		return async ({ update }) => {
 			await update();
+			toast.success('Your changes have been applied');
 		};
 	};
 </script>
@@ -98,10 +94,6 @@
 
 				<div class="col-span-3 mt-4 flex items-center gap-4">
 					<Button type="submit">Save Settings</Button>
-
-					{#if calendarSaved}
-						<div class=" text-green-600">Your changes have been applied</div>
-					{/if}
 				</div>
 			</Field.Group>
 		</Field.Set>
