@@ -1,5 +1,5 @@
 <script lang="ts">
-	import NewUserFormDialog from './newUser-form.svelte';
+	import NewUserFormDialog from './new-user-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';

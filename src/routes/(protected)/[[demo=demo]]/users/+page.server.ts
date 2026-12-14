@@ -96,16 +96,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		.offset((page - 1) * pageSize);
 	const [{ total }] = await locals.db.select({ total: count() }).from(schema.endUser).where(where);
 
-	// Get distributor from the actual staff groups that exist
-	const staffGroups = await locals.db
-		.selectDistinct({ value: schema.staff.group })
-		.from(schema.staff)
-		.orderBy(asc(schema.staff.group));
-
-	const distributors = staffGroups
-		.map((row) => row.value)
-		.filter((val): val is string => Boolean(val));
-
 	return {
 		endUsers,
 		total,
@@ -115,7 +105,6 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		sort,
 		direction,
 		groups,
-		distributors,
 		staff
 	};
 };

@@ -109,10 +109,7 @@
 							<Input type="text" id="managedBy" value={staffGroup} disabled />
 							<input type="hidden" name="managedBy" value={staffGroup} />
 						{:else}
-							<GroupCombobox
-								groups={data.distributors.map((name) => ({ name }))}
-								bind:value={managedBy}
-							/>
+							<GroupCombobox groups={data.groups} bind:value={managedBy} />
 							<input type="hidden" name="managedBy" value={managedBy} />
 						{/if}
 					</Field.Field>
