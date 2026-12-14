@@ -27,12 +27,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
 	const conditions = [];
 
-	// Ensure INNOVAID admins don't see other INNOVAID admins.
+	// Ensure INNOVAID admins see all supporters.
 	if (staffUser.role === 'admin' && staffUser.group === 'INNOVAID') {
-		conditions.push(
-			inArray(schema.staff.role, ['supporter', 'admin']),
-			or(ne(schema.staff.role, 'admin'), ne(schema.staff.group, 'INNOVAID'))
-		);
+		conditions.push(eq(schema.staff.role, 'supporter'));
 	}
 
 	if (staffUser.group !== 'INNOVAID') {
