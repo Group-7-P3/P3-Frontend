@@ -47,7 +47,8 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		throw error(404, 'Staff not found');
 	}
 
-	const groups = await locals.db.select().from(schema.group);
+	const groups =
+		staffUser.role === 'owner' ? await locals.db.select().from(schema.group) : [staffUser.group];
 
 	return {
 		staff: staffRows[0],
