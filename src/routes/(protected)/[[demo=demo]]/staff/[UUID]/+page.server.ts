@@ -35,10 +35,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	// Ensure the user accessing the data, has valid permissions to view this users data.
 	// Comparing groups
-	if (staffUser)
-		if (staffUser.group !== 'INNOVAID' && staffRows[0].group !== staffUser.group) {
-			throw error(404, 'Staff not found');
-		}
+	if (staffUser.group !== 'INNOVAID' && staffRows[0].group !== staffUser.group) {
+		throw error(404, 'Staff not found');
+	}
 	// Comparing authority
 	if (
 		(staffUser.role === 'admin' && staffRows[0].role === 'owner') ||
