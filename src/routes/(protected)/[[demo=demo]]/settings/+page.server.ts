@@ -28,10 +28,10 @@ export const actions: Actions = {
         const day = String(data.get('firstday') ?? '');
         const format = String(data.get('dateformat') ?? '');
 
-        if (!isValidTimeZone(zone) || !(day === '0' || day === '1')) {
+        if (!isValidTimeZone(zone) || !(day === '0' || day === '1') || !(format === 'en-GB' || format === 'en-US' || format === 'en-CA')) {
             return fail(400, { formInvalid: true});
         }
-
+        
         cookies.set('timezone', zone, {path: '/', maxAge: 60*60*24*365}); //lasts 1 year
         cookies.set('firstday', day, {path: '/', maxAge: 60*60*24*365}); //lasts 1 year
         cookies.set('dateformat', format, {path: '/', maxAge: 60*60*24*365}); //lasts 1 year
