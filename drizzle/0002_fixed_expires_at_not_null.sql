@@ -1,0 +1,2 @@
+ALTER TABLE "subscription" ALTER COLUMN "expires_at" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "subscription" ADD CONSTRAINT "subscription_plus_requires_expiration" CHECK ("subscription"."type" NOT IN ('home+', 'pro+') OR "subscription"."expires_at" IS NOT NULL);

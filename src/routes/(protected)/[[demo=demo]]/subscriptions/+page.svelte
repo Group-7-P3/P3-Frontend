@@ -37,7 +37,7 @@
 			autoRenew: wordsToTitleCase(sub.autoRenew.toString()),
 			status: sub.archived
 				? 'Archived'
-				: new Date(sub.expiresAt).getTime() < Date.now()
+				: sub.expiresAt !== null && new Date(sub.expiresAt).getTime() < Date.now()
 					? 'Inactive'
 					: 'Active'
 		}))

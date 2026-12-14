@@ -9,6 +9,7 @@ import { relations, sql } from 'drizzle-orm';
 import {
 	pgTable,
 	pgEnum,
+	check,
 	serial,
 	integer,
 	text,
@@ -61,13 +62,19 @@ export const subscription = pgTable(
 		type: subscriptionType('type').notNull().default('home'),
 		createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 		updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
-		expiresAt: date('expires_at').notNull(),
+		expiresAt: date('expires_at'),
 		autoRenew: boolean('auto_renew').notNull().default(false),
 		paymentProvider: text('payment_provider'),
 		externalPaymentReference: text('external_payment_reference'),
 		archived: boolean('archived').notNull().default(false)
 	},
-	(table) => [index('subscription_user_id_idx').on(table.endUserId)]
+	(table) => [
+		index('subscription_user_id_idx').on(table.endUserId),
+		check(
+			'subscription_plus_requires_expiration',
+			sql`${table.type} NOT IN ('home+', 'pro+') OR ${table.expiresAt} IS NOT NULL`
+		)
+	]
 );
 
 export const product = pgTable('product', {

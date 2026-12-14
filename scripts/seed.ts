@@ -126,14 +126,21 @@ async function main() {
 		const subCount = faker.number.int({ min: 1, max: 3 });
 
 		return Array.from({ length: subCount }).map((_, subscriptionIndex) => {
-			const hasUpcomingInvoice = userIndex < upcomingInvoiceSampleSize && subscriptionIndex === 0;
+			const type = faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const);
+			const isFreeSubscription = type === 'home' || type === 'pro';
+			const hasUpcomingInvoice =
+				!isFreeSubscription && userIndex < upcomingInvoiceSampleSize && subscriptionIndex === 0;
 			const createdAt = randomCopenhagenPast();
-			const durationDays = hasUpcomingInvoice
-				? faker.number.int({ min: 1, max: 7 })
-				: faker.number.int({ min: 30, max: 365 });
-			const expiresAt = hasUpcomingInvoice ? new Date() : new Date(createdAt);
-			expiresAt.setDate(expiresAt.getDate() + durationDays);
-			const finalExpiresAt = getCopenhagenDate(expiresAt);
+			let expiresAt: string | null = null;
+			if (!isFreeSubscription) {
+				const durationDays = hasUpcomingInvoice
+					? faker.number.int({ min: 1, max: 7 })
+					: faker.number.int({ min: 30, max: 365 });
+				const expirationDate = hasUpcomingInvoice ? new Date() : new Date(createdAt);
+				expirationDate.setDate(expirationDate.getDate() + durationDays);
+				expiresAt = getCopenhagenDate(expirationDate).toISOString();
+			}
+
 			let licenseKey: string;
 			do {
 				licenseKey = faker.string
@@ -149,11 +156,11 @@ async function main() {
 			return {
 				endUserId: endUser.id,
 				customerId: faker.number.int({ min: 1000, max: 9999 }),
-				type: faker.helpers.arrayElement(['home', 'pro', 'home+', 'pro+'] as const),
+				type,
 				licenseKey,
 				createdAt: createdAt,
 				updatedAt: createdAt,
-				expiresAt: finalExpiresAt.toISOString(),
+				expiresAt,
 				autoRenew: hasUpcomingInvoice ? false : faker.datatype.boolean(0.8),
 				archived: hasUpcomingInvoice ? false : faker.datatype.boolean(1 / 3)
 			};
@@ -170,7 +177,7 @@ async function main() {
 	// Seed Invoices
 	console.log('🧾 Inserting dummy invoices...');
 	const dummyInvoices = insertedSubscriptions
-		.filter((sub) => !sub.autoRenew)
+		.filter((sub) => sub.expiresAt !== null && !sub.autoRenew)
 		.flatMap((sub) =>
 			Array.from({ length: faker.number.int({ min: 0, max: 3 }) }).map(() => ({
 				licenseKey: sub.licenseKey,

@@ -87,6 +87,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 		);
 	else if (!showArchived) conditions.push(eq(schema.subscription.archived, false));
 
+	conditions.push(or(eq(schema.subscription.type, 'home+'), eq(schema.subscription.type, 'pro+')));
+
 	for (const [column, key] of [
 		[schema.subscription.createdAt, 'createdAt'],
 		[schema.subscription.updatedAt, 'updatedAt'],

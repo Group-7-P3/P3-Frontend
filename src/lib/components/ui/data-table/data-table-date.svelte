@@ -33,7 +33,7 @@
 					year: 'numeric',
 					month: page.data.dateFormat === 'en-CA' ? 'numeric' : 'short',
 					day: 'numeric',
-					hour12: false,
+					hour12: false
 				}).format(date)
 			: String(value)
 	);
@@ -47,13 +47,15 @@
 					day: 'numeric',
 					hour: 'numeric',
 					minute: 'numeric',
-					hour12: false,
+					hour12: false
 				}).format(date)
 			: String(value)
 	);
 </script>
 
-{#if isValid}
+{#if value === null || value === undefined}
+	No Expiry
+{:else if isValid}
 	<Tooltip.Root disableHoverableContent>
 		<Tooltip.Trigger
 			class="cursor-default text-left underline decoration-dotted underline-offset-4"

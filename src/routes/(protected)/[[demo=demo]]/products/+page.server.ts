@@ -125,7 +125,7 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 				eq(schema.subscriptionToProduct.licenseKey, schema.subscription.licenseKey)
 			)
 			.innerJoin(schema.endUser, eq(schema.subscription.endUserId, schema.endUser.id))
-			.leftJoin(schema.productType, productTypeJoin) // Changed to leftJoin
+			.leftJoin(schema.productType, productTypeJoin)
 			.where(where)
 			.orderBy(orderBy)
 			.limit(pageSize)
