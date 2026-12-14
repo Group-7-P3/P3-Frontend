@@ -6,7 +6,7 @@ import { fail } from '@sveltejs/kit';
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'node:crypto';
 import { groupRules } from '#lib/utils.ts';
-import { and, asc, count, desc, eq, ilike, inArray, ne, or, gte, lte } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, or, gte, lte } from 'drizzle-orm';
 import { roles, type Role } from '#lib/types.ts';
 import { createLog } from '#lib/server-utils.ts';
 
