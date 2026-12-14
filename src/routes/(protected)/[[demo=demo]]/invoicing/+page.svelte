@@ -125,9 +125,7 @@
 			label: 'Type',
 			type: 'select',
 			options: [
-				{ value: 'home', label: 'Home' },
 				{ value: 'home+', label: 'Home+' },
-				{ value: 'pro', label: 'Pro' },
 				{ value: 'pro+', label: 'Pro+' }
 			]
 		},
