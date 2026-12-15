@@ -27,6 +27,9 @@ describe('toTitleCase', () => {
 		expect(toTitleCase('hello world!')).toBe('Hello World!');
 		expect(toTitleCase('helloWorld!')).toBe('Hello World!');
 		expect(toTitleCase('hello_world!')).toBe('Hello World!');
+		expect(toTitleCase('this_is_an_id')).toBe('This Is An ID');
+		expect(toTitleCase(null)).toBe('');
+		expect(toTitleCase(['a_test', 'aTest'])).toEqual(['A Test', 'A Test']);
 	});
 });
 
