@@ -6,7 +6,7 @@ import { fail } from '@sveltejs/kit';
 import { hashPassword } from 'better-auth/crypto';
 import { randomUUID } from 'node:crypto';
 import { groupRules } from '#lib/utils.ts';
-import { and, asc, count, desc, eq, ilike, inArray, ne, or, gte, lte } from 'drizzle-orm';
+import { and, asc, count, desc, eq, ilike, or, gte, lte } from 'drizzle-orm';
 import { roles, type Role } from '#lib/types.ts';
 import { createLog } from '#lib/server-utils.ts';
 
@@ -27,12 +27,9 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 	const direction: 'asc' | 'desc' = url.searchParams.get('direction') === 'desc' ? 'desc' : 'asc';
 	const conditions = [];
 
-	// Ensure INNOVAID admins don't see other INNOVAID admins.
+	// Ensure INNOVAID admins see all supporters.
 	if (staffUser.role === 'admin' && staffUser.group === 'INNOVAID') {
-		conditions.push(
-			inArray(schema.staff.role, ['supporter', 'admin']),
-			or(ne(schema.staff.role, 'admin'), ne(schema.staff.group, 'INNOVAID'))
-		);
+		conditions.push(eq(schema.staff.role, 'supporter'));
 	}
 
 	if (staffUser.group !== 'INNOVAID') {
