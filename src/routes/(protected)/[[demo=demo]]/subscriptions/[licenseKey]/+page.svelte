@@ -318,7 +318,7 @@
 												onclick={async (e) => {
 													e.stopPropagation();
 													try {
-														await navigator.clipboard.writeText(String(product.licenseKey));
+														await navigator.clipboard.writeText(String(product.serialNumber));
 														toast.success('Successfully copied to clipboard.');
 													} catch {
 														toast.error('Failed to copy to clipboard! Check browser permissions.');
@@ -327,7 +327,7 @@
 											>
 												<Copy class="h-3 w-3" />
 											</Button>
-											<span>{product.licenseKey}</span>
+											<span>{product.serialNumber}</span>
 											<!-- Button to go to product -->
 											<Button
 												variant="outline"

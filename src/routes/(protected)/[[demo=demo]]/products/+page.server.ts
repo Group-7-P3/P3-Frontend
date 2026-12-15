@@ -33,8 +33,8 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	const groups = await locals.db.select().from(schema.group);
 
-	// Group scoping applies to real staff only; the public demo shows everything
-	if (!locals.isDemo && staff && staff.group !== 'INNOVAID')
+	// Group scoping applies to real staff only
+	if (staff && staff.group !== 'INNOVAID')
 		conditions.push(eq(schema.endUser.managedBy, staff.group));
 
 	// Text search
@@ -56,13 +56,10 @@ export const load: PageServerLoad = async ({ locals, url }) => {
 
 	// Static filters
 	const statusFilter = params.get('status');
-	if (statusFilter === 'archived') {
-		conditions.push(eq(schema.product.archived, true));
-	} else if (statusFilter === 'active' || statusFilter === 'inactive') {
+	if (statusFilter === 'archived') conditions.push(eq(schema.product.archived, true));
+	else if (statusFilter === 'active' || statusFilter === 'inactive')
 		conditions.push(eq(schema.product.archived, false), eq(schema.product.status, statusFilter));
-	} else if (!showArchived) {
-		conditions.push(eq(schema.product.archived, false));
-	}
+	else if (!showArchived) conditions.push(eq(schema.product.archived, false));
 
 	const managedBy = groups.find((g) => g.name === params.get('managedBy'));
 	if (managedBy) conditions.push(eq(schema.endUser.managedBy, managedBy.name));

@@ -223,113 +223,138 @@
 		</Card.Root>
 
 		<!------------------------------ Product Subscriptions ------------------------------>
-		<Card.Root class="md:col-span-3">
+		<Card.Root class="md:col-span-5">
 			<Card.Header>
 				<Card.Title>Subscriptions</Card.Title>
 			</Card.Header>
-			<Card.Content class="space-y-2">
-				<!-- Subscriptions List -->
+
+			<Card.Content>
 				{#if data.subscriptions && data.subscriptions.length > 0}
-					<div class="flex flex-wrap gap-3">
-						{#each data.subscriptions as sub, i (sub.licenseKey)}
-							<dl class=" flex-1 basis-[calc(33.333%-0.75rem)] rounded-lg px-3.5 py-1">
-								<!-- Subscription number -->
-								<div class="flex items-center justify-between border-b py-2 last:border-0">
-									<dt class="text-sm font-normal text-muted-foreground">Subscription Number</dt>
-									<dd class="font-mono text-sm font-medium text-foreground">
-										{i + 1}
-									</dd>
-								</div>
-
-								<!-- License Key -->
-								<div class="flex items-center justify-between border-b py-2 last:border-0">
-									<dt class="text-sm font-normal text-muted-foreground">License Key</dt>
-									<dd class="group flex items-center gap-1 text-sm font-medium text-foreground">
-										<Button
-											variant="ghost"
-											size="icon-xs"
-											class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-											onclick={async (e) => {
-												e.stopPropagation();
-												try {
-													await navigator.clipboard.writeText(String(sub.licenseKey));
-													toast.success('Successfully copied to clipboard.');
-												} catch {
-													toast.error('Failed to copy to clipboard! Check browser permissions.');
-												}
-											}}
-										>
-											<Copy class="h-3 w-3" />
-										</Button>
-										{sub.licenseKey}
-										<Button
-											variant="outline"
-											size="icon-xs"
-											onclick={() => {
-												goto(
-													resolve('/(protected)/[[demo=demo]]/subscriptions/[licenseKey]', {
-														demo: data.demo,
-														licenseKey: String(sub.licenseKey)
-													})
-												);
-											}}
-										>
-											<ExternalLink />
-										</Button>
-									</dd>
-								</div>
-
-								<!-- User ID -->
-								<div class="flex items-center justify-between border-b py-2 last:border-0">
-									<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
-									<dd class="group flex items-center gap-1 text-sm font-medium text-foreground">
-										<Button
-											variant="ghost"
-											size="icon-xs"
-											class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
-											onclick={async (e) => {
-												e.stopPropagation();
-												try {
-													await navigator.clipboard.writeText(String(sub.licenseKey));
-													toast.success('Successfully copied to clipboard.');
-												} catch {
-													toast.error('Failed to copy to clipboard! Check browser permissions.');
-												}
-											}}
-										>
-											<Copy class="h-3 w-3" />
-										</Button>
-										{sub.userId}
-										<Button
-											variant="outline"
-											size="icon-xs"
-											onclick={() => {
-												goto(
-													resolve('/(protected)/[[demo=demo]]/users/[id]', {
-														demo: data.demo,
-														id: String(sub.userId)
-													})
-												);
-											}}
-										>
-											<ExternalLink />
-										</Button>
-									</dd>
-								</div>
-
-								<!-- Type -->
-								<div class="flex items-center justify-between border-b py-2 last:border-0">
-									<dt class="text-sm font-normal text-muted-foreground">Subscription Type</dt>
-									<dd class="text-sm font-medium text-foreground">
-										{wordsToTitleCase(sub.type)}
-									</dd>
-								</div>
-							</dl>
+					<div class="grid grid-cols-[repeat(3,minmax(275px,1fr))] gap-4">
+						{#each data.subscriptions as subscription, i (subscription.licenseKey)}
+							<Card.Root class="relative flex-1 overflow-visible rounded-sm">
+								<Badge class="absolute -top-2 -left-2 w-5">{i + 1}</Badge>
+								<Card.Content>
+									<dl class="grid gap-2">
+										<!-- License Key -->
+										<div class="flex items-center justify-between">
+											<dt class="text-sm font-normal text-muted-foreground">License Key</dt>
+											<dd
+												class="group inline-flex items-center gap-2 font-mono text-sm font-medium text-foreground"
+											>
+												<Button
+													variant="ghost"
+													size="icon-xs"
+													class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+													onclick={async (e) => {
+														e.stopPropagation();
+														try {
+															await navigator.clipboard.writeText(String(subscription.licenseKey));
+															toast.success('Successfully copied to clipboard.');
+														} catch {
+															toast.error(
+																'Failed to copy to clipboard! Check browser permissions.'
+															);
+														}
+													}}
+												>
+													<Copy class="h-3 w-3" />
+												</Button>
+												<span>{subscription.licenseKey}</span>
+												<!-- Button to go to product -->
+												<Button
+													variant="outline"
+													size="icon-xs"
+													onclick={() => {
+														goto(
+															resolve('/(protected)/[[demo=demo]]/subscriptions/[licenseKey]', {
+																demo: data.demo,
+																licenseKey: String(subscription.licenseKey)
+															})
+														);
+													}}
+												>
+													<ExternalLink />
+												</Button>
+											</dd>
+										</div>
+										<!-- End User ID -->
+										<div class="flex items-center justify-between">
+											<dt class="text-sm font-normal text-muted-foreground">End User ID</dt>
+											<dd
+												class="group inline-flex items-center gap-2 font-mono text-sm font-medium text-foreground"
+											>
+												<Button
+													variant="ghost"
+													size="icon-xs"
+													class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+													onclick={async (e) => {
+														e.stopPropagation();
+														try {
+															await navigator.clipboard.writeText(String(subscription.userId));
+															toast.success('Successfully copied to clipboard.');
+														} catch {
+															toast.error(
+																'Failed to copy to clipboard! Check browser permissions.'
+															);
+														}
+													}}
+												>
+													<Copy class="h-3 w-3" />
+												</Button>
+												<span>{subscription.userId}</span>
+												<!-- Button to go to product -->
+												<Button
+													variant="outline"
+													size="icon-xs"
+													onclick={() => {
+														goto(
+															resolve('/(protected)/[[demo=demo]]/users/[id]', {
+																demo: data.demo,
+																id: String(subscription.userId)
+															})
+														);
+													}}
+												>
+													<ExternalLink />
+												</Button>
+											</dd>
+										</div>
+										<!-- Subscription Type -->
+										<div class="flex items-center justify-between">
+											<dt class="text-sm font-normal text-muted-foreground">Subscription Type</dt>
+											<dd
+												class="group inline-flex items-center gap-2 font-mono text-sm font-medium text-foreground"
+											>
+												<Button
+													variant="ghost"
+													size="icon-xs"
+													class="h-6 w-6 shrink-0 opacity-0 transition-opacity group-hover:opacity-100"
+													onclick={async (e) => {
+														e.stopPropagation();
+														try {
+															await navigator.clipboard.writeText(String(subscription.type));
+															toast.success('Successfully copied to clipboard.');
+														} catch {
+															toast.error(
+																'Failed to copy to clipboard! Check browser permissions.'
+															);
+														}
+													}}
+												>
+													<Copy class="h-3 w-3" />
+												</Button>
+												<span>{wordsToTitleCase(subscription.type)}</span>
+											</dd>
+										</div>
+									</dl>
+								</Card.Content>
+							</Card.Root>
 						{/each}
 					</div>
 				{:else}
 					<p class="rounded-lg border border-dashed py-6 text-center text-sm text-muted-foreground">
-						No subscriptions found for this user.
+						No subscriptions found for this product.
 					</p>
 				{/if}
 			</Card.Content>
