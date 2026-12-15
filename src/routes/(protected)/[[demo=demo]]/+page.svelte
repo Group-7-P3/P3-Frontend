@@ -13,7 +13,7 @@
 	import { today, CalendarDate, type DateValue } from '@internationalized/date';
 	import type { PageProps } from './$types';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import { updateQueryParams } from '#lib/utils/url.ts';
 	import StatCard from '#lib/components/ui/stat-card.svelte';
 
@@ -46,7 +46,7 @@
 		);
 
 		return Object.keys(activityChartConfig).map((key) => {
-			const title = snakeToTitleCase(key);
+			const title = toTitleCase(key);
 			const existing = activityMap.get(key) || { seconds: 0, minutes: 0, uses: 0 };
 			return {
 				activity: title,

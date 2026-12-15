@@ -11,7 +11,7 @@
 	import * as Select from '$lib/components/ui/select/index.js';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
 	import Separator from '#lib/components/ui/separator/separator.svelte';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import EmailForm from '#lib/components/ui/email-form.svelte';
 	import PasswordForm from '#lib/components/ui/password-form.svelte';
 	import { resolve } from '$app/paths';
@@ -119,7 +119,7 @@
 					<div class="flex items-center justify-between border-b py-2 last:border-0">
 						<dt class="text-sm font-normal text-muted-foreground">Role</dt>
 						<dd class="text-sm font-medium text-foreground">
-							{snakeToTitleCase(staff.role)}
+							{toTitleCase(staff.role)}
 						</dd>
 					</div>
 
@@ -224,7 +224,7 @@
 									<dd class="w-56">
 										<Select.Root type="single" name="role" bind:value={editRole}>
 											<Select.Trigger class="w-full">
-												{snakeToTitleCase(editRole)}
+												{toTitleCase(editRole)}
 											</Select.Trigger>
 											<Select.Content>
 												<Select.Item value="supporter" label="Supporter">Supporter</Select.Item>
