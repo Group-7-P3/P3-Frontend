@@ -3,7 +3,7 @@
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import type { PageProps } from './$types';
 	import { authClient } from '$lib/client.ts';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 
 	// A toggle for the dialog box
 	let open = $state(false);
@@ -21,7 +21,7 @@
 	const formattedProductTypes: ProductRow[] = $derived(
 		data.productTypes.map((pt) => ({
 			...pt,
-			type: snakeToTitleCase(pt.type)
+			type: toTitleCase(pt.type)
 		}))
 	);
 </script>

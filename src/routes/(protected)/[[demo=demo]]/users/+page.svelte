@@ -3,7 +3,7 @@
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';
-	import { wordsToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import { resolve } from '$app/paths';
 
 	let open = $state(false);
@@ -19,7 +19,7 @@
 			...user,
 			endUserId: user.id,
 			status: user.archived ? 'Archived' : 'Active',
-			managedBy: wordsToTitleCase(user.managedBy)
+			managedBy: toTitleCase(user.managedBy)
 		}))
 	);
 

@@ -3,7 +3,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
-	import { wordsToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import { Copy, ExternalLink } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 
@@ -312,7 +312,7 @@
 											>
 												<Copy class="h-3 w-3" />
 											</Button>
-											{wordsToTitleCase(sub.type)}
+											{toTitleCase(sub.type)}
 										</dd>
 									</div>
 

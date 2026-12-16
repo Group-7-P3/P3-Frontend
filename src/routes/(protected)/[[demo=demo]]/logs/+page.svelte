@@ -1,7 +1,7 @@
 <script lang="ts">
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
 	import type { PageProps } from './$types';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import { logTypes, severityTypes } from '#lib/types.ts';
 
 	let { data }: PageProps = $props();
@@ -10,8 +10,8 @@
 	const formattedLogs = $derived(
 		data.logs.map((log) => ({
 			...log,
-			severity: snakeToTitleCase(log.severity),
-			type: snakeToTitleCase(log.type)
+			severity: toTitleCase(log.severity),
+			type: toTitleCase(log.type)
 		}))
 	);
 </script>
@@ -42,13 +42,13 @@
 			key: 'severity',
 			label: 'Severity',
 			type: 'select',
-			options: severityTypes.map((s) => ({ value: s, label: snakeToTitleCase(s) }))
+			options: severityTypes.map((s) => ({ value: s, label: toTitleCase(s) }))
 		},
 		{
 			key: 'type',
 			label: 'Type',
 			type: 'select',
-			options: logTypes.map((l) => ({ value: l, label: snakeToTitleCase(l) }))
+			options: logTypes.map((l) => ({ value: l, label: toTitleCase(l) }))
 		},
 		{ key: 'createdAt', label: 'Created At', type: 'date-range' }
 	]}

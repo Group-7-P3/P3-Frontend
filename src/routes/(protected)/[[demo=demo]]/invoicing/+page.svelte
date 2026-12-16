@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { enhance } from '$app/forms';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import { Archive, ArchiveX, HandCoins, Send } from '@lucide/svelte';
 	import type { PageData } from './$types';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
@@ -82,8 +82,8 @@
 	const formattedSubs = $derived(
 		data.subscriptions.map((sub) => ({
 			...sub,
-			type: snakeToTitleCase(sub.type),
-			status: sub.archived ? 'Archived' : sub.status ? snakeToTitleCase(sub.status) : 'None',
+			type: toTitleCase(sub.type),
+			status: sub.archived ? 'Archived' : sub.status ? toTitleCase(sub.status) : 'None',
 			invoiceCreatedAt: sub.invoiceCreatedAt ?? '—'
 		}))
 	);
@@ -199,7 +199,7 @@
 			if (result.type === 'success') {
 				const status = result.data?.status;
 				toast.success(
-					`Invoice created with status ${snakeToTitleCase(typeof status === 'string' ? status : '')}.`
+					`Invoice created with status ${toTitleCase(typeof status === 'string' ? status : '')}.`
 				);
 			} else if (result.type === 'failure') {
 				const message =

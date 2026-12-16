@@ -3,7 +3,7 @@
 	import * as Card from '$lib/components/ui/card/index.js';
 	import { Button } from '$lib/components/ui/button/index.js';
 	import { resolve } from '$app/paths';
-	import { wordsToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import { Copy, ExternalLink } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 
@@ -182,7 +182,7 @@
 				<div class="flex items-center justify-between">
 					<dt class="text-sm font-normal text-muted-foreground">Type</dt>
 					<dd class="font-mono text-sm font-medium text-foreground">
-						{wordsToTitleCase(data.subscription.type)}
+						{toTitleCase(data.subscription.type)}
 					</dd>
 				</div>
 
@@ -262,7 +262,7 @@
 					<dl class="grid gap-4">
 						<!-- User ID -->
 						<div class="flex items-start justify-between gap-4">
-							<dt class="text-sm font-normal text-muted-foreground mt-2">End User ID</dt>
+							<dt class="mt-2 text-sm font-normal text-muted-foreground">End User ID</dt>
 							<dd class="w-56">
 								<Field.Field>
 									<Input
@@ -279,7 +279,10 @@
 									{#if userIdError}
 										<Field.Error>{userIdError}</Field.Error>
 									{/if}
-									<Field.Description>The subscription is owned by the user specified here. The user must already exist in the system.</Field.Description>
+									<Field.Description>
+										The subscription is owned by the user specified here. The user must already
+										exist in the system.
+									</Field.Description>
 								</Field.Field>
 							</dd>
 						</div>

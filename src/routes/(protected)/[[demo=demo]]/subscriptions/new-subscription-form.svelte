@@ -10,7 +10,7 @@
 	import { enhance } from '$app/forms';
 	import { toast } from 'svelte-sonner';
 	import * as Select from '$lib/components/ui/select/index.js';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 
 	let { open = $bindable(false) }: { open: boolean } = $props();
 
@@ -141,14 +141,19 @@
 					<Field.Field class="gap-1">
 						<Field.Label for="newUserId">End User ID</Field.Label>
 						<Input type="text" id="newUserId" name="newUserId" bind:value={newUserId} />
-						<Field.Description>Enter the ID of an existing user who will own this subscription.</Field.Description>
+						<Field.Description>
+							Enter the ID of an existing user who will own this subscription.
+						</Field.Description>
 					</Field.Field>
 
 					<!------ Field 2: Customer ID ------>
 					<Field.Field class="gap-1">
 						<Field.Label for="newCustomerId">Customer ID</Field.Label>
 						<Input type="text" id="newCustomerId" name="newCustomerId" bind:value={newCustomerId} />
-						<Field.Description>Enter the Customer ID from the ERP system or webshop. This value cannot be validated by the application.</Field.Description>
+						<Field.Description>
+							Enter the Customer ID from the ERP system or webshop. This value cannot be validated
+							by the application.
+						</Field.Description>
 					</Field.Field>
 
 					<!------ Field 3: Type ------>
@@ -157,7 +162,7 @@
 						<dd class="w-56">
 							<Select.Root type="single" name="newType" bind:value={newType}>
 								<Select.Trigger class="w-full">
-									{snakeToTitleCase(newType)}
+									{toTitleCase(newType)}
 								</Select.Trigger>
 								<Select.Content>
 									<Select.Item value="home" label="Home">Home</Select.Item>
