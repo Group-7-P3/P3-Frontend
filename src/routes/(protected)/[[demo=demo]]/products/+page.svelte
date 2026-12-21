@@ -1,6 +1,6 @@
 <script lang="ts">
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -20,8 +20,8 @@
 	const formattedProducts: ProductRow[] = $derived(
 		data.products.map((p) => ({
 			...p,
-			status: p.archived ? 'Archived' : snakeToTitleCase(p.status),
-			type: p.type ? snakeToTitleCase(p.type) : null
+			status: p.archived ? 'Archived' : toTitleCase(p.status),
+			type: p.type ? toTitleCase(p.type) : null
 		}))
 	);
 
@@ -69,7 +69,7 @@
 			key: 'type',
 			label: 'Type',
 			type: 'select',
-			options: data.productTypes.map((pt) => ({ value: pt.type, label: snakeToTitleCase(pt.type) }))
+			options: data.productTypes.map((pt) => ({ value: pt.type, label: toTitleCase(pt.type) }))
 		},
 		{
 			key: 'managedBy',

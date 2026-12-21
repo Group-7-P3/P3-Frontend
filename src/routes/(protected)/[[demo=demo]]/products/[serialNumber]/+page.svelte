@@ -8,7 +8,7 @@
 	import * as Field from '$lib/components/ui/field/index.js';
 	import { Input } from '$lib/components/ui/input/index.js';
 	import { resolve } from '$app/paths';
-	import { wordsToTitleCase } from '$lib/utils';
+	import { toTitleCase } from '$lib/utils';
 	import { ExternalLink, Copy } from '@lucide/svelte';
 	import { goto } from '$app/navigation';
 	import * as AlertDialog from '$lib/components/ui/alert-dialog/index.js';
@@ -24,8 +24,7 @@
 
 	const statusOptions = [
 		{ value: 'active', label: 'Active' },
-		{ value: 'inactive', label: 'Inactive' },
-		{ value: 'archived', label: 'Archived' }
+		{ value: 'inactive', label: 'Inactive' }
 	];
 
 	let selectedScope = $state('all subscriptions');
@@ -91,10 +90,6 @@
 						{:else if product.status == 'inactive'}
 							<Badge class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">
 								Inactive
-							</Badge>
-						{:else}
-							<Badge class="bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300">
-								Archived
 							</Badge>
 						{/if}
 					</dd>
@@ -344,7 +339,7 @@
 												>
 													<Copy class="h-3 w-3" />
 												</Button>
-												<span>{wordsToTitleCase(subscription.type)}</span>
+												<span>{toTitleCase(subscription.type)}</span>
 											</dd>
 										</div>
 									</dl>

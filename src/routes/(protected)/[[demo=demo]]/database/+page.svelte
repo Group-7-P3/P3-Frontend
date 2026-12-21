@@ -905,10 +905,12 @@ ORDER BY s.expires_at ASC;`;
 		setTimeout(() => (copied = false), 1600);
 	}
 
-	function getDangerousQuery(): 'delete' | 'modify' | false {
+	function getQuerySeverity(): 'delete' | 'modify' | false {
+		// Look for keywords which truncate the database
 		const deletePattern = new RegExp(`\\b(?:${deleteKeywords.join('|')})\\b`, 'i');
 		if (deletePattern.test(query)) return 'delete';
 
+		// Look for keywords which modify the database
 		const modifyPattern = new RegExp(`\\b(?:${modifyKeywords.join('|')})\\b`, 'i');
 		if (modifyPattern.test(query)) return 'modify';
 
@@ -919,7 +921,7 @@ ORDER BY s.expires_at ASC;`;
 	 * Shows dialog if query is unsafe, and then runs the query if the user confirms.
 	 */
 	async function runQuery() {
-		querySeverity = getDangerousQuery();
+		querySeverity = getQuerySeverity();
 		console.log(querySeverity);
 
 		switch (querySeverity) {

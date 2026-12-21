@@ -89,7 +89,7 @@ export const activity = pgTable(
 	'activity',
 	{
 		activity: text('activity').notNull(),
-		time: timestamp('time').notNull().defaultNow(),
+		time: timestamp('time', { withTimezone: true }).notNull().defaultNow(),
 		seconds: integer('seconds').notNull().default(0),
 		managedBy: text('managed_by')
 			.notNull()
@@ -123,7 +123,7 @@ export const log = pgTable('log', {
 export const invoice = pgTable('invoice', {
 	id: serial('id').primaryKey(),
 	status: invoiceType('status').notNull(),
-	createdAt: timestamp('created_at').notNull().defaultNow(),
+	createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 	licenseKey: varchar('license_key')
 		.notNull()
 		.references(() => subscription.licenseKey, { onDelete: 'cascade' })

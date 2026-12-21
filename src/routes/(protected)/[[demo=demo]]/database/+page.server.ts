@@ -1,12 +1,11 @@
 import { error } from '@sveltejs/kit';
 import type { PageServerLoad } from './$types';
-
 import { fail, type Actions } from '@sveltejs/kit';
 import { auth } from '#lib/server/auth.ts';
 
 export const load: PageServerLoad = async ({ locals }) => {
 	const isOwner = locals.user?.role === 'owner';
-	if (!isOwner) throw error(403, 'Only owners can access the SQL page');
+	if (!isOwner) throw error(403, 'Only owners can access the Database page');
 	return {};
 };
 

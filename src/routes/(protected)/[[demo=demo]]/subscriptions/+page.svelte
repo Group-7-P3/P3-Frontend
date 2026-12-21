@@ -1,7 +1,7 @@
 <script lang="ts">
 	import NewSubscriptionFormDialog from './new-subscription-form.svelte';
 	import DataTable from '#lib/components/ui/data-table/data-table.svelte';
-	import { wordsToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 	import type { PageProps } from './$types';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
@@ -33,8 +33,8 @@
 	const formattedSubs = $derived(
 		data.subscriptions.map((sub) => ({
 			...sub,
-			type: wordsToTitleCase(sub.type),
-			autoRenew: wordsToTitleCase(sub.autoRenew.toString()),
+			type: toTitleCase(sub.type),
+			autoRenew: toTitleCase(sub.autoRenew.toString()),
 			status: sub.archived
 				? 'Archived'
 				: sub.expiresAt !== null && new Date(sub.expiresAt).getTime() < Date.now()

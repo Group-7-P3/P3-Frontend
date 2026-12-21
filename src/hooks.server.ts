@@ -15,7 +15,7 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 	const isDemo = matchesRoute(path, '/demo');
 	const isLoginRoute = PUBLIC_ROUTES.some((route) => matchesRoute(path, route));
-	const isPublicRoute = isLoginRoute || isDemo || path.startsWith('/api/auth');
+	const isPublicRoute = isLoginRoute || path.startsWith('/api/auth');
 
 	event.locals.isDemo = isDemo;
 	event.locals.db = isDemo ? demoDb : db;

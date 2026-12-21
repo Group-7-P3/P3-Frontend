@@ -1,15 +1,13 @@
 import {
-	camelToTitleCase,
 	dayBound,
 	isNotEmptyStr,
 	isString,
 	isTimestamp,
-	snakeToTitleCase,
 	stringCheck,
 	stringCheckTrim,
 	stringToHex,
-	trim,
-	wordsToTitleCase
+	toTitleCase,
+	trim
 } from '#lib/utils.ts';
 import { describe, it, expect } from 'vitest';
 
@@ -17,24 +15,21 @@ import { describe, it, expect } from 'vitest';
 describe('stringToHex', () => {
 	it('converts a string to a hex color', () => {
 		expect(stringToHex('Svelte')).toBe('#ff5a52');
+		expect(stringToHex('Test')).toBe('#4a299c');
+		expect(stringToHex('Hex')).toBe('#4229c5');
+		expect(stringToHex('Color')).toBe('#941063');
 	});
 });
 
-// wordsToTitleCase
-describe('wordsToTitleCase', () => {
+// toTitleCase
+describe('toTitleCase', () => {
 	it('formats supported naming conventions', () => {
-		expect(wordsToTitleCase('hello world!')).toBe('Hello World!');
-		expect(wordsToTitleCase('helloWorld!')).toBe('Hello World!');
-		expect(wordsToTitleCase('hello_world!')).toBe('Helloworld!');
-	});
-});
-
-// camelToTitleCase
-describe('camelToTitleCase', () => {
-	it('formats supported naming conventions', () => {
-		expect(camelToTitleCase('hello world!')).toBe('Hello world!');
-		expect(camelToTitleCase('helloWorld!')).toBe('Hello World!');
-		expect(camelToTitleCase('hello_world!')).toBe('Hello_world!');
+		expect(toTitleCase('hello world!')).toBe('Hello World!');
+		expect(toTitleCase('helloWorld!')).toBe('Hello World!');
+		expect(toTitleCase('hello_world!')).toBe('Hello World!');
+		expect(toTitleCase('this_is_an_id')).toBe('This Is An ID');
+		expect(toTitleCase(null)).toBe('');
+		expect(toTitleCase(['a_test', 'aTest'])).toEqual(['A Test', 'A Test']);
 	});
 });
 
@@ -100,15 +95,6 @@ describe('stringCheck', () => {
 	});
 });
 
-// snakeToTitleCase
-describe('snakeToTitleCase', () => {
-	it('formats supported naming conventions', () => {
-		expect(snakeToTitleCase('hello world!')).toBe('Hello world!');
-		expect(snakeToTitleCase('helloWorld!')).toBe('HelloWorld!');
-		expect(snakeToTitleCase('hello_world!')).toBe('Hello World!');
-	});
-});
-
 // isTimestamp
 describe('isTimestamp', () => {
 	it('recognizes timestamp field names', () => {
@@ -138,5 +124,6 @@ describe('dayBound', () => {
 		expect(dayBound('2024/01/15', false)).toBeUndefined();
 		expect(dayBound('not-a-date', false)).toBeUndefined();
 		expect(dayBound('2024-02-30', false)).toBeUndefined();
+		expect(dayBound('2028-13-32', false)).toBeUndefined();
 	});
 });

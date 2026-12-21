@@ -22,6 +22,13 @@
       "when": 1797240397626,
       "tag": "0002_fixed_expires_at_not_null",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797444026814,
+      "tag": "0003_activity-and-invoice-timezone",
+      "breakpoints": true
     }
   ]
 }

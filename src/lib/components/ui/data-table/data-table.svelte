@@ -31,7 +31,7 @@
 	import { navigating, page as currentPage } from '$app/state';
 	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import DataTableButton from './data-table-button.svelte';
-	import { camelToTitleCase, isTimestamp } from '#lib/utils.js';
+	import { toTitleCase, isTimestamp } from '#lib/utils.js';
 	import DataTableOpenButton from './data-table-open-button.svelte';
 	import DataTableDate from './data-table-date.svelte';
 	import { page as thisPage } from '$app/state';
@@ -167,7 +167,7 @@
 				: []),
 
 			...columns.map((col, i) => {
-				const label = camelToTitleCase(col);
+				const label = toTitleCase(col);
 				const isTime = isTimestamp(col);
 
 				return columnHelper.accessor((row) => row[col as keyof TData], {
@@ -372,7 +372,7 @@
 								class="capitalize"
 								bind:checked={() => column.getIsVisible(), (v) => column.toggleVisibility(!!v)}
 							>
-								{camelToTitleCase(column.id)}
+								{toTitleCase(column.id)}
 							</DropdownMenu.CheckboxItem>
 						{/each}
 					{/if}

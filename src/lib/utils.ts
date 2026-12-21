@@ -24,31 +24,25 @@ export function stringToHex(str: string): string {
 	return '#' + rgb.map((val) => Math.round(val).toString(16).padStart(2, '0')).join('');
 }
 
-export function wordsToTitleCase<T extends string | string[] | null>(input: T): T {
-	if (input == null) {
-		return (Array.isArray(input) ? [] : '') as T;
-	}
-	const transform = (str: string) =>
-		str
-			.replace(/([a-z])([A-Z])/g, '$1 $2')
-			.replace(/[-_]+/g, '')
-			.replace(/\b\w/g, (c) => c.toUpperCase());
+const ACRONYMS = new Set(['id', 'api', 'url']);
 
-	/*
-	 * Export function that uses a generic T as string and string[] inputs
-	 * It takes all strings and splits words apart and makes them uppercase
-	 * It also takes words like customerid and makes them 'Customer Id'
-	 */
-	return (Array.isArray(input) ? input.map(transform) : transform(input)) as T;
-}
+export function toTitleCase(input: string[]): string[];
+export function toTitleCase(input: string | null | undefined): string;
+export function toTitleCase(input: string | string[] | null | undefined): string | string[] {
+	if (Array.isArray(input)) return input.map((item) => toTitleCase(item));
+	if (!input) return '';
 
-export function camelToTitleCase(str: string) {
-	const result = str.replace(/([A-Z])/g, ' $1').replace(/^./, (match) => match.toUpperCase());
-
-	return result
-		.replace(/\bId\b/g, 'ID')
-		.replace(/\bApi\b/g, 'API')
-		.replace(/\bUrl\b/g, 'URL');
+	return input
+		.replace(/([a-z\d])([A-Z])/g, '$1 $2') // camelCase boundaries
+		.replace(/[-_]+/g, ' ') // snake_case / kebab-case
+		.split(/\s+/)
+		.filter(Boolean)
+		.map((word) =>
+			ACRONYMS.has(word.toLowerCase())
+				? word.toUpperCase()
+				: word.charAt(0).toUpperCase() + word.slice(1)
+		)
+		.join(' ');
 }
 
 export function isString(value: unknown): value is string {
@@ -102,11 +96,6 @@ export const groupRules = [
 	}
 ];
 
-export function snakeToTitleCase(str: string | null) {
-	if (!str) return '';
-	return str.replace(/^_*(.)|_+(.)/g, (_, c, d) => (c ? c.toUpperCase() : ' ' + d.toUpperCase()));
-}
-
 export function isTimestamp(value: string): boolean {
 	return /At$|Date$|Time$/i.test(value);
 }
@@ -120,7 +109,8 @@ export function dayBound(value: string | null, endOfDay: boolean) {
 	if (isNaN(date.getTime())) return undefined;
 
 	const [year, month, day] = value.split('-').map(Number);
-	if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day) return undefined;
+	if (date.getFullYear() !== year || date.getMonth() + 1 !== month || date.getDate() !== day)
+		return undefined;
 
 	return date;
 }

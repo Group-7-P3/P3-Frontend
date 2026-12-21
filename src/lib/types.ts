@@ -12,7 +12,7 @@ export type LogType =
 	| 'changed_password'
 	| 'changed_email'
 	| 'create_product_group';
-export type ProductStatus = 'inactive' | 'active' | 'archived';
+export type ProductStatus = 'inactive' | 'active';
 export type SubscriptionType = 'home' | 'home+' | 'pro' | 'pro+';
 export type InvoiceStatusType = 'sent' | 'paid';
 export const roles = ['owner', 'admin', 'supporter'] as const;

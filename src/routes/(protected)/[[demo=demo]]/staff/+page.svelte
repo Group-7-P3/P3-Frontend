@@ -4,7 +4,7 @@
 	import NewStaffFormDialog from './new-staff-form.svelte';
 	import { goto } from '$app/navigation';
 	import { resolve } from '$app/paths';
-	import { snakeToTitleCase } from '#lib/utils.ts';
+	import { toTitleCase } from '#lib/utils.ts';
 
 	// Toggle for Dialog box
 	let open = $state(false);
@@ -22,7 +22,7 @@
 	const formattedStaffs = $derived(
 		data.staff.map((staff) => ({
 			...staff,
-			role: snakeToTitleCase(staff.role)
+			role: toTitleCase(staff.role)
 		}))
 	);
 
